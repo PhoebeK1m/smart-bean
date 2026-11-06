@@ -547,6 +547,13 @@ body {
   text-transform: uppercase;
 }
 
+.manage-device-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.manage-edit-btn,
 .manage-remove-btn {
   appearance: none;
   flex-shrink: 0;
@@ -627,6 +634,10 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.tuya-fields[hidden] {
+  display: none;
 }
 
 
@@ -820,7 +831,7 @@ body {
   font-size: 18px;
 }
 
-.settings-panel :is(.manage-device-room, .manage-remove-btn, .manage-empty,
+.settings-panel :is(.manage-device-room, .manage-edit-btn, .manage-remove-btn, .manage-empty,
   .form-row label, .form-message, .category-toggle button,
   .priority-row label) {
   font-size: 16px;

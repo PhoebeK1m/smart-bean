@@ -602,10 +602,14 @@
     refreshDevices();
   }
 
-  // ---------- manage devices (add / remove) ----------
+  // ---------- manage devices (add / edit / remove) ----------
 
   let removeConfirmId = null;
   let removeConfirmTimeout = null;
+  let editingDeviceId = null;
+  let editingDeviceType = "tuya";
+  let formRequestId = 0;
+  let formSaving = false;
 
   function setManageMessage(text, isError) {
     const el = document.getElementById("manage-message");
@@ -620,19 +624,62 @@
   }
 
   function resetAddForm() {
+    formRequestId += 1;
+    editingDeviceId = null;
+    editingDeviceType = "tuya";
     document.getElementById("add-device-form").reset();
+    document.querySelector(".tuya-fields").hidden = false;
+    document.getElementById("device-form-title").textContent = "Add Device";
     setFormMessage("");
   }
 
   function showAddForm() {
+    if (formSaving) return;
     resetAddForm();
     document.getElementById("manage-add-toggle").hidden = true;
     document.getElementById("add-device-form").hidden = false;
   }
 
   function hideAddForm() {
+    formRequestId += 1;
+    editingDeviceId = null;
     document.getElementById("add-device-form").hidden = true;
     document.getElementById("manage-add-toggle").hidden = false;
+  }
+
+  async function showEditForm(id) {
+    if (formSaving) return;
+    hideAddForm();
+    const requestId = formRequestId;
+    setManageMessage("LOADING DEVICE…");
+    try {
+      const res = await fetch(`/api/devices/${encodeURIComponent(id)}/config`);
+      if (requestId !== formRequestId) return;
+      if (!res.ok) {
+        setManageMessage("COULD NOT LOAD DEVICE DETAILS", true);
+        return;
+      }
+      const config = await res.json();
+      if (requestId !== formRequestId) return;
+      resetAddForm();
+      editingDeviceId = id;
+      editingDeviceType = config.type;
+      document.getElementById("device-form-title").textContent = "Edit Device";
+      document.getElementById("field-name").value = config.name;
+      document.getElementById("field-room").value = config.room || "";
+      document.querySelector(".tuya-fields").hidden = config.type !== "tuya";
+      for (const [field, key] of [["dev-id", "dev_id"], ["address", "address"], ["key-env", "local_key_env"], ["version", "version"], ["switch-dps", "switch_dps"]]) {
+        document.getElementById(`field-${field}`).value = config[key] ?? "";
+      }
+      document.getElementById("manage-add-toggle").hidden = true;
+      const form = document.getElementById("add-device-form");
+      form.hidden = false;
+      form.scrollIntoView({ block: "nearest" });
+      document.getElementById("field-name").focus({ preventScroll: true });
+      setManageMessage("");
+    } catch (e) {
+      if (requestId === formRequestId) setManageMessage("COULD NOT REACH BEAN — TRY AGAIN", true);
+    }
   }
 
   function renderManageList() {
@@ -676,14 +723,29 @@
       removeBtn.textContent = confirming ? "CONFIRM?" : "REMOVE";
       removeBtn.classList.toggle("confirm", confirming);
       removeBtn.addEventListener("click", () => onRemoveTap(d.id));
+      removeBtn.disabled = formSaving;
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "manage-edit-btn";
+      editBtn.textContent = "EDIT";
+      editBtn.setAttribute("aria-label", `Edit ${d.name}`);
+      editBtn.disabled = formSaving;
+      editBtn.addEventListener("click", () => showEditForm(d.id));
+
+      const actions = document.createElement("div");
+      actions.className = "manage-device-actions";
+      actions.appendChild(editBtn);
+      actions.appendChild(removeBtn);
 
       row.appendChild(info);
-      row.appendChild(removeBtn);
+      row.appendChild(actions);
       list.appendChild(row);
     }
   }
 
   function onRemoveTap(id) {
+    if (formSaving) return;
     if (removeConfirmId === id) {
       clearTimeout(removeConfirmTimeout);
       removeConfirmId = null;
@@ -711,12 +773,14 @@
       return;
     }
     state.devices.delete(id);
+    if (editingDeviceId === id) hideAddForm();
     setManageMessage("");
     renderManageList();
   }
 
   async function onAddDeviceSubmit(event) {
     event.preventDefault();
+    if (formSaving) return;
     const name = document.getElementById("field-name").value.trim();
     const room = document.getElementById("field-room").value.trim();
 
@@ -725,27 +789,34 @@
       return;
     }
 
-    const payload = { name, type: "tuya", room: room || null };
+    const editId = editingDeviceId;
+    const payload = { name, room: room || null };
+    if (editId === null) payload.type = "tuya";
 
-    const devId = document.getElementById("field-dev-id").value.trim();
-    const address = document.getElementById("field-address").value.trim();
-    const keyEnv = document.getElementById("field-key-env").value.trim();
-    const version = Number(document.getElementById("field-version").value);
-    const switchDps = Number(document.getElementById("field-switch-dps").value);
-    if (!devId || !address || !/^BEAN_TUYA_KEY_[A-Z0-9_]+$/.test(keyEnv)) {
-      setFormMessage("ENTER DEVICE ID, LAN IP, AND KEY VARIABLE FROM DISCOVERY", true);
-      return;
+    if (editingDeviceType === "tuya") {
+      const devId = document.getElementById("field-dev-id").value.trim();
+      const address = document.getElementById("field-address").value.trim();
+      const keyEnv = document.getElementById("field-key-env").value.trim();
+      const version = Number(document.getElementById("field-version").value);
+      const switchDps = Number(document.getElementById("field-switch-dps").value);
+      if (!devId || !address || !/^BEAN_TUYA_KEY_[A-Z0-9_]+$/.test(keyEnv)) {
+        setFormMessage("ENTER DEVICE ID, LAN IP, AND KEY VARIABLE FROM DISCOVERY", true);
+        return;
+      }
+      if (![3.1, 3.2, 3.3, 3.4, 3.5].includes(version) || !Number.isInteger(switchDps) || switchDps < 1 || switchDps > 255) {
+        setFormMessage("CHECK PROTOCOL VERSION AND POWER DATAPOINT", true);
+        return;
+      }
+      Object.assign(payload, { dev_id: devId, address, local_key_env: keyEnv, version, switch_dps: switchDps });
     }
-    if (![3.1, 3.2, 3.3, 3.4, 3.5].includes(version) || !Number.isInteger(switchDps) || switchDps < 1 || switchDps > 255) {
-      setFormMessage("CHECK PROTOCOL VERSION AND POWER DATAPOINT", true);
-      return;
-    }
-    Object.assign(payload, { dev_id: devId, address, local_key_env: keyEnv, version, switch_dps: switchDps });
 
     setFormMessage("SAVING…");
+    formSaving = true;
+    for (const id of ["form-save", "form-cancel", "manage-close"]) document.getElementById(id).disabled = true;
+    renderManageList();
     try {
-      const res = await fetch("/api/devices", {
-        method: "POST",
+      const res = await fetch(editId === null ? "/api/devices" : `/api/devices/${encodeURIComponent(editId)}`, {
+        method: editId === null ? "POST" : "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -760,12 +831,16 @@
       hideAddForm();
       setManageMessage(
         created.online
-          ? `ADDED "${created.name.toUpperCase()}" — ONLINE`
-          : `ADDED "${created.name.toUpperCase()}" — OFFLINE, CHECK DETAILS`
+          ? `${editId === null ? "ADDED" : "UPDATED"} "${created.name.toUpperCase()}" — ONLINE`
+          : `${editId === null ? "ADDED" : "UPDATED"} "${created.name.toUpperCase()}" — OFFLINE, CHECK DETAILS`
       );
       renderManageList();
     } catch (e) {
       setFormMessage("COULD NOT REACH BEAN — TRY AGAIN", true);
+    } finally {
+      formSaving = false;
+      for (const id of ["form-save", "form-cancel", "manage-close"]) document.getElementById(id).disabled = false;
+      renderDeviceViews();
     }
   }
 
@@ -778,6 +853,8 @@
   }
 
   function closeManageView() {
+    if (formSaving) return;
+    hideAddForm();
     document.getElementById("manage-view").hidden = true;
     refreshDevices();
   }

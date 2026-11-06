@@ -89,7 +89,7 @@ class DeviceManager:
         }
         self._poll_task: asyncio.Task | None = None
 
-    def _make_device(self, entry: dict) -> SmartDevice | None:
+    def _make_device(self, entry: dict, *, register: bool = True) -> SmartDevice | None:
         resolver = None
         if entry.get("type") == "tuya" and not entry.get("disabled"):
 
@@ -133,7 +133,8 @@ class DeviceManager:
                 persist,
                 cooldown=settings.bean_tuya_recovery_cooldown,
             )
-            self._resolvers[entry["id"]] = resolver
+            if register:
+                self._resolvers[entry["id"]] = resolver
         device = _build_device(entry, resolver)
         return device
 
@@ -189,10 +190,60 @@ class DeviceManager:
     def has_device(self, device_id: str) -> bool:
         return device_id in self._devices
 
-    async def command(self, device_id: str, action: str) -> DeviceState:
-        device = self._devices[device_id]
+    def get_config(self, device_id: str) -> dict:
+        if device_id not in self._devices:
+            raise KeyError(device_id)
+        return dict(
+            next(entry for entry in self._configs if entry.get("id") == device_id)
+        )
+
+    async def update_device(self, device_id: str, changes: dict) -> DeviceState:
         lock = self._locks[device_id]
         async with lock:
+            async with self._config_lock:
+                if self._locks.get(device_id) is not lock:
+                    raise KeyError(device_id)
+                entry = self.get_config(device_id)
+                if entry["type"] == "mock" and changes.keys() - {"name", "room"}:
+                    raise ValueError(
+                        "Only name and room can be edited for an existing mock device"
+                    )
+                entry.update(changes)
+                runtime_entry = entry
+                prior_state = self._state_cache.get(device_id)
+                if (
+                    entry["type"] == "mock"
+                    and prior_state is not None
+                    and prior_state.on is not None
+                ):
+                    runtime_entry = dict(entry, initial_on=prior_state.on)
+                device = self._make_device(runtime_entry, register=False)
+                if device is None:
+                    raise ValueError("Unsupported device configuration")
+                updated = [
+                    entry if old.get("id") == device_id else old
+                    for old in self._configs
+                ]
+                # Publish only after the atomic save succeeds. An old recovery
+                # callback checks object identity and cannot overwrite this edit.
+                save_device_configs(updated)
+                old_resolver = self._resolvers.pop(device_id, None)
+                if old_resolver is not None:
+                    old_resolver.close()
+                if isinstance(device, TuyaDevice) and device._resolver is not None:
+                    self._resolvers[device_id] = device._resolver
+                self._devices[device_id] = device
+                self._configs = updated
+                self._state_cache.pop(device_id, None)
+            state = await device.get_state()
+            if self._devices.get(device_id) is device:
+                self._state_cache[device_id] = state
+            return state
+
+    async def command(self, device_id: str, action: str) -> DeviceState:
+        lock = self._locks[device_id]
+        async with lock:
+            device = self._devices[device_id]
             if action == "on":
                 state = await device.turn_on()
             elif action == "off":

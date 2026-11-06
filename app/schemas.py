@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 
 class DeviceState(BaseModel):
@@ -32,6 +32,36 @@ class DeviceCreateRequest(BaseModel):
     )
     version: Literal[3.1, 3.2, 3.3, 3.4, 3.5] = 3.3
     switch_dps: int = Field(default=1, ge=1, le=255)
+
+
+class DeviceConfigResponse(DeviceCreateRequest):
+    """Editable configuration only; never return arbitrary stored fields."""
+
+    id: str
+
+
+DeviceText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+class DeviceUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: DeviceText | None = None
+    room: str | None = None
+    dev_id: DeviceText | None = None
+    address: DeviceText | None = None
+    local_key_env: str | None = Field(
+        default=None, pattern=r"^BEAN_TUYA_KEY_[A-Z0-9_]+$"
+    )
+    version: Literal[3.1, 3.2, 3.3, 3.4, 3.5] | None = None
+    switch_dps: int | None = Field(default=None, ge=1, le=255)
+
+    @model_validator(mode="after")
+    def reject_null_required_fields(self):
+        for field in self.model_fields_set - {"room"}:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
 
 
 class WeatherResponse(BaseModel):

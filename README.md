@@ -81,11 +81,14 @@ A device with no `room` at all still renders as its own plain card.
 
 ## Managing devices
 
-Devices can be added and removed straight from the touchscreen — no editing
+Devices can be added, edited, and removed straight from the touchscreen — no editing
 `config/devices.json` by hand required. On the **Lights** page, tap the
 dashed **+ ADD DEVICE** tile to open the management screen, where you can
 also remove an existing device (two-tap confirm, so a stray touch can't
-delete something).
+delete something). Tap **EDIT** beside a device to change its name, room, or
+Tuya connection details in a prefilled form. Saving preserves its Bean ID,
+updates the configuration, and refreshes its status without switching power.
+Existing mock devices allow name and room edits only.
 
 The add-device form configures real **Tuya** devices. Run the discovery
 command below, start Bean with its encrypted keys, then open the form.

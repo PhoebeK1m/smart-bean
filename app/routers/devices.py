@@ -2,7 +2,12 @@ import re
 
 from fastapi import APIRouter, HTTPException, Request
 
-from app.schemas import DeviceCreateRequest, DeviceState
+from app.schemas import (
+    DeviceConfigResponse,
+    DeviceCreateRequest,
+    DeviceState,
+    DeviceUpdateRequest,
+)
 
 router = APIRouter(prefix="/api/devices", tags=["devices"])
 
@@ -59,6 +64,30 @@ async def get_device(device_id: str, request: Request):
     if state is None:
         raise HTTPException(status_code=404, detail="device not found")
     return state
+
+
+@router.get("/{device_id}/config", response_model=DeviceConfigResponse)
+async def get_device_config(device_id: str, request: Request):
+    try:
+        return request.app.state.device_manager.get_config(device_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="device not found") from None
+
+
+@router.patch("/{device_id}", response_model=DeviceState)
+async def update_device(device_id: str, payload: DeviceUpdateRequest, request: Request):
+    try:
+        return await request.app.state.device_manager.update_device(
+            device_id, payload.model_dump(exclude_unset=True)
+        )
+    except KeyError:
+        raise HTTPException(status_code=404, detail="device not found") from None
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+    except OSError:
+        raise HTTPException(
+            status_code=503, detail="Could not save device configuration"
+        ) from None
 
 
 async def _command(device_id: str, action: str, request: Request) -> DeviceState:

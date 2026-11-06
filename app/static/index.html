@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=800, initial-scale=1, user-scalable=no">
   <title>Bean</title>
-  <link rel="stylesheet" href="/css/style.css?v=tuya-recovery-1">
+  <link rel="stylesheet" href="/css/style.css?v=device-edit-1">
 </head>
 <body>
   <div id="viewport">
@@ -85,7 +85,7 @@
         </div>
       </div>
 
-      <!-- ---------- manage devices (add / remove) ---------- -->
+      <!-- ---------- manage devices (add / edit / remove) ---------- -->
       <div id="manage-view" class="overlay-view settings-panel" hidden>
         <div class="manage-header">
           <div class="manage-title">Manage Devices</div>
@@ -98,6 +98,7 @@
           <button id="manage-add-toggle" class="manage-add-toggle" type="button">+ ADD DEVICE</button>
 
           <form id="add-device-form" hidden>
+            <div id="device-form-title" class="section-label">Add Device</div>
             <div class="form-row">
               <label for="field-name">Name</label>
               <input id="field-name" name="name" type="text" autocomplete="off" required>
@@ -135,7 +136,7 @@
 
             <div class="form-actions">
               <button type="button" id="form-cancel">CANCEL</button>
-              <button type="submit" class="primary">SAVE</button>
+              <button id="form-save" type="submit" class="primary">SAVE</button>
             </div>
           </form>
         </div>
@@ -156,6 +157,6 @@
       </div>
     </div>
   </div>
-  <script src="/js/app.js?v=tuya-recovery-1"></script>
+  <script src="/js/app.js?v=device-edit-1"></script>
 </body>
 </html>
