@@ -110,10 +110,12 @@ category:
 
 - **Events** — candidates for the dashboard's single `NEXT` slot. Give each
   events-calendar a **priority** (1 = highest). The event shown as `NEXT` is
-  chosen by **priority first, start time second** — so your top-priority
-  calendar's own next event wins even if a lower-priority calendar has
-  something sooner. Setting a **priority override on one specific event**
-  (which beats calendar priority entirely) happens on the **Calendar Events**
+  chosen by **start time first, priority only to break ties**. An earlier event
+  from a priority-2 calendar beats a later event from a priority-1 calendar;
+  an empty calendar never hides another calendar's events. Setting a
+  **priority override on one specific event** replaces its calendar priority
+  for same-time ties; it does not move a later event ahead of an earlier one.
+  This happens on the **Calendar Events**
   page (swipe right from Home, or tap `NEXT`) — not in Settings anymore,
   since that's where you can actually see the individual events to pin.
 - **Reminders** — everything from these calendars **due today** (not a

@@ -81,7 +81,27 @@ class CalendarClient:
 
     def _to_calendar_event(self, item: dict) -> CalendarEvent:
         start_iso, all_day = self._event_start_iso(item)
-        return CalendarEvent(summary=item.get("summary", "(no title)"), start_iso=start_iso, all_day=all_day)
+        return CalendarEvent(
+            summary=item.get("summary", "(no title)"),
+            start_iso=start_iso,
+            all_day=all_day,
+        )
+
+    def _event_order_key(self, item: dict, prefs: dict) -> tuple[dt.datetime, int]:
+        """Time comes first; priority only breaks ties at the same instant."""
+        start_iso, _ = self._event_start_iso(item)
+        start = dt.datetime.fromisoformat(start_iso)
+        if start.tzinfo is None:
+            # All-day dates represent midnight in the configured local timezone.
+            start = start.replace(
+                tzinfo=ZoneInfo(item["start"].get("timeZone", self._timezone))
+            )
+        priority = prefs["event_priority_overrides"].get(item["id"])
+        if priority is None:
+            priority = prefs["calendars"][item["_calendar_id"]].get("priority")
+        return start.astimezone(
+            dt.timezone.utc
+        ), priority if priority is not None else 999
 
     @staticmethod
     def _events_calendars(prefs: dict) -> list[tuple[str, int]]:
@@ -93,7 +113,11 @@ class CalendarClient:
 
     @staticmethod
     def _reminders_calendars(prefs: dict) -> list[str]:
-        return [cal_id for cal_id, entry in prefs["calendars"].items() if entry.get("category") == "reminders"]
+        return [
+            cal_id
+            for cal_id, entry in prefs["calendars"].items()
+            if entry.get("category") == "reminders"
+        ]
 
     def _today_window(self) -> tuple[str, str]:
         """Start/end of today in Bean's configured timezone — reminders only
@@ -106,7 +130,10 @@ class CalendarClient:
 
     def _list_calendars_sync(self) -> list[dict]:
         result = self._service().calendarList().list().execute()
-        return [{"id": c["id"], "summary": c.get("summary", c["id"])} for c in result.get("items", [])]
+        return [
+            {"id": c["id"], "summary": c.get("summary", c["id"])}
+            for c in result.get("items", [])
+        ]
 
     def _fetch_calendar_events_sync(
         self, calendar_id: str, time_min: str, time_max: str | None, max_results: int
@@ -192,22 +219,16 @@ class CalendarClient:
                 now = dt.datetime.now(dt.timezone.utc).isoformat()
                 results = await asyncio.gather(
                     *(
-                        asyncio.to_thread(self._fetch_calendar_events_sync, cal_id, now, None, 5)
+                        asyncio.to_thread(
+                            self._fetch_calendar_events_sync, cal_id, now, None, 5
+                        )
                         for cal_id, _ in calendars
                     )
                 )
                 candidates = [item for group in results for item in group]
 
                 if candidates:
-                    priority_by_calendar = dict(calendars)
-                    overrides = prefs["event_priority_overrides"]
-
-                    def sort_key(item: dict) -> tuple[int, str]:
-                        effective_priority = overrides.get(item["id"], priority_by_calendar[item["_calendar_id"]])
-                        start_iso, _ = self._event_start_iso(item)
-                        return (effective_priority, start_iso)
-
-                    candidates.sort(key=sort_key)
+                    candidates.sort(key=lambda item: self._event_order_key(item, prefs))
                     event = self._to_calendar_event(candidates[0])
 
             self._cached_event = event
@@ -218,7 +239,9 @@ class CalendarClient:
             return CalendarResponse(
                 configured=True,
                 available=False,
-                event=self._cached_event if self._has_fetched_event_successfully else None,
+                event=self._cached_event
+                if self._has_fetched_event_successfully
+                else None,
             )
 
     async def get_upcoming_events(self) -> list[UpcomingEvent]:
@@ -234,12 +257,14 @@ class CalendarClient:
         time_min, time_max = self._today_window()
         results = await asyncio.gather(
             *(
-                asyncio.to_thread(self._fetch_calendar_events_sync, cal_id, time_min, time_max, 50)
+                asyncio.to_thread(
+                    self._fetch_calendar_events_sync, cal_id, time_min, time_max, 50
+                )
                 for cal_id, _ in calendars
             )
         )
         items = [item for group in results for item in group]
-        items.sort(key=lambda item: self._event_start_iso(item)[0])
+        items.sort(key=lambda item: self._event_order_key(item, prefs))
 
         overrides = prefs["event_priority_overrides"]
         out = []
@@ -273,7 +298,9 @@ class CalendarClient:
 
             results = await asyncio.gather(
                 *(
-                    asyncio.to_thread(self._fetch_calendar_events_sync, cal_id, time_min, time_max, 50)
+                    asyncio.to_thread(
+                        self._fetch_calendar_events_sync, cal_id, time_min, time_max, 50
+                    )
                     for cal_id in cal_ids
                 )
             )
