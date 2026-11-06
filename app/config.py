@@ -1,0 +1,35 @@
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SECRETS_DIR = REPO_ROOT / "secrets"
+CONFIG_DIR = REPO_ROOT / "config"
+
+GOOGLE_CREDENTIALS_PATH = SECRETS_DIR / "google_credentials.json"
+GOOGLE_TOKEN_PATH = SECRETS_DIR / "google_token.json"
+
+DEVICES_CONFIG_PATH = CONFIG_DIR / "devices.json"
+DEVICES_EXAMPLE_CONFIG_PATH = CONFIG_DIR / "devices.example.json"
+CALENDAR_PREFS_PATH = CONFIG_DIR / "calendar_prefs.json"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    bean_location: str = "Unconfigured"
+    bean_latitude: float = 0.0
+    bean_longitude: float = 0.0
+    bean_timezone: str = "UTC"
+    bean_units: str = "fahrenheit"
+
+    bean_device_poll_interval: int = 10
+    bean_tuya_discovery_timeout: float = Field(default=10, ge=1, le=30)
+    bean_tuya_recovery_cooldown: float = Field(default=30, ge=1)
+    bean_weather_cache_minutes: int = 10
+
+
+settings = Settings()

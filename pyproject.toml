@@ -1,0 +1,41 @@
+[project]
+name = "bean"
+version = "0.1.0"
+description = "Bean — personal smart-home assistant dashboard"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic-settings>=2.6",
+    "httpx>=0.27",
+    "tinytuya==1.20.0",
+    "psutil>=6",
+    "google-auth>=2.35",
+    "google-auth-oauthlib>=1.2",
+    "google-api-python-client>=2.149",
+]
+
+[project.optional-dependencies]
+discovery = [
+    "tuya-local-bridge[lan,qr] @ git+https://github.com/Vortitron/tuya-local-bridge@8120076e8ae7834cf09044f6cd0eed2eca6d3a6e",
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

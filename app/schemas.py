@@ -1,0 +1,114 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class DeviceState(BaseModel):
+    id: str
+    name: str
+    type: Literal["mock", "tuya"]
+    capabilities: list[str]
+    room: str | None = None
+    online: bool
+    on: bool | None = None
+    error: str | None = None
+
+
+class DeviceCreateRequest(BaseModel):
+    name: str
+    type: Literal["mock", "tuya"]
+    room: str | None = None
+    capabilities: list[str] = ["switch"]
+
+    # mock-only
+    initial_on: bool = False
+    simulate_offline: bool = False
+
+    # Tuya LAN details; the key itself stays in the encrypted secrets file.
+    dev_id: str | None = None
+    address: str | None = None
+    local_key_env: str | None = Field(
+        default=None, pattern=r"^BEAN_TUYA_KEY_[A-Z0-9_]+$"
+    )
+    version: Literal[3.1, 3.2, 3.3, 3.4, 3.5] = 3.3
+    switch_dps: int = Field(default=1, ge=1, le=255)
+
+
+class WeatherResponse(BaseModel):
+    available: bool
+    temperature: float | None = None
+    unit: Literal["F", "C"] | None = None
+    condition: str | None = None
+    is_day: bool | None = None
+    high: float | None = None
+    low: float | None = None
+
+
+class CalendarEvent(BaseModel):
+    summary: str
+    start_iso: str
+    all_day: bool
+
+
+class CalendarResponse(BaseModel):
+    configured: bool
+    available: bool
+    event: CalendarEvent | None = None
+
+
+class CalendarListEntry(BaseModel):
+    id: str
+    summary: str
+    category: Literal["none", "events", "reminders"] = "none"
+    priority: int | None = None
+
+
+class CalendarAssignment(BaseModel):
+    calendar_id: str
+    category: Literal["none", "events", "reminders"]
+    priority: int | None = None
+
+
+class ReminderItem(BaseModel):
+    id: str
+    calendar_id: str
+    summary: str
+    due_iso: str
+    all_day: bool
+    checked: bool
+
+
+class RemindersResponse(BaseModel):
+    configured: bool
+    items: list[ReminderItem]
+
+
+class CheckRequest(BaseModel):
+    checked: bool
+
+
+class UpcomingEvent(BaseModel):
+    id: str
+    calendar_id: str
+    summary: str
+    start_iso: str
+    all_day: bool
+    priority: int | None = None
+
+
+class EventPriorityRequest(BaseModel):
+    priority: int | None = None
+
+
+class MetaResponse(BaseModel):
+    location: str
+    timezone: str
+    units: Literal["fahrenheit", "celsius"]
+    now_iso: str
+
+
+class StatusResponse(BaseModel):
+    time: Literal["ok"]
+    devices: Literal["ok", "degraded", "no_devices"]
+    weather: Literal["ok", "unavailable"]
+    calendar: Literal["ok", "unavailable", "not_configured"]

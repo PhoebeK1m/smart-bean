@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# local config (contains device mappings / personal calendar selections)
+config/devices.json
+tinytuya.json
+tuya-raw.json
+snapshot.json
+config/calendar_prefs.json
+
+# secrets (Google OAuth, encrypted Tuya keys, and any old bridge exports)
+secrets/
+.tuya-local-bridge/
+tuya-discovery.json
+
+.env
+
+.DS_Store

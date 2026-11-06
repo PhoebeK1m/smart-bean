@@ -1,0 +1,417 @@
+# Bean
+
+A personal smart-home dashboard for an 800×480 touchscreen: clock, weather,
+read-only Google Calendar, and local control of Smart Life / Tuya devices.
+Python + FastAPI backend, plain HTML/CSS/JS frontend, and TinyTuya for direct
+LAN control. Tuya Local Bridge handles discovery and local-key setup through
+Smart Life QR login. No Home Assistant or Tuya developer account is required.
+
+Ships with mock devices by default, so the full UI works with zero hardware.
+
+## Quick start (macOS development)
+
+Requires [`uv`](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+cp .env.example .env   # edit with your location/timezone
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+Open `http://127.0.0.1:8000`. Four mock devices (Desk, Bedroom, Lamp, and an
+always-offline Porch, to show all three visual states), grouped into rooms,
+are controllable out of the box — no Tuya hardware or Google credentials
+required.
+
+Run the tests with `uv run pytest` (one test makes a real call to the
+Open-Meteo weather API; the rest are fully offline/mocked).
+
+## Theme and typeface
+
+Bean switches automatically between a light palette (9am–9pm) and a dark
+palette (9pm–9am), based on the clock in your configured timezone — not the
+kiosk's OS theme setting. Both palettes stay monochrome/warm per the visual
+spec; only which one is active changes. This isn't currently configurable
+(no env var for the 9/21 boundary) since nobody's asked for that yet —
+they're constants at the top of `app/static/js/app.js` if you want to move
+them.
+
+The typeface is **Shantell Sans** (bundled, `app/static/fonts/`, OFL-licensed
+— same license tier as the font it replaced). It's an organic/humanist
+display font: genuine handwritten warmth, but real designed capitals, so it
+still holds up under Bean's all-caps, letter-spaced label style.
+
+## Pages: swipe between Calendar Events, Home, and Lights
+
+Bean is three horizontally-swipeable pages, **Calendar Events ← Home →
+Lights**, with the clock/weather header and the `BEAN` footer staying fixed
+on every page:
+
+- **Home** (the default) shows `NEXT` and `REMINDERS` as two bordered boxes.
+  `REMINDERS` shrinks to fit short lists and scrolls at the available maximum
+  height. Tapping a reminder checks it off in place.
+- **Calendar Events** lists every event **today** (across whichever
+  calendars you've categorized `events` in Settings → Calendars) — the whole
+  day regardless of current time, not just what's still ahead of now — each
+  with a priority-override field. This is the only place to pin one specific
+  event's priority, since Home only ever shows the single winning event.
+- **Lights** is the full room/device grid (see "Rooms" below) — it no longer
+  competes with `NEXT`/`REMINDERS` for space on Home, which is what makes
+  always-grouping rooms (rather than only 2+ device ones) workable. Tapping
+  a device/room card works as normal.
+
+Swipe with a touch drag (or mouse drag during dev) past a short threshold to
+move between pages. Taps do not change pages.
+Settings (tap `BEAN`) stays reachable from every page.
+
+## Rooms
+
+Every device with a `room` set renders as part of that room's card on the
+**Lights** page — "OFFICE", "BEDROOM", etc. — regardless of how many devices
+are in it, even just one. Tapping the card body bulk-toggles every device in
+it (same all-on/else-all-on convention as a physical multi-gang switch), and
+shows `● ON` only when every reachable device in the room is on, `○ OFF`
+when every reachable device is off, and `◐ MIXED` otherwise — offline
+devices in the room are excluded from that aggregate and don't block the
+others. Tapping the small **▸** in the card's corner drills into that room's
+individual devices (each with the normal single-device ON/OFF card) without
+leaving the page.
+
+A device with no `room` at all still renders as its own plain card.
+
+## Managing devices
+
+Devices can be added and removed straight from the touchscreen — no editing
+`config/devices.json` by hand required. On the **Lights** page, tap the
+dashed **+ ADD DEVICE** tile to open the management screen, where you can
+also remove an existing device (two-tap confirm, so a stray touch can't
+delete something).
+
+The add-device form configures real **Tuya** devices. Run the discovery
+command below, start Bean with its encrypted keys, then open the form.
+Copy the device ID, LAN IP, key variable,
+and protocol version from discovery. Bean checks the device over the LAN
+immediately. A missing key or an unreachable device is shown as offline.
+Existing mock configurations remain supported, but the form no longer offers
+mock-device creation. Manage Devices shows connection diagnostics when a
+real device is offline.
+
+If the Lights page has more than fits in 480px, it scrolls — it's a
+touch-scrollable panel, same as the management screens.
+
+## Calendars, priority, and reminders
+
+Tap **BEAN** in the footer to open **Settings → Calendars**. Every calendar
+on your connected Google account is listed there; assign each one a
+category:
+
+- **Events** — candidates for the dashboard's single `NEXT` slot. Give each
+  events-calendar a **priority** (1 = highest). The event shown as `NEXT` is
+  chosen by **priority first, start time second** — so your top-priority
+  calendar's own next event wins even if a lower-priority calendar has
+  something sooner. Setting a **priority override on one specific event**
+  (which beats calendar priority entirely) happens on the **Calendar Events**
+  page (swipe right from Home, or tap `NEXT`) — not in Settings anymore,
+  since that's where you can actually see the individual events to pin.
+- **Reminders** — everything from these calendars **due today** (not a
+  multi-day window) shows as a checklist in `REMINDERS` on Home. An item due
+  yesterday and never checked off just stops appearing once the day passes —
+  no overdue carry-over. Checking one off is **local to Bean only** — it is
+  never written back to Google, so Bean's Google Calendar access stays
+  strictly read-only (per the original spec). That also means a reminder
+  checked on Bean won't show as done in Google Calendar/Tasks on your phone,
+  and vice versa.
+- **None** (the default) — the calendar is ignored entirely.
+
+All of this — category, priority, per-event overrides, and which reminders
+are checked — lives in `config/calendar_prefs.json` (gitignored, like
+`devices.json`). If that file doesn't exist yet, Bean defaults to treating
+`primary` as the sole events-calendar at priority 1, so a fresh install still
+shows a sensible `NEXT` before you've configured anything.
+
+## Configuration
+
+Non-secret settings are environment variables, read from `.env` (copy
+`.env.example`). Device keys come from SOPS-encrypted `secrets/tuya.env`
+through `with-secrets`, not from plaintext `.env`:
+
+| Variable | Meaning |
+|---|---|
+| `BEAN_LOCATION` | Free-text label shown nowhere critical, just for your own reference |
+| `BEAN_LATITUDE` / `BEAN_LONGITUDE` | Drives the weather lookup |
+| `BEAN_TIMEZONE` | IANA zone (e.g. `America/Chicago`) — drives the clock, date, and calendar time display |
+| `BEAN_UNITS` | `fahrenheit` or `celsius` |
+| `BEAN_DEVICE_POLL_INTERVAL` | Seconds between background device-state polls |
+| `BEAN_TUYA_DISCOVERY_TIMEOUT` | LAN recovery scan duration, default 10 seconds (1–30) |
+| `BEAN_TUYA_RECOVERY_COOLDOWN` | Minimum time between recovery attempts, default 30 seconds |
+| `BEAN_WEATHER_CACHE_MINUTES` | How long a weather response is cached before refreshing |
+| `BEAN_TUYA_KEY_*` | Device keys created by discovery; injected by `with-secrets` |
+
+## Devices
+
+The easiest way to add or remove a device is from the touchscreen itself —
+see "Managing devices" above. This section covers the underlying file, which
+you can also hand-edit if you prefer.
+
+Device config lives in `config/devices.json` (gitignored). It contains device
+IDs, LAN addresses, protocol versions, and key variable names, never actual
+local keys. If it doesn't exist, Bean falls back to the committed
+`config/devices.example.json`, which defines the four mock devices; the file
+is created automatically (seeded from that example) the first time you add a
+device through the UI.
+
+A mock entry looks like:
+
+```json
+{
+  "id": "desk",
+  "name": "Desk",
+  "type": "mock",
+  "capabilities": ["switch"],
+  "room": "OFFICE",
+  "initial_on": false
+}
+```
+
+A real plug looks like (replace the placeholders with discovery output):
+
+```json
+{
+  "id": "desk",
+  "name": "Desk",
+  "type": "tuya",
+  "capabilities": ["switch"],
+  "room": "OFFICE",
+  "dev_id": "YOUR_TUYA_DEVICE_ID",
+  "address": "192.168.1.50",
+  "local_key_env": "BEAN_TUYA_KEY_EXAMPLE",
+  "version": 3.3,
+  "switch_dps": 1
+}
+```
+
+`room` is optional — leave it out (or add it to no devices at all) and the
+dashboard shows a flat, ungrouped grid, same as before this field existed.
+
+### Discover devices with Tuya Local Bridge
+
+The optional `discovery` extra pins
+[`Vortitron/tuya-local-bridge`](https://github.com/Vortitron/tuya-local-bridge)
+to a tested source revision. Its QR login retrieves local keys and its LAN
+scanner matches addresses by device ID. Discovery runs once during setup;
+the running dashboard uses TinyTuya without cloud calls. The separate
+`make-all/tuya-local` Home Assistant integration is not used.
+
+1. Pair the plug/lamp in Smart Life first. Run discovery on the same LAN as
+   the devices, without guest-network isolation. In Smart Life, find **Me →
+   Settings → Account and Security → User Code**.
+2. Have `sops`, your existing age key, and `with-secrets` available. From the
+   Bean project directory run (replace the placeholder with your **public**
+   age recipient):
+
+   ```bash
+   uv run --extra discovery python scripts/discover_tuya.py --age YOUR_AGE_PUBLIC_RECIPIENT
+   ```
+
+   Your dotfiles `.sops.yaml` contains that public recipient. On a machine
+   with `age-keygen`, you can also read it with
+   `age-keygen -y ~/.config/sops/age/keys.txt`. Do not generate a replacement
+   private key. If this project's `.sops.yaml` or `SOPS_AGE_RECIPIENTS` already
+   specifies the recipient, omit `--age`.
+3. Enter the User Code, scan the terminal QR using Smart Life, and approve.
+   The bridge listens for broadcasts for 18 seconds. It reports matched,
+   cloud-only, and LAN-only counts. Only matches with a key and a recognized
+   protocol are usable; cloud-only devices may be offline or on another
+   subnet, while LAN-only devices may belong to another account or lack a
+   usable cloud key.
+4. The helper saves keys encrypted in `secrets/tuya.env` and prints non-secret
+   Bean entries with `dev_id`, `address`, `local_key_env`, and `version`. The
+   login session stays in memory. Re-running merges refreshed keys with
+   existing keys, so devices absent from a scan are not lost. It neither
+   edits `config/devices.json` nor switches any device.
+5. Restart Bean with the keys injected into its environment:
+
+   ```bash
+   with-secrets secrets/tuya.env -- \
+     uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
+
+6. Open **BEAN → DEVICES → + ADD DEVICE**. Enter a name/room and copy
+   the discovery fields. The **Key variable** is the printed
+   `BEAN_TUYA_KEY_…` name, not the secret. Alternatively, append selected
+   printed entries to the existing config list and restart Bean; do not
+   replace the entire list if you want to keep existing devices.
+
+Start with one plug and test on/off. Bean supports one boolean power
+datapoint per configured device: the default is `1`, but some lamps use
+`20`. Discovery does not identify the power datapoint; use your device's
+documented mapping and set **Power datapoint** accordingly. Brightness,
+color, battery sensors, and hub sub-devices are not implemented here.
+
+If a device is re-paired, run discovery again to refresh the key and restart
+Bean. If its address changes, Bean attempts local rediscovery automatically.
+Missing injected keys leave devices visible but offline.
+Old Home Assistant entity entries must be replaced with the new Tuya fields;
+there is no automatic mapping from an entity ID to a physical device ID.
+
+V1 supports the `switch` capability. The `SmartDevice` base class
+(`app/devices/base.py`) is written so brightness/color/fan-speed can be
+added per-device later without changing the API shape.
+
+### Automatic IP recovery
+
+On a connection error, Bean runs a bounded local UDP scan, matches the exact
+paired device ID, and authenticates candidate addresses using the existing
+key and protocol. Only a uniquely verified address is saved atomically to
+the existing configuration. Keys and protocol versions are never changed.
+Concurrent devices share a scan; recovery has a 30-second cooldown. No cloud
+login or periodic scanning is involved. Authentication and datapoint errors
+do not trigger scans. If more than four addresses claim one ID, recovery fails
+safely rather than probing an unbounded number of candidates.
+
+Status reads get one retry. Failed ON/OFF commands first read the recovered
+state and resend the explicit target only if necessary; no raw toggle command
+is replayed. Candidate verification has an eight-second deadline. Scanning
+runs in a subprocess that is stopped on timeout or cancellation; isolated
+status-only socket workers finish with bounded TinyTuya socket retries.
+
+Recovery errors appear in **Manage Devices** and in sanitized backend logs.
+On macOS, check **System Settings → Privacy & Security → Local Network** for
+the app launching Bean. Neither rediscovery nor a correct key bypasses local
+network restrictions. Restart Bean after manually editing device configuration.
+
+Implementation follows the attached specification using flat modules under
+`app/devices/`; resolver methods are internal rather than a new public API.
+TinyTuya is pinned to 1.20.0 for the broadcast adapter; `psutil` is a runtime
+dependency so recovery works without the optional cloud discovery extra.
+
+Automated recovery tests use simulated advertisements and socket responses.
+The opt-in hardware test uses a temporary stale-address configuration, verifies
+authenticated recovery and persistence, and checks that a new manager uses the
+saved address without scanning. It only reads status; your real configuration
+and plug's power state stay unchanged. Stop Bean first, then run:
+
+```bash
+BEAN_TEST_TUYA_HARDWARE=1 with-secrets secrets/tuya.env -- \
+  uv run pytest tests/test_tuya_hardware.py -q
+```
+
+If multiple Tuya devices are configured, also set `BEAN_TEST_TUYA_DEVICE_ID`
+to the Bean ID of the plug to test. No router changes or re-pairing are needed.
+
+## Google Calendar (read-only)
+
+Bean never creates, edits, or deletes events — scope is
+`calendar.readonly`. One-time setup, done in a browser:
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create
+   a project, enable the **Google Calendar API**, and configure the OAuth
+   consent screen (External, Testing mode is fine — add your own Google
+   account as a test user).
+2. Create an **OAuth client ID** of type **Desktop app**. Download the JSON
+   and save it as `secrets/google_credentials.json` (gitignored — create the
+   `secrets/` folder if it doesn't exist).
+3. Run the one-time consent flow:
+   ```bash
+   uv run python scripts/setup_google_calendar.py
+   ```
+   This opens a browser, asks you to approve read-only calendar access, and
+   writes `secrets/google_token.json`. Bean refreshes this token
+   automatically at runtime — you only do this once.
+
+Until both files exist, the dashboard shows `CALENDAR NOT CONNECTED`, and
+every other part of Bean keeps working normally. Once connected, use
+Settings → Calendars (see "Calendars, priority, and reminders" above) to
+choose which of your calendars Bean actually uses.
+
+## Windows 11 deployment
+
+1. Install [`uv`](https://docs.astral.sh/uv/) for Windows.
+2. Copy this project to the OptiPlex, then from the project folder:
+   ```powershell
+   uv sync
+   copy .env.example .env   # edit it
+   ```
+3. Complete the Google Calendar setup above (step 3 needs a browser — easiest
+   to run directly on the OptiPlex once it has a display, or run it on your
+   Mac and copy the resulting `secrets/` folder over).
+4. Start Bean with the one documented command: double-click `run_bean.bat`
+   (or `uv run uvicorn app.main:app --host 0.0.0.0 --port 8000`).
+5. Point the touchscreen browser at `http://localhost:8000` in kiosk mode,
+   e.g. with Edge:
+   ```powershell
+   msedge --kiosk http://localhost:8000 --edge-kiosk-type=fullscreen --no-first-run
+   ```
+   To launch both automatically at login, put a shortcut to `run_bean.bat`
+   and the `msedge --kiosk ...` command in
+   `shell:startup` (or wire up Task Scheduler).
+
+## API
+
+```
+GET    /api/devices
+GET    /api/devices/{id}
+POST   /api/devices              create a device (mock or Tuya LAN device)
+DELETE /api/devices/{id}
+POST   /api/devices/{id}/on
+POST   /api/devices/{id}/off
+POST   /api/devices/{id}/toggle
+
+POST /api/rooms/{room}/on|off|toggle   bulk-command every device in a room
+
+GET  /api/weather
+
+GET  /api/calendar/next
+GET  /api/calendar/calendars           your Google calendars + category/priority
+POST /api/calendar/calendars           save category/priority assignments
+GET  /api/calendar/upcoming            merged upcoming events (for per-event priority)
+POST /api/calendar/events/{id}/priority
+GET  /api/calendar/reminders
+POST /api/calendar/reminders/{id}/check
+
+GET  /api/meta             location/timezone/units/current time
+GET  /api/status           diagnostic snapshot of each integration
+```
+
+Every integration fails independently: a dead weather API, an unreachable
+plug, or a broken calendar token all degrade gracefully (`available: false`
+/ `online: false` fields) instead of taking down the rest of the dashboard
+or returning a 500.
+
+## What's verified vs. what needs your setup
+
+Built and tested in this environment:
+- Full backend test suite (`uv run pytest`), including a live
+  Open-Meteo call, `TestClient`-driven passes through the real device/room
+  HTTP endpoints, and unit tests for the today-window logic shared by
+  reminders and (now) the Calendar Events page.
+- **Your real Google account, live** — across three rounds now, including
+  real reminders you'd actually added yourself ("score requests due", "call
+  insurance", "remind iris") in the today-only window, and Calendar Events
+  correctly showing every one of today's real events across your own
+  `events`-categorized calendars (work meetings, classes) — including ones
+  earlier than the current time, confirming "today regardless of time" isn't
+  silently filtering out anything already passed.
+- Confirmed taps do not change pages, while swipes navigate all three pages
+  and reminder/device/settings controls still receive their taps.
+- The running server exercised end-to-end with real HTTP requests, including
+  `POST /api/rooms/{room}/toggle` bulk-flipping every device in a room.
+- The actual dashboard loaded in a real (headless) browser at 800×480:
+  swiped all three pages both directions with simulated drag gestures;
+  confirmed taps stay on the current page; confirmed Settings still opens
+  via `BEAN` from Home; a single-device room (e.g. "OFFICE") now rendering as a proper
+  room card with a working bulk-toggle and a one-item drill-in; the bordered
+  `NEXT`/`REMINDERS` boxes; the Shantell Sans font rendering legibly at every
+  size including the clock and all-caps labels; and a reminder checkbox
+  round-tripping through the real backend.
+- I looked up the exact hand-written font you linked (Penlore) before
+  choosing Shantell Sans instead — it's a personal-use-only demo font (not
+  something to bundle cleanly into a repo) and a true cursive script, which
+  generally renders badly forced into all-caps. Shantell Sans is OFL-licensed
+  and has real designed capitals; I screenshotted it in Bean's actual layout
+  before committing to it.
+
+Not verified here, since it needs your account and hardware:
+- Smart Life QR authorization and control of a real Tuya device. Automated
+  checks cover the TinyTuya adapter, discovery-to-config mapping, encrypted
+  key handling, and device/room endpoints without connecting to hardware.

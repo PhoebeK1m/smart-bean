@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=800, initial-scale=1, user-scalable=no">
+  <title>Bean</title>
+  <link rel="stylesheet" href="/css/style.css?v=tuya-recovery-1">
+</head>
+<body>
+  <div id="viewport">
+    <div id="screen">
+      <header class="top-row">
+        <div class="clock-block">
+          <div id="clock" class="clock">--:--</div>
+          <div id="date" class="date">----- -- --</div>
+        </div>
+        <div class="weather-block" id="weather-block">
+          <div class="weather-current">
+            <span id="weather-symbol" class="weather-symbol" aria-hidden="true"></span>
+            <div id="weather-temp" class="weather-temp">--°</div>
+          </div>
+          <div id="weather-condition" class="weather-condition">&nbsp;</div>
+          <div id="weather-hilo" class="weather-hilo">&nbsp;</div>
+        </div>
+      </header>
+
+      <div id="pages-viewport" class="pages-viewport">
+        <div id="pages-track" class="pages-track">
+          <section id="page-calendar" class="page">
+            <div class="section-label">CALENDAR EVENTS</div>
+            <hr class="rule">
+            <div class="page-body">
+              <div id="upcoming-events-list"></div>
+            </div>
+          </section>
+
+          <section id="page-home" class="page">
+            <section class="next-section">
+              <div class="section-label">NEXT</div>
+              <hr class="rule">
+              <div id="next-content" class="next-content placeholder">LOADING&hellip;</div>
+            </section>
+
+            <section class="reminders-section">
+              <div class="section-label">REMINDERS</div>
+              <hr class="rule">
+              <div id="reminders-container" class="reminders-list"></div>
+            </section>
+          </section>
+
+          <section id="page-lights" class="page">
+            <div class="section-label">LIGHTS</div>
+            <hr class="rule">
+            <div class="page-body">
+              <div id="devices-container"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <button id="settings-trigger" class="footer-button" type="button">BEAN</button>
+      </footer>
+
+      <!-- ---------- room drill-in: individual devices within one room ---------- -->
+      <div id="room-detail-view" class="overlay-view" hidden>
+        <div class="manage-header">
+          <div class="manage-title" id="room-detail-title">Room</div>
+          <button id="room-detail-close" class="manage-close" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="manage-body">
+          <div id="room-detail-grid" class="device-grid"></div>
+        </div>
+      </div>
+
+      <!-- ---------- settings launcher ---------- -->
+      <div id="settings-view" class="overlay-view settings-panel" hidden>
+        <div class="manage-header">
+          <div class="manage-title">Settings</div>
+          <button id="settings-close" class="manage-close" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="manage-body">
+          <button id="settings-devices" class="settings-option" type="button">DEVICES</button>
+          <button id="settings-calendars" class="settings-option" type="button">CALENDARS</button>
+        </div>
+      </div>
+
+      <!-- ---------- manage devices (add / remove) ---------- -->
+      <div id="manage-view" class="overlay-view settings-panel" hidden>
+        <div class="manage-header">
+          <div class="manage-title">Manage Devices</div>
+          <button id="manage-close" class="manage-close" type="button" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="manage-body">
+          <div id="manage-list"></div>
+          <div class="form-message" id="manage-message"></div>
+          <button id="manage-add-toggle" class="manage-add-toggle" type="button">+ ADD DEVICE</button>
+
+          <form id="add-device-form" hidden>
+            <div class="form-row">
+              <label for="field-name">Name</label>
+              <input id="field-name" name="name" type="text" autocomplete="off" required>
+            </div>
+
+            <div class="form-row">
+              <label for="field-room">Room (optional)</label>
+              <input id="field-room" name="room" type="text" autocomplete="off">
+            </div>
+
+            <div class="tuya-fields">
+              <div class="form-row">
+                <label for="field-dev-id">Device ID</label>
+                <input id="field-dev-id" name="dev_id" type="text" autocomplete="off">
+              </div>
+              <div class="form-row">
+                <label for="field-address">LAN IP address</label>
+                <input id="field-address" name="address" type="text" autocomplete="off">
+              </div>
+              <div class="form-row">
+                <label for="field-key-env">Key variable from discovery</label>
+                <input id="field-key-env" name="local_key_env" type="text" autocomplete="off" placeholder="BEAN_TUYA_KEY_…">
+              </div>
+              <div class="form-row">
+                <label for="field-version">Protocol version</label>
+                <input id="field-version" name="version" type="text" value="3.3">
+              </div>
+              <div class="form-row">
+                <label for="field-switch-dps">Power datapoint</label>
+                <input id="field-switch-dps" name="switch_dps" type="number" min="1" max="255" value="1">
+              </div>
+            </div>
+
+            <div class="form-message" id="form-message"></div>
+
+            <div class="form-actions">
+              <button type="button" id="form-cancel">CANCEL</button>
+              <button type="submit" class="primary">SAVE</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ---------- manage calendars (category / priority / event pins) ---------- -->
+      <div id="manage-calendars-view" class="overlay-view settings-panel" hidden>
+        <div class="manage-header">
+          <div class="manage-title">Calendars</div>
+          <button id="calendars-close" class="manage-close" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="manage-body">
+          <div class="section-label">YOUR CALENDARS</div>
+          <div id="calendars-list"></div>
+          <button id="calendars-save" class="manage-add-toggle" type="button">SAVE</button>
+          <div class="form-message" id="calendars-message"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/js/app.js?v=tuya-recovery-1"></script>
+</body>
+</html>

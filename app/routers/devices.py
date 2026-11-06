@@ -1,0 +1,92 @@
+import re
+
+from fastapi import APIRouter, HTTPException, Request
+
+from app.schemas import DeviceCreateRequest, DeviceState
+
+router = APIRouter(prefix="/api/devices", tags=["devices"])
+
+
+def _slugify(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
+    return slug or "device"
+
+
+def _entry_from_create_request(payload: DeviceCreateRequest) -> dict:
+    entry = {
+        "id": _slugify(payload.name),
+        "name": payload.name,
+        "type": payload.type,
+        "capabilities": payload.capabilities,
+        "room": payload.room,
+    }
+    if payload.type == "mock":
+        entry["initial_on"] = payload.initial_on
+        entry["simulate_offline"] = payload.simulate_offline
+    else:
+        if not (payload.dev_id and payload.address and payload.local_key_env):
+            raise HTTPException(
+                status_code=400,
+                detail="dev_id, address, and local_key_env are required for a Tuya device",
+            )
+        entry["dev_id"] = payload.dev_id
+        entry["address"] = payload.address
+        entry["local_key_env"] = payload.local_key_env
+        entry["version"] = payload.version
+        entry["switch_dps"] = payload.switch_dps
+    return entry
+
+
+@router.get("", response_model=list[DeviceState])
+async def list_devices(request: Request):
+    return request.app.state.device_manager.list_states()
+
+
+@router.post("", response_model=DeviceState, status_code=201)
+async def create_device(payload: DeviceCreateRequest, request: Request):
+    manager = request.app.state.device_manager
+    entry = _entry_from_create_request(payload)
+    try:
+        return await manager.add_device(entry)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/{device_id}", response_model=DeviceState)
+async def get_device(device_id: str, request: Request):
+    manager = request.app.state.device_manager
+    state = manager.get_state(device_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="device not found")
+    return state
+
+
+async def _command(device_id: str, action: str, request: Request) -> DeviceState:
+    manager = request.app.state.device_manager
+    if not manager.has_device(device_id):
+        raise HTTPException(status_code=404, detail="device not found")
+    return await manager.command(device_id, action)
+
+
+@router.post("/{device_id}/on", response_model=DeviceState)
+async def turn_on(device_id: str, request: Request):
+    return await _command(device_id, "on", request)
+
+
+@router.post("/{device_id}/off", response_model=DeviceState)
+async def turn_off(device_id: str, request: Request):
+    return await _command(device_id, "off", request)
+
+
+@router.post("/{device_id}/toggle", response_model=DeviceState)
+async def toggle(device_id: str, request: Request):
+    return await _command(device_id, "toggle", request)
+
+
+@router.delete("/{device_id}", status_code=204)
+async def delete_device(device_id: str, request: Request):
+    manager = request.app.state.device_manager
+    try:
+        await manager.remove_device(device_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="device not found")
