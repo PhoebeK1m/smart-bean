@@ -458,7 +458,7 @@ body {
   right: 30px;
   bottom: 64px;
   width: 450px;
-  max-height: 300px;
+  max-height: 360px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -469,6 +469,58 @@ body {
 
 .assistant-panel[hidden] {
   display: none;
+}
+
+.assistant-input-section,
+.assistant-output-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+}
+
+.assistant-input-section {
+  flex-shrink: 0;
+  border: 1px solid var(--panel);
+}
+
+.assistant-output-section {
+  min-height: 80px;
+  background: var(--panel);
+  border-left: 3px solid var(--fg);
+  overflow: hidden;
+}
+
+.assistant-section-label {
+  flex-shrink: 0;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+
+.assistant-output-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.assistant-voice-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.assistant-voice-controls label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+}
+
+#assistant-voice-hint {
+  font-size: 13px;
+  color: var(--muted);
+  max-height: 34px;
+  overflow-y: auto;
 }
 
 .assistant-header,
@@ -484,7 +536,6 @@ body {
 
 .assistant-response {
   min-height: 45px;
-  overflow-y: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 17px;
@@ -530,8 +581,7 @@ body {
 }
 
 .assistant-choices {
-  overflow-y: auto;
-  max-height: 75px;
+  margin-top: 6px;
 }
 
 /* ---------- device grid shared bits ---------- */

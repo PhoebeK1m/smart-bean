@@ -1078,9 +1078,12 @@
 
   let assistantBusy = false;
   let assistantViewVersion = 0;
+  let assistantVoice = null;
 
   function closeAssistant() {
     assistantViewVersion += 1;
+    assistantVoice?.cancel();
+    if (assistantVoice) assistantVoice.hint.textContent = "Tap TALK to begin a new recording.";
     document.getElementById("assistant-panel").hidden = true;
     document.getElementById("assistant-response").textContent = "Ask about time, weather, your schedule, or a device.";
     document.getElementById("assistant-choices").replaceChildren();
@@ -1101,7 +1104,8 @@
   }
 
   async function sendAssistantMessage(message) {
-    if (assistantBusy || !message.trim()) return;
+    if (assistantBusy || assistantVoice?.busy || !message.trim()) return;
+    assistantVoice?.cancel();
     assistantBusy = true;
     const viewVersion = assistantViewVersion;
     const status = document.getElementById("assistant-state");
@@ -1131,6 +1135,7 @@
         choices.appendChild(button);
       }
       document.getElementById("assistant-input").value = "";
+      if (assistantVoice) await assistantVoice.speak(result.text);
     } catch (error) {
       if (viewVersion !== assistantViewVersion) return;
       status.textContent = "BEAN / ERROR";
@@ -1140,16 +1145,33 @@
       assistantBusy = false;
       document.getElementById("assistant-send").disabled = false;
       if (viewVersion !== assistantViewVersion) status.textContent = "BEAN / READY";
+      if (status.textContent === "BEAN / PROCESSING") status.textContent = "BEAN / READY";
       refreshDevices();
     }
   }
 
   async function initAssistant() {
+    let config;
     try {
       const response = await fetch("/api/assistant/v1/status", { cache: "no-store" });
-      if (!response.ok || !(await response.json()).enabled) return;
+      if (!response.ok) return;
+      config = await response.json();
+      if (!config.enabled) return;
     } catch (error) {
       return; // V1 remains fully usable without the optional assistant.
+    }
+    if (typeof BeanVoice !== "undefined") {
+      assistantVoice = new BeanVoice({
+        onState: (state) => {
+          if (!assistantBusy || state !== "READY") document.getElementById("assistant-state").textContent = `BEAN / ${state}`;
+        },
+        canRecord: () => !assistantBusy,
+        onTranscript: (text) => {
+          document.getElementById("assistant-input").value = text;
+          return sendAssistantMessage(text);
+        },
+      });
+      assistantVoice.init(config.voice);
     }
     const mascot = document.getElementById("bean-mascot");
     mascot.classList.add("assistant-enabled");
@@ -1166,6 +1188,7 @@
       }
     });
     document.getElementById("assistant-close").addEventListener("click", closeAssistant);
+    document.getElementById("settings-trigger").addEventListener("click", closeAssistant);
     document.getElementById("assistant-panel").addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeAssistant();
     });

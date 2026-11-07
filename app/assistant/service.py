@@ -10,7 +10,7 @@ from app.assistant.schedule import free_intervals
 
 HELP = (
     "Try: What time is it? • Weather • My schedule tomorrow • Next event • "
-    "Find two hours free today • List devices • Turn off Desk Lamp. "
+    "Find two hours free today • List devices • Turn off Desk Lamp • Turn off bedroom lights. "
     "I currently handle these commands without a language model."
 )
 
@@ -67,6 +67,7 @@ class AssistantService:
             "devices": self.get_devices,
             "device_state": self.device_action,
             "set_device": self.device_action,
+            "set_room": self.room_action,
         }
         response = await tools[command.tool](command)
         response.tool = command.tool
@@ -258,6 +259,65 @@ class AssistantService:
             if devices
             else "No devices are configured.",
             data={"devices": [self.device_data(d) for d in devices]},
+        )
+
+    async def room_action(self, command):
+        target = normalize(command.target)
+        devices = [
+            device
+            for device in self.devices.list_states()
+            if device.room and normalize(device.room) == target
+        ]
+        if not devices:
+            return AssistantResponse(
+                status="clarification",
+                text="I couldn't match that room tag. Use 'Turn off all devices in Bedroom' with your exact room name. No devices were changed.",
+            )
+        # Reuse the single-device adapter's explicit on/off and readback. Limit
+        # concurrent LAN operations and retain every result on partial failure.
+        limit = asyncio.Semaphore(3)
+
+        async def apply(device):
+            async with limit:
+                try:
+                    result = await self.device_action(
+                        Command(
+                            tool="set_device",
+                            target=device.id,
+                            on=command.on,
+                        )
+                    )
+                    return {
+                        "id": device.id,
+                        "name": device.name,
+                        "status": result.status,
+                        "text": result.text,
+                    }
+                except Exception:
+                    return {
+                        "id": device.id,
+                        "name": device.name,
+                        "status": "error",
+                        "text": f"Couldn't confirm {device.name}'s state. Check it before retrying.",
+                    }
+
+        results = await asyncio.gather(*(apply(device) for device in devices))
+        confirmed = sum(result["status"] == "ok" for result in results)
+        state = "ON" if command.on else "OFF"
+        room = devices[0].room
+        text = f"{room}: {confirmed} of {len(devices)} devices confirmed {state}."
+        failures = [result["text"] for result in results if result["status"] != "ok"]
+        if failures:
+            text += "\n" + "\n".join(failures)
+        return AssistantResponse(
+            status="ok" if not failures else "error",
+            text=text,
+            data={
+                "room": room,
+                "on": command.on,
+                "confirmed": confirmed,
+                "devices": results,
+            },
         )
 
     async def device_action(self, command):

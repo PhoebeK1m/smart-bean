@@ -29,6 +29,7 @@ async def lifespan(app: FastAPI):
     )
     app.state.calendar_client = CalendarClient(timezone=settings.bean_timezone)
     app.state.assistant = None
+    app.state.voice = None
     if settings.bean_assistant_enabled:
         try:
             from app.assistant.service import AssistantService
@@ -39,6 +40,9 @@ async def lifespan(app: FastAPI):
                 app.state.calendar_client,
                 settings,
             )
+            from app.assistant.voice import VoiceService
+
+            app.state.voice = VoiceService(settings)
         except Exception:
             logging.getLogger("bean.assistant").warning(
                 "Text assistant unavailable; dashboard remains enabled"

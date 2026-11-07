@@ -109,8 +109,8 @@ encrypted keys, and tap the Bean GIF at the bottom right. The BEAN wordmark
 still opens Settings. The assistant is disabled by default; setting the flag
 back to `false` restores the passive GIF without changing any V1 data.
 
-This milestone uses deterministic local command matching—no LLM, audio,
-model downloads, or new dependencies. It supports these forms:
+The text assistant uses deterministic local command matching—no LLM or
+speech dependencies required. It supports these forms:
 
 - `What time is it?` / `Where am I?`
 - `Weather` (current conditions and today's high/low only)
@@ -118,6 +118,8 @@ model downloads, or new dependencies. It supports these forms:
 - `Next event` / `When is my next class?` / `How much time do I have before my next meeting?`
 - `Find two hours free today` / `Do I have 30 minutes free tomorrow?`
 - `List devices` / `Is Desk Lamp on?` / `Turn off Desk Lamp`
+- `Turn off bedroom lights` / `Turn bedroom lights on`
+- `Turn off all devices in Bedroom` / `Turn on room Bedroom`
 
 Use exact configured device names, IDs, or `Room Device Name`. Duplicate
 names prompt a choice before acting. Commands only set ON or OFF, reuse
@@ -126,6 +128,14 @@ success. Unknown wording, chained commands, and arbitrary tool names are not
 executed. Closing the panel clears its text but does not undo a submitted
 device command. A timeout means the action may have executed; check status
 before repeating it. There is no conversational memory or transcript storage.
+
+Room commands match the entire room tag, ignoring capitalization and excess
+whitespace. The `lights` and `devices` room forms both control **every tagged
+switch-capable device**, including plugs/fans, not a lamp-only subset. These
+group forms take precedence over device names; use a device's ID to target a
+single device whose name ends in `lights` or `devices`. Each device is read back
+individually, with up to three in flight. Partial failures and unsupported
+devices are reported, never silently counted as successful. No automatic retries.
 
 Schedule queries read only calendars marked **Events**, with complete
 pagination and event end times. Free-time searches use 9 AM–5 PM (noon–6 PM
@@ -146,9 +156,97 @@ service or stored in assistant logs. Existing calendar/weather internet calls
 remain unchanged. This introduces no authentication system; keep Bean on its
 trusted local network as before. Browser requests must originate from Bean.
 
-LLM inference, microphone input, speech output, wake words, open-ended
-conversation, and Dell model benchmarks remain deferred. V1 routes, saved
-settings, pairing, and touchscreen controls are unchanged.
+LLM inference, wake words, open-ended conversation, and Dell benchmarks
+remain deferred. V1 routes, saved settings, pairing, and touchscreen controls
+are unchanged.
+
+### Optional push-to-talk and spoken replies
+
+Install the project-local extras and download the English models once:
+
+```sh
+uv sync --extra voice
+uv run --extra voice python scripts/setup_voice.py
+```
+
+Then set `BEAN_ASSISTANT_ENABLED=true` and `BEAN_VOICE_ENABLED=true` in
+`.env`, and restart with the voice extra (keep your usual secret wrapper):
+
+```sh
+with-secrets secrets/tuya.env -- uv run --extra voice uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Open **http://localhost:8000** on the machine running Bean, refresh, tap the
+GIF, then **TALK**. Allow microphone access and speak: a **two-second pause**
+after detected speech finishes the recording and submits it automatically.
+You can still tap **DONE** to send immediately. Capture stops after 15 seconds;
+if no speech was detected, it discards the recording instead of submitting silence.
+Pause detection uses a local audio-level threshold, with no additional model or
+cloud calls. It ignores brief clicks and initial silence, but background noise
+can delay submission and very quiet speech may need **DONE**.
+**STOP**, closing the panel, or hiding
+the browser tab discards recording/stops playback. No continuous listening.
+Recognized speech submits automatically, including device and room commands;
+there is no transcript-review step. Check the displayed “Heard” text if a request
+was misrecognized. Ambiguous device names still require choosing a device,
+and unknown names/tags change nothing. The same text grammar and device verification
+apply. **Spoken replies** can be unchecked; text remains visible if sound fails
+or browser autoplay is blocked. Select your USB microphone/speaker in browser
+and OS settings. Audio comes from the browser's machine, not necessarily the server.
+
+Browser microphone access requires a secure context: localhost/127.0.0.1 or
+HTTPS. A remote `http://192.168.…` page cannot capture audio; don't disable
+browser security to bypass this. Windows kiosk use on localhost is supported
+by the design; actual Dell microphone/speaker and latency testing remains required.
+See [browser microphone requirements](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia).
+
+The experimental CPU candidates are [faster-whisper](https://github.com/SYSTRAN/faster-whisper)
+(MIT) with [tiny.en weights](https://huggingface.co/Systran/faster-whisper-tiny.en)
+(MIT), and [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0-or-later).
+Piper's [LJ Speech medium voice card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD)
+identifies a public-domain training dataset; the voice repository is MIT-labeled.
+Engine and model licenses are separate; retain their notices if redistributing,
+including Piper's GPL obligations. This is an English-only trial, not a final
+Dell model selection. [CTranslate2](https://opennmt.net/CTranslate2/installation.html)
+supports Windows x64 and macOS ARM64; Windows may need Microsoft's VC++ runtime.
+Piper publishes Windows x64 and macOS wheels. No system packages are installed
+by the setup script. Downloads live under ignored `models/`, outside static assets.
+
+Normal recognition/synthesis loads only local model files and makes no cloud
+voice calls. `BEAN_STT_MODEL` and `BEAN_TTS_MODEL` select local paths; this
+milestone supports English eSpeak-based Piper voices only. Defaults are in
+`.env.example`. `BEAN_TTS_PITCH_SEMITONES=-3` lowers the existing voice by
+three semitones, with synthesis speed adjusted to approximately preserve its
+pace. This is a mid-range, less distinctly gendered voice trial, not a model
+validated as gender-neutral; perception varies. Set it to `0` for the original
+voice, or tune between `-6` and `6`, then restart Bean. No additional model or
+speech dependency is required. `BEAN_TTS_SPEED=1.2` makes replies approximately
+20% faster without raising the chosen pitch; `1.0` restores the prior pace
+(supported range `0.75`–`2.0`). Restart after changing it. This controls speaking
+rate, not recognition latency. The server retains neither audio nor transcripts on disk.
+New endpoints are `POST /api/assistant/v1/transcribe` (mono PCM WAV, max 15s/2MB)
+and `POST /api/assistant/v1/speak` (`{"text":"…"}`, max 1200 characters).
+They enforce the same origin policy as text; there is still no authentication.
+Keep Bean on a trusted LAN, never expose it publicly. Stopping playback does
+not undo a submitted device command; no automatic action retries occur.
+
+Speech runs one job at a time in a separate, killable worker, with two inference
+threads and a default 45-second timeout (`BEAN_VOICE_TIMEOUT`). Models reload
+per job for failure isolation, so cold-start latency is included every time.
+Missing packages/models or a failed worker leave the text assistant and V1
+available. Set `BEAN_VOICE_ENABLED=false` to remove voice controls without
+changing any saved devices or calendars. Voice is disabled by default.
+
+Run this synthetic, no-device-action smoke test on the Dell:
+
+```sh
+uv run --extra voice python scripts/test_voice.py
+```
+
+It reports cold STT/TTS times without recording or playing audio. Before
+considering deployment validated, also test real speech, permission denial,
+unplugged microphone/speaker, offline operation, and dashboard responsiveness
+on the Dell; record its RAM capacity and peak memory/CPU in Task Manager.
 
 ## Calendars, priority, and reminders
 

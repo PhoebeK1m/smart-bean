@@ -12,6 +12,7 @@ ToolName = Literal[
     "devices",
     "device_state",
     "set_device",
+    "set_room",
 ]
 
 
@@ -40,12 +41,13 @@ class Command(BaseModel):
             "free_time": {"period", "minutes"},
             "device_state": {"target"},
             "set_device": {"target", "on"},
+            "set_room": {"target", "on"},
         }[self.tool]
         if self.model_fields_set - {"tool"} - allowed:
             raise ValueError("Arguments do not match the selected tool")
-        if self.tool in {"device_state", "set_device"} and not self.target:
-            raise ValueError("A configured device name or ID is required")
-        if self.tool == "set_device" and self.on is None:
+        if self.tool in {"device_state", "set_device", "set_room"} and not self.target:
+            raise ValueError("A configured device or room target is required")
+        if self.tool in {"set_device", "set_room"} and self.on is None:
             raise ValueError("An explicit on/off state is required")
         return self
 

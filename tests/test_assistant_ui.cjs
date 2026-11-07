@@ -7,6 +7,20 @@ const { test } = require("node:test");
 const source = fs.readFileSync(path.join(__dirname, "../app/static/js/app.js"), "utf8");
 const code = source.slice(source.indexOf("// ---------- optional text assistant"), source.indexOf("// ---------- boot"));
 
+test("request is above a separately labeled response section", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../app/static/index.html"), "utf8");
+  const input = html.match(/<section class="assistant-input-section"[\s\S]*?<\/section>/)[0];
+  const output = html.match(/<section class="assistant-output-section"[\s\S]*?<\/section>/)[0];
+  assert.ok(html.indexOf(input) < html.indexOf(output));
+  assert.match(input, /YOU \/ REQUEST/);
+  assert.match(input, /id="assistant-form"/);
+  assert.match(input, /id="assistant-record"/);
+  assert.doesNotMatch(input, /id="assistant-response"/);
+  assert.match(output, /BEAN \/ RESPONSE/);
+  assert.match(output, /id="assistant-response"/);
+  assert.match(output, /id="assistant-choices"/);
+});
+
 function setup(enabled = true) {
   const elements = new Map();
   function element() {
@@ -96,4 +110,21 @@ test("network failure reports uncertain action without retrying", async () => {
   assert.equal(calls, 1);
   assert.equal(get("assistant-state").textContent, "BEAN / ERROR");
   assert.match(get("assistant-response").textContent, /check its state/);
+});
+
+test("voice transcription immediately sends device and room commands", async () => {
+  const { context, requests } = setup();
+  let callbacks;
+  context.BeanVoice = class {
+    constructor(options) { callbacks = options; }
+    init() {}
+    cancel() {}
+    async speak() {}
+  };
+  await context.initAssistant();
+  await callbacks.onTranscript("Turn off Smart Plug");
+  await callbacks.onTranscript("Turn off bedroom lights");
+  assert.deepEqual(requests.filter(request => request.options?.method === "POST").map(request => JSON.parse(request.options.body).message), [
+    "Turn off Smart Plug", "Turn off bedroom lights",
+  ]);
 });

@@ -130,6 +130,116 @@ async def test_explicit_device_command_uses_manager_and_confirms_state(assistant
     assert result.text == "Desk Lamp is ON."
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Turn off bedroom lights",
+        "Turn bedroom lights off",
+        "Turn off all devices in the bedroom",
+        "Switch off lights in bedroom",
+        "Turn off room bedroom",
+        "Turn off the bedroom devices",
+    ],
+)
+def test_room_command_forms(text):
+    command = parse_message(text)
+    assert command.tool == "set_room"
+    assert command.target == "bedroom"
+    assert command.on is False
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"tool": "set_room", "target": "Bedroom"},
+        {"tool": "set_room", "on": False},
+        {"tool": "set_room", "target": "Bedroom", "on": False, "minutes": 1},
+    ],
+)
+def test_room_arguments_require_target_and_explicit_state(payload):
+    with pytest.raises(ValidationError):
+        Command.model_validate(payload)
+
+
+async def room_devices(assistant):
+    assistant.devices = DeviceManager(
+        [
+            {"id": "lamp", "name": "Lamp", "type": "mock", "room": "Bedroom"},
+            {"id": "fan", "name": "Fan", "type": "mock", "room": " bedroom "},
+            {"id": "other", "name": "Lamp", "type": "mock", "room": "Bedroom 2"},
+            {"id": "untagged", "name": "Plug", "type": "mock"},
+        ]
+    )
+    await assistant.devices.refresh_all()
+    for device in assistant.devices.list_states():
+        await assistant.devices.command(device.id, "on")
+    assistant.devices.command = AsyncMock(wraps=assistant.devices.command)
+    assistant.devices.refresh_device = AsyncMock(wraps=assistant.devices.refresh_device)
+
+
+async def test_room_targets_exact_tags_and_confirms_each_device(assistant):
+    await room_devices(assistant)
+    result = await assistant.respond("Turn off BEDROOM lights")
+    assert result.status == "ok"
+    assert result.tool == "set_room"
+    assert result.data["confirmed"] == 2
+    assert {item["id"] for item in result.data["devices"]} == {"lamp", "fan"}
+    assert {call.args for call in assistant.devices.command.await_args_list} == {
+        ("lamp", "off"),
+        ("fan", "off"),
+    }
+    assert assistant.devices.refresh_device.await_count == 2
+    assert assistant.devices.get_state("other").on is True
+    assert assistant.devices.get_state("untagged").on is True
+    assert (await assistant.respond("Turn on all devices in bedroom")).data[
+        "confirmed"
+    ] == 2
+
+
+async def test_room_partial_failure_reports_each_result_without_retry(assistant):
+    await room_devices(assistant)
+    original = assistant.devices.command
+
+    async def command(device_id, action):
+        if device_id == "fan":
+            raise RuntimeError("private connection details")
+        return await original(device_id, action)
+
+    assistant.devices.command = AsyncMock(side_effect=command)
+    result = await assistant.respond("Turn off bedroom devices")
+    assert result.status == "error"
+    assert result.data["confirmed"] == 1
+    assert "1 of 2" in result.text
+    assert "Fan" in result.text
+    assert "private" not in result.text
+    assert assistant.devices.command.await_count == 2
+
+
+async def test_unknown_room_does_not_change_devices(assistant):
+    await room_devices(assistant)
+    result = await assistant.respond("Turn off bed lights")
+    assert result.status == "clarification"
+    assistant.devices.command.assert_not_called()
+
+
+async def test_room_offline_readback_is_not_success(assistant):
+    await room_devices(assistant)
+    original = assistant.devices.refresh_device
+
+    async def refresh(device_id):
+        result = await original(device_id)
+        return (
+            result.model_copy(update={"online": False})
+            if device_id == "fan"
+            else result
+        )
+
+    assistant.devices.refresh_device = AsyncMock(side_effect=refresh)
+    result = await assistant.respond("Turn off bedroom lights")
+    assert result.status == "error"
+    assert result.data["confirmed"] == 1
+
+
 async def test_ambiguous_names_require_explicit_choice(assistant):
     assistant.devices = DeviceManager(
         [

@@ -11,6 +11,20 @@ def normalize(text: str) -> str:
     return " ".join(text.casefold().replace("’", "'").split())
 
 
+def power_command(target: str, on: bool) -> Command:
+    # Explicit room forms; never infer a room from part of a device name.
+    room = re.fullmatch(
+        r"(?:all (?:the )?|the )?(?:devices|lights) in (?:the )?(.+)", target
+    ) or re.fullmatch(r"(?:the )?room (.+)", target)
+    if not room:
+        room = re.fullmatch(r"(?:all (?:the )?|the )?(.+?) (?:lights|devices)", target)
+    return Command(
+        tool="set_room" if room else "set_device",
+        on=on,
+        target=room[1] if room else target,
+    )
+
+
 def parse_message(message: str) -> Command | None:
     text = normalize(message).rstrip(".!?")
     text = re.sub(r"^(?:hey bean[, ]+|please )", "", text)
@@ -43,10 +57,10 @@ def parse_message(message: str) -> Command | None:
         return Command(tool="devices")
     action = re.fullmatch(r"(?:turn|switch) (on|off) (.+)", text)
     if action:
-        return Command(tool="set_device", on=action[1] == "on", target=action[2])
+        return power_command(action[2], action[1] == "on")
     action = re.fullmatch(r"(?:turn|switch) (.+) (on|off)", text)
     if action:
-        return Command(tool="set_device", on=action[2] == "on", target=action[1])
+        return power_command(action[1], action[2] == "on")
     state = re.fullmatch(r"(?:is (.+) (?:on|off)|(?:status of|check) (.+))", text)
     if state:
         return Command(tool="device_state", target=state[1] or state[2])

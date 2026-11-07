@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     bean_weather_cache_minutes: int = 10
     bean_assistant_enabled: bool = False
     bean_assistant_timeout: float = Field(default=30, ge=1, le=60)
+    bean_voice_enabled: bool = False
+    bean_stt_model: Path = REPO_ROOT / "models" / "whisper-tiny.en"
+    bean_tts_model: Path = REPO_ROOT / "models" / "en_US-ljspeech-medium.onnx"
+    bean_tts_pitch_semitones: float = Field(default=-3, ge=-6, le=6)
+    bean_tts_speed: float = Field(default=1.2, ge=0.75, le=2)
+    bean_voice_timeout: float = Field(default=45, ge=1, le=90)
 
 
 settings = Settings()
