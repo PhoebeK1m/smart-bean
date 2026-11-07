@@ -14,6 +14,7 @@ from app.routers import calendar, devices, meta, rooms, weather
 logging.basicConfig(level=logging.INFO)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
 
 
 @asynccontextmanager
@@ -43,4 +44,5 @@ app.include_router(weather.router)
 app.include_router(calendar.router)
 app.include_router(meta.router)
 
+app.mount("/public", StaticFiles(directory=PUBLIC_DIR), name="public")
 app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")

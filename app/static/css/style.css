@@ -409,10 +409,12 @@ body {
 /* ---------- footer ---------- */
 
 .footer {
+  position: relative;
   min-height: 32px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
 }
 
 .footer-button {
@@ -425,7 +427,19 @@ body {
   color: var(--muted);
   text-transform: uppercase;
   cursor: pointer;
-  padding: 7px 0 7px 14px;
+  padding: 7px 0;
+}
+
+.footer-mascot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: block;
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 /* ---------- device grid shared bits ---------- */
@@ -452,6 +466,7 @@ body {
 /* ---------- overlay views (manage devices / calendars / settings / room detail) ---------- */
 
 .overlay-view {
+  z-index: 2;
   position: absolute;
   inset: 0;
   background: var(--bg);
