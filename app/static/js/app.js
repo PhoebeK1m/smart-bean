@@ -1074,6 +1074,110 @@
     document.getElementById("calendars-save").addEventListener("click", onCalendarsSave);
   }
 
+  // ---------- optional text assistant ----------
+
+  let assistantBusy = false;
+  let assistantViewVersion = 0;
+
+  function closeAssistant() {
+    assistantViewVersion += 1;
+    document.getElementById("assistant-panel").hidden = true;
+    document.getElementById("assistant-response").textContent = "Ask about time, weather, your schedule, or a device.";
+    document.getElementById("assistant-choices").replaceChildren();
+    document.getElementById("assistant-input").value = "";
+    document.getElementById("bean-mascot").setAttribute("aria-expanded", "false");
+    // Closing does not cancel or undo an already submitted device command.
+  }
+
+  function openAssistant() {
+    const panel = document.getElementById("assistant-panel");
+    if (!panel.hidden) {
+      closeAssistant();
+      return;
+    }
+    panel.hidden = false;
+    document.getElementById("bean-mascot").setAttribute("aria-expanded", "true");
+    document.getElementById("assistant-input").focus({ preventScroll: true });
+  }
+
+  async function sendAssistantMessage(message) {
+    if (assistantBusy || !message.trim()) return;
+    assistantBusy = true;
+    const viewVersion = assistantViewVersion;
+    const status = document.getElementById("assistant-state");
+    const output = document.getElementById("assistant-response");
+    const choices = document.getElementById("assistant-choices");
+    choices.replaceChildren();
+    status.textContent = "BEAN / PROCESSING";
+    output.textContent = "Working…";
+    document.getElementById("assistant-send").disabled = true;
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 75000);
+    try {
+      const response = await fetch("/api/assistant/v1/message", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }), signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("Assistant unavailable");
+      const result = await response.json();
+      if (viewVersion !== assistantViewVersion) return;
+      output.textContent = result.text;
+      status.textContent = result.status === "error" ? "BEAN / ERROR" : "BEAN / READY";
+      for (const choice of result.choices || []) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = choice.label;
+        button.addEventListener("click", () => sendAssistantMessage(choice.message));
+        choices.appendChild(button);
+      }
+      document.getElementById("assistant-input").value = "";
+    } catch (error) {
+      if (viewVersion !== assistantViewVersion) return;
+      status.textContent = "BEAN / ERROR";
+      output.textContent = "I couldn't confirm a response. If you changed a device, check its state before trying again.";
+    } finally {
+      clearTimeout(deadline);
+      assistantBusy = false;
+      document.getElementById("assistant-send").disabled = false;
+      if (viewVersion !== assistantViewVersion) status.textContent = "BEAN / READY";
+      refreshDevices();
+    }
+  }
+
+  async function initAssistant() {
+    try {
+      const response = await fetch("/api/assistant/v1/status", { cache: "no-store" });
+      if (!response.ok || !(await response.json()).enabled) return;
+    } catch (error) {
+      return; // V1 remains fully usable without the optional assistant.
+    }
+    const mascot = document.getElementById("bean-mascot");
+    mascot.classList.add("assistant-enabled");
+    mascot.setAttribute("role", "button");
+    mascot.setAttribute("tabindex", "0");
+    mascot.setAttribute("aria-label", "Open Bean assistant");
+    mascot.setAttribute("aria-controls", "assistant-panel");
+    mascot.setAttribute("aria-expanded", "false");
+    mascot.addEventListener("click", openAssistant);
+    mascot.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openAssistant();
+      }
+    });
+    document.getElementById("assistant-close").addEventListener("click", closeAssistant);
+    document.getElementById("assistant-panel").addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeAssistant();
+    });
+    document.getElementById("assistant-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendAssistantMessage(document.getElementById("assistant-input").value);
+    });
+    for (const button of document.querySelectorAll(".assistant-examples button")) {
+      button.addEventListener("click", () => sendAssistantMessage(button.dataset.message));
+    }
+  }
+
   // ---------- boot ----------
 
   async function init() {
@@ -1081,6 +1185,7 @@
     initManageView();
     initSettings();
     initManageCalendarsView();
+    initAssistant();
     document.getElementById("room-detail-close").addEventListener("click", closeRoomDetail);
     goToPage(PAGE_HOME);
 

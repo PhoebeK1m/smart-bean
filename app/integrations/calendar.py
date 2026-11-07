@@ -15,6 +15,8 @@ from app.schemas import (
     CalendarResponse,
     ReminderItem,
     RemindersResponse,
+    ScheduleEvent,
+    ScheduleResponse,
     UpcomingEvent,
 )
 
@@ -136,7 +138,12 @@ class CalendarClient:
         ]
 
     def _fetch_calendar_events_sync(
-        self, calendar_id: str, time_min: str, time_max: str | None, max_results: int
+        self,
+        calendar_id: str,
+        time_min: str,
+        time_max: str | None,
+        max_results: int,
+        all_pages: bool = False,
     ) -> list[dict]:
         kwargs = dict(
             calendarId=calendar_id,
@@ -147,10 +154,94 @@ class CalendarClient:
         )
         if time_max is not None:
             kwargs["timeMax"] = time_max
-        items = self._service().events().list(**kwargs).execute().get("items", [])
+        service = self._service()
+        items = []
+        for _ in range(20 if all_pages else 1):
+            page = service.events().list(**kwargs).execute()
+            items.extend(page.get("items", []))
+            if not all_pages or not page.get("nextPageToken"):
+                break
+            kwargs["pageToken"] = page["nextPageToken"]
+        else:
+            raise RuntimeError("Calendar result limit reached; schedule is incomplete")
         for item in items:
             item["_calendar_id"] = calendar_id
         return items
+
+    async def get_events_between(
+        self, start: dt.datetime, end: dt.datetime
+    ) -> ScheduleResponse:
+        """Complete bounded schedule for assistant queries; existing V1 routes are unchanged."""
+        if (
+            start.tzinfo is None
+            or end.tzinfo is None
+            or not start < end
+            or end - start > dt.timedelta(days=8)
+        ):
+            raise ValueError("Use an aware calendar interval of at most eight days")
+        if not self._is_configured():
+            return ScheduleResponse(configured=False, available=False)
+        try:
+            prefs = load_calendar_prefs()
+            calendars = self._events_calendars(prefs)
+            if not calendars:
+                return ScheduleResponse(configured=False, available=False)
+            results = await asyncio.gather(
+                *(
+                    asyncio.to_thread(
+                        self._fetch_calendar_events_sync,
+                        cal_id,
+                        start.isoformat(),
+                        end.isoformat(),
+                        250,
+                        True,
+                    )
+                    for cal_id, _ in calendars
+                )
+            )
+            items = [
+                item
+                for group in results
+                for item in group
+                if item.get("status") != "cancelled"
+            ]
+            items.sort(key=lambda item: self._event_order_key(item, prefs))
+            events = []
+            for item in items:
+                if any(
+                    a.get("self") and a.get("responseStatus") == "declined"
+                    for a in item.get("attendees", [])
+                ):
+                    continue
+                bounds = []
+                for key in ("start", "end"):
+                    value = item[key]
+                    moment = dt.datetime.fromisoformat(
+                        value.get("dateTime") or value["date"]
+                    )
+                    if moment.tzinfo is None:
+                        moment = moment.replace(
+                            tzinfo=ZoneInfo(value.get("timeZone", self._timezone))
+                        )
+                    bounds.append(moment.astimezone(dt.timezone.utc))
+                if bounds[1] <= bounds[0]:
+                    raise ValueError("Invalid calendar interval")
+                if bounds[0] >= end or bounds[1] <= start:
+                    continue
+                events.append(
+                    ScheduleEvent(
+                        summary=item.get("summary", "(no title)"),
+                        start=bounds[0].isoformat(),
+                        end=bounds[1].isoformat(),
+                        all_day="date" in item["start"],
+                        busy=item.get("transparency") != "transparent",
+                    )
+                )
+            return ScheduleResponse(configured=True, available=True, events=events)
+        except Exception:
+            # Assistant requests must never log calendar contents or credentials.
+            logger.warning("assistant calendar range unavailable")
+            return ScheduleResponse(configured=True, available=False)
 
     # ---------- calendar list + prefs ----------
 

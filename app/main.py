@@ -9,7 +9,7 @@ from app.config import settings
 from app.devices.manager import DeviceManager
 from app.integrations.calendar import CalendarClient
 from app.integrations.weather import WeatherClient
-from app.routers import calendar, devices, meta, rooms, weather
+from app.routers import assistant, calendar, devices, meta, rooms, weather
 
 logging.basicConfig(level=logging.INFO)
 
@@ -28,6 +28,21 @@ async def lifespan(app: FastAPI):
         cache_minutes=settings.bean_weather_cache_minutes,
     )
     app.state.calendar_client = CalendarClient(timezone=settings.bean_timezone)
+    app.state.assistant = None
+    if settings.bean_assistant_enabled:
+        try:
+            from app.assistant.service import AssistantService
+
+            app.state.assistant = AssistantService(
+                app.state.device_manager,
+                app.state.weather_client,
+                app.state.calendar_client,
+                settings,
+            )
+        except Exception:
+            logging.getLogger("bean.assistant").warning(
+                "Text assistant unavailable; dashboard remains enabled"
+            )
 
     await app.state.device_manager.start_polling(settings.bean_device_poll_interval)
     try:
@@ -40,6 +55,7 @@ app = FastAPI(title="Bean", lifespan=lifespan)
 
 app.include_router(devices.router)
 app.include_router(rooms.router)
+app.include_router(assistant.router)
 app.include_router(weather.router)
 app.include_router(calendar.router)
 app.include_router(meta.router)

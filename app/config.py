@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     bean_tuya_discovery_timeout: float = Field(default=10, ge=1, le=30)
     bean_tuya_recovery_cooldown: float = Field(default=30, ge=1)
     bean_weather_cache_minutes: int = 10
+    bean_assistant_enabled: bool = False
+    bean_assistant_timeout: float = Field(default=30, ge=1, le=60)
 
 
 settings = Settings()

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=800, initial-scale=1, user-scalable=no">
   <title>Bean</title>
-  <link rel="stylesheet" href="/css/style.css?v=bean-footer-2">
+  <link rel="stylesheet" href="/css/style.css?v=assistant-text-1">
 </head>
 <body>
   <div id="viewport">
@@ -62,6 +62,26 @@
         <button id="settings-trigger" class="footer-button" type="button" aria-label="Open Settings">BEAN</button>
         <img id="bean-mascot" class="footer-mascot" src="/public/day_animation.gif" alt="Bean mascot" width="96" height="96" draggable="false">
       </footer>
+
+      <section id="assistant-panel" class="assistant-panel" aria-label="Bean text assistant" hidden>
+        <div class="assistant-header">
+          <div id="assistant-state" role="status">BEAN / READY</div>
+          <button id="assistant-close" type="button" aria-label="Close assistant">&times;</button>
+        </div>
+        <div id="assistant-response" class="assistant-response" aria-live="polite">Ask about time, weather, your schedule, or a device.</div>
+        <div id="assistant-choices" class="assistant-choices"></div>
+        <form id="assistant-form" autocomplete="off">
+          <label class="assistant-label" for="assistant-input">Message Bean</label>
+          <input id="assistant-input" name="message" type="text" maxlength="500" placeholder="What do I have tomorrow?" required>
+          <button id="assistant-send" type="submit">SEND</button>
+        </form>
+        <div class="assistant-examples">
+          <button type="button" data-message="My schedule today">TODAY</button>
+          <button type="button" data-message="Weather">WEATHER</button>
+          <button type="button" data-message="List devices">DEVICES</button>
+          <button type="button" data-message="help">HELP</button>
+        </div>
+      </section>
 
       <!-- ---------- room drill-in: individual devices within one room ---------- -->
       <div id="room-detail-view" class="overlay-view" hidden>
@@ -158,6 +178,6 @@
       </div>
     </div>
   </div>
-  <script src="/js/app.js?v=device-edit-1"></script>
+  <script src="/js/app.js?v=assistant-text-1"></script>
 </body>
 </html>

@@ -1,0 +1,319 @@
+"""Allowlisted adapters over Bean services. No prompts, histories, or raw keys."""
+
+import asyncio
+import datetime as dt
+from zoneinfo import ZoneInfo
+
+from app.assistant.commands import normalize, parse_message
+from app.assistant.models import AssistantResponse, Choice, Command
+from app.assistant.schedule import free_intervals
+
+HELP = (
+    "Try: What time is it? • Weather • My schedule tomorrow • Next event • "
+    "Find two hours free today • List devices • Turn off Desk Lamp. "
+    "I currently handle these commands without a language model."
+)
+
+
+class AssistantService:
+    def __init__(self, devices, weather, calendar, settings):
+        self.devices = devices
+        self.weather = weather
+        self.calendar = calendar
+        self.settings = settings
+        self.timezone = ZoneInfo(settings.bean_timezone)
+        self._lock = asyncio.Lock()
+
+    def now(self) -> dt.datetime:
+        return dt.datetime.now(self.timezone)
+
+    def clock(self, instant: dt.datetime) -> str:
+        return instant.astimezone(self.timezone).strftime("%I:%M %p").lstrip("0")
+
+    async def respond(self, message: str) -> AssistantResponse:
+        if self._lock.locked():
+            return AssistantResponse(
+                status="busy", text="I'm still processing a request. Please wait."
+            )
+        async with self._lock:
+            try:
+                command = parse_message(message)
+                if command is None:
+                    return AssistantResponse(status="unsupported", text=HELP)
+                return await asyncio.wait_for(
+                    self.execute(command), self.settings.bean_assistant_timeout
+                )
+            except TimeoutError:
+                return AssistantResponse(
+                    status="error",
+                    text="The request timed out. If you asked to change a device, its state is uncertain; check it before trying again.",
+                )
+            except Exception:
+                return AssistantResponse(
+                    status="error",
+                    text="I couldn't complete that request. If it changed a device, check its state before trying again.",
+                )
+
+    async def execute(self, command: Command) -> AssistantResponse:
+        # Revalidate even internal calls; tools are a fixed allowlist, never getattr.
+        command = Command.model_validate(command.model_dump(exclude_unset=True))
+        tools = {
+            "time": self.get_time,
+            "location": self.get_location,
+            "weather": self.get_weather,
+            "next_event": self.get_next_event,
+            "schedule": self.get_schedule,
+            "free_time": self.find_free_time,
+            "devices": self.get_devices,
+            "device_state": self.device_action,
+            "set_device": self.device_action,
+        }
+        response = await tools[command.tool](command)
+        response.tool = command.tool
+        return response
+
+    async def get_time(self, command):
+        now = self.now()
+        return AssistantResponse(
+            status="ok",
+            text=f"It's {self.clock(now)} on {now.strftime('%A, %B %d')} ({self.settings.bean_timezone}).",
+            data={"now": now.isoformat(), "timezone": self.settings.bean_timezone},
+        )
+
+    async def get_location(self, command):
+        return AssistantResponse(
+            status="ok",
+            text=f"Bean's configured location is {self.settings.bean_location}.",
+            data={"location": self.settings.bean_location},
+        )
+
+    async def get_weather(self, command):
+        weather = await self.weather.get()
+        if not weather.available:
+            return AssistantResponse(
+                status="error", text="Current weather is unavailable."
+            )
+        return AssistantResponse(
+            status="ok",
+            text=f"{weather.condition}, {weather.temperature}°{weather.unit}. Today's high is {weather.high}° and low is {weather.low}°. Only today's weather is available.",
+            data=weather.model_dump(),
+        )
+
+    async def get_next_event(self, command):
+        if command.target:
+            now = self.now()
+            schedule = await self.calendar.get_events_between(
+                now, now + dt.timedelta(days=7)
+            )
+            if not schedule.configured or not schedule.available:
+                return self.calendar_unavailable(schedule.configured)
+            matches = [
+                e
+                for e in schedule.events
+                if command.target in normalize(e.summary).split()
+            ]
+            if not matches:
+                return AssistantResponse(
+                    status="ok",
+                    text=f"No event titled with '{command.target}' was found in your Events calendars over the next seven days.",
+                )
+            event = matches[0]
+            start, summary, all_day = event.start, event.summary, event.all_day
+        else:
+            result = await self.calendar.get_next_event()
+            if not result.configured or not result.available:
+                return self.calendar_unavailable(result.configured)
+            if result.event is None:
+                return AssistantResponse(
+                    status="ok",
+                    text="No upcoming events were found in your Events calendars.",
+                )
+            start, summary, all_day = (
+                result.event.start_iso,
+                result.event.summary,
+                result.event.all_day,
+            )
+        instant = dt.datetime.fromisoformat(start)
+        if instant.tzinfo is None:
+            instant = instant.replace(tzinfo=self.timezone)
+        when = instant.astimezone(self.timezone).strftime("%a, %b %d")
+        timing = "all day" if all_day else self.clock(instant)
+        minutes = int(
+            (
+                instant.astimezone(dt.timezone.utc)
+                - self.now().astimezone(dt.timezone.utc)
+            ).total_seconds()
+            // 60
+        )
+        countdown = (
+            "Already started." if minutes < 0 else f"Starts in {minutes} minutes."
+        )
+        return AssistantResponse(
+            status="ok",
+            text=f"{summary} — {when}, {timing}. {countdown}",
+            data={"summary": summary, "start": start, "all_day": all_day},
+        )
+
+    @staticmethod
+    def calendar_unavailable(configured):
+        return AssistantResponse(
+            status="error",
+            text="Calendar data is unavailable; I can't confirm your schedule."
+            if configured
+            else "Set up Google Calendar and mark calendars as Events in Settings first.",
+        )
+
+    def window(self, period: str, *, free=False):
+        now = self.now()
+        start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        if period == "tomorrow":
+            start += dt.timedelta(days=1)
+        end = start + dt.timedelta(days=1)
+        if period == "this afternoon":
+            start, end = start.replace(hour=12), start.replace(hour=18)
+        elif free:
+            start, end = start.replace(hour=9), start.replace(hour=17)
+        if free:
+            start = max(start, now)
+        return start, end
+
+    async def get_schedule(self, command):
+        start, end = self.window(command.period)
+        result = await self.calendar.get_events_between(start, end)
+        if not result.configured or not result.available:
+            return self.calendar_unavailable(result.configured)
+        lines = [f"Your Events calendars for {command.period}:"]
+        for event in result.events[:20]:
+            when = (
+                "All day"
+                if event.all_day
+                else self.clock(dt.datetime.fromisoformat(event.start))
+            )
+            lines.append(f"{when} — {event.summary}")
+        if not result.events:
+            lines.append("No events scheduled.")
+        if len(result.events) > 20:
+            lines.append(f"Plus {len(result.events) - 20} more events.")
+        return AssistantResponse(
+            status="ok",
+            text="\n".join(lines),
+            data={
+                "events": [e.model_dump() for e in result.events[:20]],
+                "total": len(result.events),
+            },
+        )
+
+    async def find_free_time(self, command):
+        start, end = self.window(command.period, free=True)
+        scope = "noon–6 PM" if command.period == "this afternoon" else "9 AM–5 PM"
+        if start >= end:
+            return AssistantResponse(
+                status="ok",
+                text=f"The {scope} search window has already ended today. Try tomorrow.",
+            )
+        result = await self.calendar.get_events_between(start, end)
+        if not result.configured or not result.available:
+            return self.calendar_unavailable(result.configured)
+        windows = free_intervals(start, end, result.events, command.minutes)
+        intro = f"Looking for {command.minutes} minutes {command.period}, within {scope} and after now, using only calendars marked Events."
+        if windows:
+            text = (
+                intro
+                + "\nAvailable: "
+                + "; ".join(
+                    f"{self.clock(left)}–{self.clock(right)}"
+                    for left, right in windows[:5]
+                )
+                + "."
+            )
+        else:
+            text = intro + "\nNo gap that long was found."
+        return AssistantResponse(
+            status="ok",
+            text=text,
+            data={
+                "windows": [
+                    {"start": left.isoformat(), "end": right.isoformat()}
+                    for left, right in windows
+                ],
+                "minutes": command.minutes,
+            },
+        )
+
+    @staticmethod
+    def device_data(device):
+        return {
+            key: getattr(device, key) for key in ("id", "name", "room", "online", "on")
+        }
+
+    async def get_devices(self, command):
+        devices = self.devices.list_states()
+        text = "\n".join(
+            f"{d.name} ({d.id}) — {'ON' if d.on else 'OFF' if d.online else 'offline'}"
+            for d in devices
+        )
+        return AssistantResponse(
+            status="ok",
+            text="Last known device states:\n" + text
+            if devices
+            else "No devices are configured.",
+            data={"devices": [self.device_data(d) for d in devices]},
+        )
+
+    async def device_action(self, command):
+        target = normalize(command.target)
+        devices = self.devices.list_states()
+        matches = [d for d in devices if normalize(d.id) == target]
+        if not matches:
+            matches = [
+                d
+                for d in devices
+                if target in {normalize(d.name), normalize(f"{d.room or ''} {d.name}")}
+            ]
+        if not matches and target.startswith("the "):
+            matches = [d for d in devices if normalize(d.name) == target[4:]]
+        if not matches:
+            return AssistantResponse(
+                status="clarification",
+                text="I couldn't match that to a configured device. Try 'List devices' and use its exact name or ID.",
+            )
+        if len(matches) > 1:
+            prefix = (
+                f"turn {'on' if command.on else 'off'} "
+                if command.tool == "set_device"
+                else "check "
+            )
+            return AssistantResponse(
+                status="clarification",
+                text="Which device do you mean? No device was changed.",
+                choices=[
+                    Choice(
+                        label=f"{d.name} — {d.room or 'No room'} ({d.id})",
+                        message=prefix + d.id,
+                    )
+                    for d in matches
+                ],
+            )
+        device = matches[0]
+        if "switch" not in device.capabilities:
+            return AssistantResponse(
+                status="error", text="This device doesn't support power control."
+            )
+        if command.tool == "set_device":
+            await self.devices.command(device.id, "on" if command.on else "off")
+        current = await self.devices.refresh_device(device.id)
+        if not current.online:
+            return AssistantResponse(
+                status="error",
+                text=f"I couldn't confirm {device.name}'s state. Check its power, Wi-Fi, and Manage Devices diagnostics before trying again.",
+            )
+        if command.tool == "set_device" and current.on is not command.on:
+            return AssistantResponse(
+                status="error",
+                text=f"{device.name} did not report the requested state. Check the device before trying again.",
+            )
+        return AssistantResponse(
+            status="ok",
+            text=f"{current.name} is {'ON' if current.on else 'OFF'}.",
+            data=self.device_data(current),
+        )

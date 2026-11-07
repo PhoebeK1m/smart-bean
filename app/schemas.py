@@ -126,6 +126,20 @@ class UpcomingEvent(BaseModel):
     priority: int | None = None
 
 
+class ScheduleEvent(BaseModel):
+    summary: str
+    start: str
+    end: str
+    all_day: bool
+    busy: bool
+
+
+class ScheduleResponse(BaseModel):
+    configured: bool
+    available: bool
+    events: list[ScheduleEvent] = Field(default_factory=list)
+
+
 class EventPriorityRequest(BaseModel):
     priority: int | None = None
 

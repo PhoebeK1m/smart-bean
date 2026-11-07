@@ -187,6 +187,15 @@ class DeviceManager:
     def get_state(self, device_id: str) -> DeviceState | None:
         return self._state_cache.get(device_id)
 
+    async def refresh_device(self, device_id: str) -> DeviceState:
+        """Read one device through the same locking and cache as touchscreen control."""
+        async with self._locks[device_id]:
+            device = self._devices[device_id]
+            state = await device.get_state()
+            if self._devices.get(device_id) is device:
+                self._state_cache[device_id] = state
+            return state
+
     def has_device(self, device_id: str) -> bool:
         return device_id in self._devices
 

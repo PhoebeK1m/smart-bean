@@ -102,6 +102,54 @@ real device is offline.
 If the Lights page has more than fits in 480px, it scrolls — it's a
 touch-scrollable panel, same as the management screens.
 
+## Optional text assistant (first V2 milestone)
+
+Set `BEAN_ASSISTANT_ENABLED=true` in `.env`, restart Bean with its usual
+encrypted keys, and tap the Bean GIF at the bottom right. The BEAN wordmark
+still opens Settings. The assistant is disabled by default; setting the flag
+back to `false` restores the passive GIF without changing any V1 data.
+
+This milestone uses deterministic local command matching—no LLM, audio,
+model downloads, or new dependencies. It supports these forms:
+
+- `What time is it?` / `Where am I?`
+- `Weather` (current conditions and today's high/low only)
+- `My schedule today` / `What do I have tomorrow?` / `My schedule this afternoon`
+- `Next event` / `When is my next class?` / `How much time do I have before my next meeting?`
+- `Find two hours free today` / `Do I have 30 minutes free tomorrow?`
+- `List devices` / `Is Desk Lamp on?` / `Turn off Desk Lamp`
+
+Use exact configured device names, IDs, or `Room Device Name`. Duplicate
+names prompt a choice before acting. Commands only set ON or OFF, reuse
+V1's device service and rediscovery, and read back status before reporting
+success. Unknown wording, chained commands, and arbitrary tool names are not
+executed. Closing the panel clears its text but does not undo a submitted
+device command. A timeout means the action may have executed; check status
+before repeating it. There is no conversational memory or transcript storage.
+
+Schedule queries read only calendars marked **Events**, with complete
+pagination and event end times. Free-time searches use 9 AM–5 PM (noon–6 PM
+for `this afternoon`), exclude elapsed time, merge overlapping busy intervals,
+and treat all-day busy events as blocking their date range. Declined/cancelled
+events do not block time; events marked free remain visible without blocking.
+Missing calendar data is reported as unavailable, never as an empty schedule.
+Class/meeting queries match those words in titles over the next seven days;
+they do not infer that an arbitrary course code is a class.
+
+The additive API is `GET /api/assistant/v1/status` and
+`POST /api/assistant/v1/message` with `{"message": "Weather"}`. Results contain
+`status`, `text`, `tool`, `data`, and optional clarification choices. Arguments
+are validated and adapters are allowlisted. Only one assistant request runs at
+a time; `BEAN_ASSISTANT_TIMEOUT` defaults to 30 seconds. No history, raw device
+configuration, decrypted keys, or calendar descriptions are sent to an AI
+service or stored in assistant logs. Existing calendar/weather internet calls
+remain unchanged. This introduces no authentication system; keep Bean on its
+trusted local network as before. Browser requests must originate from Bean.
+
+LLM inference, microphone input, speech output, wake words, open-ended
+conversation, and Dell model benchmarks remain deferred. V1 routes, saved
+settings, pairing, and touchscreen controls are unchanged.
+
 ## Calendars, priority, and reminders
 
 Tap **BEAN** in the footer to open **Settings → Calendars**. Every calendar
