@@ -433,13 +433,26 @@ body {
 .footer-mascot {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: -10px;
   z-index: 1;
   display: block;
   width: 96px;
   height: 96px;
   image-rendering: pixelated;
   pointer-events: none;
+}
+
+#assistant-wake-indicator {
+  margin-left: auto;
+  margin-right: 110px;
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid var(--muted);
+  color: var(--fg);
+  background: var(--bg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 .footer-mascot.assistant-enabled {
@@ -458,7 +471,7 @@ body {
   right: 30px;
   bottom: 64px;
   width: 450px;
-  max-height: 360px;
+  max-height: 390px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -482,6 +495,8 @@ body {
 .assistant-input-section {
   flex-shrink: 0;
   border: 1px solid var(--panel);
+  max-height: 245px;
+  overflow-y: auto;
 }
 
 .assistant-output-section {
@@ -516,6 +531,20 @@ body {
   font-size: 15px;
 }
 
+#assistant-wake label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+}
+
+#assistant-wake-status {
+  font-size: 12px;
+  color: var(--muted);
+  max-height: 30px;
+  overflow-y: auto;
+}
+
 #assistant-voice-hint {
   font-size: 13px;
   color: var(--muted);
@@ -532,6 +561,14 @@ body {
 
 .assistant-header {
   justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.assistant-panel input[type="checkbox"] {
+  min-height: 16px;
+  height: 16px;
+  width: 16px;
+  padding: 0;
 }
 
 .assistant-response {

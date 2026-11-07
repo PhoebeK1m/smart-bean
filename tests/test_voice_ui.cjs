@@ -206,3 +206,34 @@ test("speech failure keeps response text untouched; muted replies make no reques
   await voice.speak("Time");
   assert.equal(requests, 1);
 });
+
+test("starting a command interrupts playback and ignores its late ended event", async () => {
+  const { voice, context, states } = await captureSetup();
+  voice.cancel();
+  let paused = 0, revoked = 0;
+  context.URL = { createObjectURL: () => "blob:reply", revokeObjectURL() { revoked++; } };
+  context.Audio = class {
+    async play() {}
+    pause() { paused++; }
+    removeAttribute() {}
+    load() {}
+  };
+  context.fetch = async () => ({ ok: true, blob: async () => new Blob(["audio"]) });
+  try {
+    await voice.speak("Here is your forecast.");
+    assert.equal(states.at(-1), "SPEAKING");
+    const oldAudio = voice.audio;
+    await voice.start();
+    assert.equal(paused, 1);
+    assert.equal(revoked, 1);
+    assert.equal(voice.audio, null);
+    assert.equal(states.at(-1), "LISTENING");
+    const newRecording = voice.recording;
+    assert.ok(newRecording);
+    oldAudio.onended();
+    assert.equal(voice.recording, newRecording);
+    assert.equal(voice.busy, true);
+  } finally {
+    voice.cancel();
+  }
+});

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=800, initial-scale=1, user-scalable=no">
   <title>Bean</title>
-  <link rel="stylesheet" href="/css/style.css?v=assistant-split-2">
+  <link rel="stylesheet" href="/css/style.css?v=assistant-persistent-wake-1">
 </head>
 <body>
   <div id="viewport">
@@ -60,6 +60,7 @@
 
       <footer class="footer">
         <button id="settings-trigger" class="footer-button" type="button" aria-label="Open Settings">BEAN</button>
+        <button id="assistant-wake-indicator" type="button" aria-label="Enable Hey Bean listening" aria-pressed="false" title="Voice activation is unavailable until Bean finishes loading or voice is enabled." disabled>MIC OFF · TURN ON</button>
         <img id="bean-mascot" class="footer-mascot" src="/public/day_animation.gif" alt="Bean mascot" width="96" height="96" draggable="false">
       </footer>
 
@@ -82,6 +83,10 @@
               <label><input id="assistant-spoken" type="checkbox"> Spoken replies</label>
             </div>
             <div id="assistant-voice-hint" role="status"></div>
+          </div>
+          <div id="assistant-wake" hidden>
+            <label><input id="assistant-wake-enabled" type="checkbox"> Listen for “Hey Bean”</label>
+            <div id="assistant-wake-status" role="status"></div>
           </div>
           <div class="assistant-examples">
             <button type="button" data-message="My schedule today">TODAY</button>
@@ -195,6 +200,7 @@
     </div>
   </div>
   <script src="/js/voice.js?v=assistant-rooms-1"></script>
-  <script src="/js/app.js?v=assistant-rooms-1"></script>
+  <script src="/js/wake.js?v=assistant-wake-interrupt-1"></script>
+  <script src="/js/app.js?v=assistant-wake-interrupt-1"></script>
 </body>
 </html>

@@ -1079,6 +1079,7 @@
   let assistantBusy = false;
   let assistantViewVersion = 0;
   let assistantVoice = null;
+  let assistantWake = null;
 
   function closeAssistant() {
     assistantViewVersion += 1;
@@ -1098,9 +1099,13 @@
       closeAssistant();
       return;
     }
-    panel.hidden = false;
+    showAssistant();
+  }
+
+  function showAssistant(focusInput = true) {
+    document.getElementById("assistant-panel").hidden = false;
     document.getElementById("bean-mascot").setAttribute("aria-expanded", "true");
-    document.getElementById("assistant-input").focus({ preventScroll: true });
+    if (focusInput) document.getElementById("assistant-input").focus({ preventScroll: true });
   }
 
   async function sendAssistantMessage(message) {
@@ -1146,6 +1151,7 @@
       document.getElementById("assistant-send").disabled = false;
       if (viewVersion !== assistantViewVersion) status.textContent = "BEAN / READY";
       if (status.textContent === "BEAN / PROCESSING") status.textContent = "BEAN / READY";
+      assistantWake?.resume({ immediate: !!assistantVoice?.audio });
       refreshDevices();
     }
   }
@@ -1164,6 +1170,7 @@
       assistantVoice = new BeanVoice({
         onState: (state) => {
           if (!assistantBusy || state !== "READY") document.getElementById("assistant-state").textContent = `BEAN / ${state}`;
+          if (state === "READY") assistantWake?.resume();
         },
         canRecord: () => !assistantBusy,
         onTranscript: (text) => {
@@ -1172,6 +1179,19 @@
         },
       });
       assistantVoice.init(config.voice);
+      if (typeof BeanWake !== "undefined") {
+        assistantWake = new BeanWake({
+          // Reply playback is interruptible; command capture/processing is not.
+          canListen: () => !assistantBusy && !assistantVoice.busy && !assistantVoice.recording && !assistantVoice.controller && !document.querySelector(".overlay-view:not([hidden])"),
+          onWake: () => {
+            showAssistant(false);
+            // start() cancels any playing reply before acquiring the microphone.
+            assistantVoice.start();
+          },
+        });
+        assistantWake.init(config.voice);
+        document.getElementById("assistant-stop-voice").addEventListener("click", () => assistantWake.disable());
+      }
     }
     const mascot = document.getElementById("bean-mascot");
     mascot.classList.add("assistant-enabled");

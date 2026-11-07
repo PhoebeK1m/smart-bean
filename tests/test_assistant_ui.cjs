@@ -44,7 +44,7 @@ function setup(enabled = true) {
   const requests = [];
   let refreshes = 0;
   const context = vm.createContext({
-    document: { getElementById: get, createElement: element, querySelectorAll: () => [] },
+    document: { getElementById: get, createElement: element, querySelectorAll: () => [], querySelector: () => null },
     fetch: async (url, options) => {
       requests.push({ url, options });
       return { ok: true, json: async () => url.endsWith("/status") ? { enabled } : { status: "ok", text: "Done", choices: [] } };
@@ -127,4 +127,89 @@ test("voice transcription immediately sends device and room commands", async () 
   assert.deepEqual(requests.filter(request => request.options?.method === "POST").map(request => JSON.parse(request.options.body).message), [
     "Turn off Smart Plug", "Turn off bedroom lights",
   ]);
+});
+
+test("closing the panel keeps wake enabled and a wake reopens it without toggling it shut", async () => {
+  const { context, get } = setup();
+  let wakeCallbacks, disables = 0, starts = 0;
+  context.BeanVoice = class {
+    hint = {};
+    init() {}
+    cancel() { this.busy = false; }
+    start() { this.busy = true; starts++; }
+  };
+  context.BeanWake = class {
+    constructor(options) { wakeCallbacks = options; }
+    init() {}
+    disable() { disables++; }
+    resume() {}
+  };
+  await context.initAssistant();
+  context.openAssistant();
+  context.closeAssistant();
+  assert.equal(disables, 0);
+  assert.equal(get("assistant-panel").hidden, true);
+  assert.equal(wakeCallbacks.canListen(), true);
+  wakeCallbacks.onWake();
+  assert.equal(get("assistant-panel").hidden, false);
+  assert.equal(get("bean-mascot").attributes["aria-expanded"], "true");
+  assert.equal(starts, 1);
+  assert.equal(wakeCallbacks.canListen(), false);
+  // Idempotent panel opening: a wake never closes an already open panel.
+  wakeCallbacks.onWake();
+  assert.equal(get("assistant-panel").hidden, false);
+  get("assistant-stop-voice").listeners.click();
+  assert.equal(disables, 1);
+});
+
+test("wake pauses for Settings overlays but not a closed assistant panel", async () => {
+  const { context } = setup();
+  let wakeCallbacks;
+  context.BeanVoice = class { init() {} };
+  context.BeanWake = class {
+    constructor(options) { wakeCallbacks = options; }
+    init() {}
+  };
+  await context.initAssistant();
+  assert.equal(wakeCallbacks.canListen(), true);
+  context.document.querySelector = () => ({});
+  assert.equal(wakeCallbacks.canListen(), false);
+  context.document.querySelector = () => null;
+  assert.equal(wakeCallbacks.canListen(), true);
+});
+
+test("reply playback allows wake interruption but command capture remains exclusive", async () => {
+  const { context } = setup();
+  let voice, voiceCallbacks, wakeCallbacks, resumes = 0, lastResume;
+  context.BeanVoice = class {
+    constructor(options) { voice = this; voiceCallbacks = options; }
+    init() {}
+    cancel() { this.audio = null; voiceCallbacks.onState("READY"); }
+    async speak() { this.audio = {}; }
+    start() { this.cancel(); this.busy = true; this.recording = {}; }
+  };
+  context.BeanWake = class {
+    constructor(options) { wakeCallbacks = options; }
+    init() {}
+    resume(options) { resumes++; lastResume = options; }
+  };
+  await context.initAssistant();
+  await context.sendAssistantMessage("What time is it?");
+  assert.ok(resumes > 0);
+  assert.equal(lastResume.immediate, true);
+  assert.equal(wakeCallbacks.canListen(), true, "reply playback must allow wake capture");
+  const beforePlaybackEnd = resumes;
+  voice.cancel();
+  assert.equal(resumes, beforePlaybackEnd + 1);
+  assert.equal(wakeCallbacks.canListen(), true);
+  await context.sendAssistantMessage("Weather tomorrow?");
+  assert.ok(voice.audio);
+  wakeCallbacks.onWake();
+  assert.equal(voice.audio, null, "wake stops the old spoken reply");
+  assert.ok(voice.recording, "wake starts the new command recording");
+  assert.equal(wakeCallbacks.canListen(), false);
+  voice.recording = null;
+  voice.busy = false;
+  voice.controller = new AbortController();
+  assert.equal(wakeCallbacks.canListen(), false, "recognition must still suppress wake capture");
 });

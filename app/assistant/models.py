@@ -26,7 +26,7 @@ class Command(BaseModel):
     tool: ToolName
     target: str | None = Field(default=None, min_length=1, max_length=200)
     on: bool | None = None
-    period: Literal["today", "tomorrow", "this afternoon"] = "today"
+    period: Literal["today", "tomorrow", "this afternoon", "week"] = "today"
     minutes: int = Field(default=60, ge=1, le=480)
 
     @model_validator(mode="after")
@@ -34,7 +34,7 @@ class Command(BaseModel):
         allowed = {
             "time": set(),
             "location": set(),
-            "weather": set(),
+            "weather": {"period"},
             "devices": set(),
             "next_event": {"target"},
             "schedule": {"period"},
@@ -45,6 +45,10 @@ class Command(BaseModel):
         }[self.tool]
         if self.model_fields_set - {"tool"} - allowed:
             raise ValueError("Arguments do not match the selected tool")
+        if self.period == "week" and self.tool != "weather":
+            raise ValueError("Week is only supported for weather")
+        if self.tool == "weather" and self.period == "this afternoon":
+            raise ValueError("Weather supports today, tomorrow, or week")
         if self.tool in {"device_state", "set_device", "set_room"} and not self.target:
             raise ValueError("A configured device or room target is required")
         if self.tool in {"set_device", "set_room"} and self.on is None:

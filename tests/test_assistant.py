@@ -89,7 +89,7 @@ def test_supported_commands(text, tool):
     "text",
     [
         "run shell rm -rf /",
-        "forecast tomorrow",
+        "forecast next month",
         "tell me a joke",
         "find 999 hours free today",
     ],
@@ -334,6 +334,33 @@ async def test_next_event_uses_timezone_and_counts_minutes(assistant):
     result = await assistant.respond("Next event")
     assert "12:00 PM" in result.text
     assert "120 minutes" in result.text
+
+
+@pytest.mark.parametrize(
+    "message,expected",
+    [
+        ("Time", "It's 10:00 AM."),
+        ("Where am I?", "Configured location: Austin."),
+        ("Weather", "Clear, 70.0°F. High 75.0°, low 50.0°."),
+        ("Next event", "No upcoming events."),
+        ("My schedule tomorrow", "No events tomorrow."),
+        (
+            "Tell me a joke",
+            "Try time, weather, schedule, free time, or device control.",
+        ),
+    ],
+)
+async def test_common_replies_are_concise(assistant, message, expected):
+    assert (await assistant.respond(message)).text == expected
+
+
+async def test_short_free_time_reply_keeps_scope_and_windows(assistant):
+    result = await assistant.respond("Find two hours free today")
+    assert result.text == (
+        "120+ minutes today (9 AM–5 PM, Events calendars):\n10:00 AM–5:00 PM."
+    )
+    assert result.data["minutes"] == 120
+    assert len(result.data["windows"]) == 1
 
 
 async def test_busy_rejects_concurrent_request_and_timeout_is_uncertain(assistant):

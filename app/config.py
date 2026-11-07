@@ -35,9 +35,10 @@ class Settings(BaseSettings):
     bean_voice_enabled: bool = False
     bean_stt_model: Path = REPO_ROOT / "models" / "whisper-tiny.en"
     bean_tts_model: Path = REPO_ROOT / "models" / "en_US-ljspeech-medium.onnx"
-    bean_tts_pitch_semitones: float = Field(default=-3, ge=-6, le=6)
-    bean_tts_speed: float = Field(default=1.2, ge=0.75, le=2)
+    bean_tts_pitch_semitones: float = Field(default=3, ge=-6, le=6)
+    bean_tts_speed: float = Field(default=1.7, ge=0.75, le=2)
     bean_voice_timeout: float = Field(default=45, ge=1, le=90)
+    bean_wake_model: Path = REPO_ROOT / "models" / "vosk-model-small-en-us-0.15"
 
 
 settings = Settings()

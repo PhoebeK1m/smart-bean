@@ -29,6 +29,19 @@ def parse_message(message: str) -> Command | None:
     text = normalize(message).rstrip(".!?")
     text = re.sub(r"^(?:hey bean[, ]+|please )", "", text)
     text = re.sub(r",? please$", "", text)
+    forecast = re.fullmatch(
+        r"(?:what(?:'s| is| will)? (?:the )?)?(?:weather|forecast|temperature)(?: be)?(?: like)?(?: for)? (tomorrow|this week|the week|the whole week|week|next seven days|next 7 days)",
+        text,
+    )
+    if not forecast:
+        forecast = re.fullmatch(
+            r"(?:what(?:'s| is) )?(tomorrow)(?:'s|s)? (?:weather|forecast|temperature)(?: like)?",
+            text,
+        )
+    if forecast:
+        return Command(
+            tool="weather", period="tomorrow" if forecast[1] == "tomorrow" else "week"
+        )
     if re.fullmatch(
         r"(?:time|date|what time is it|what(?:'s| is) (?:the )?(?:time|date))(?: now)?",
         text,

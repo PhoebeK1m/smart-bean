@@ -37,7 +37,7 @@ def transcribe(model_path: str, data: bytes) -> bytes:
     return json.dumps({"text": text}).encode("utf-8")
 
 
-def write_speech(voice, text: str, pitch_semitones: float, speed: float = 1.2) -> bytes:
+def write_speech(voice, text: str, pitch_semitones: float, speed: float = 1.7) -> bytes:
     """Transpose pitch/timbre with approximately compensated speaking speed."""
     from piper.config import SynthesisConfig
 
@@ -63,7 +63,7 @@ def write_speech(voice, text: str, pitch_semitones: float, speed: float = 1.2) -
 
 
 def synthesize(
-    model_path: str, data: bytes, pitch_semitones: float = -3, speed: float = 1.2
+    model_path: str, data: bytes, pitch_semitones: float = 3, speed: float = 1.7
 ) -> bytes:
     import onnxruntime
     from piper import PiperVoice
@@ -99,8 +99,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("operation", choices=("stt", "tts"))
     parser.add_argument("model_path")
-    parser.add_argument("--pitch", type=float, default=-3)
-    parser.add_argument("--speed", type=float, default=1.2)
+    parser.add_argument("--pitch", type=float, default=3)
+    parser.add_argument("--speed", type=float, default=1.7)
     args = parser.parse_args()
     operation, model_path = args.operation, args.model_path
     limit = MAX_AUDIO_BYTES if operation == "stt" else MAX_SPEECH_CHARS * 4

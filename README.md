@@ -113,7 +113,8 @@ The text assistant uses deterministic local command matching—no LLM or
 speech dependencies required. It supports these forms:
 
 - `What time is it?` / `Where am I?`
-- `Weather` (current conditions and today's high/low only)
+- `Weather` (current conditions and today's high/low)
+- `Weather tomorrow` / `What's tomorrow's weather?` / `Forecast for the whole week`
 - `My schedule today` / `What do I have tomorrow?` / `My schedule this afternoon`
 - `Next event` / `When is my next class?` / `How much time do I have before my next meeting?`
 - `Find two hours free today` / `Do I have 30 minutes free tomorrow?`
@@ -156,9 +157,17 @@ service or stored in assistant logs. Existing calendar/weather internet calls
 remain unchanged. This introduces no authentication system; keep Bean on its
 trusted local network as before. Browser requests must originate from Bean.
 
-LLM inference, wake words, open-ended conversation, and Dell benchmarks
-remain deferred. V1 routes, saved settings, pairing, and touchscreen controls
-are unchanged.
+LLM inference and open-ended conversation are intentionally out of scope;
+Bean uses deterministic commands. Dell performance benchmarks still need to
+be run. V1 routes, saved settings, pairing, and touchscreen controls are unchanged.
+
+Tomorrow/week forecasts reuse Open-Meteo and the configured location, timezone,
+and temperature unit. “Week” means **seven dates starting today**, not the next
+calendar week. Each date includes condition, high/low, and precipitation chance.
+The additive `GET /api/weather/forecast` endpoint caches complete forecasts for
+the configured weather TTL and refreshes on local date rollover. Missing or
+outdated data is unavailable, not guessed. The existing current-weather widget
+and `/api/weather` contract are unchanged. See [Open-Meteo daily forecast fields](https://open-meteo.com/en/docs).
 
 ### Optional push-to-talk and spoken replies
 
@@ -185,7 +194,8 @@ Pause detection uses a local audio-level threshold, with no additional model or
 cloud calls. It ignores brief clicks and initial silence, but background noise
 can delay submission and very quiet speech may need **DONE**.
 **STOP**, closing the panel, or hiding
-the browser tab discards recording/stops playback. No continuous listening.
+the browser tab discards recording/stops playback. Continuous wake listening
+requires the separate explicit opt-in below.
 Recognized speech submits automatically, including device and room commands;
 there is no transcript-review step. Check the displayed “Heard” text if a request
 was misrecognized. Ambiguous device names still require choosing a device,
@@ -215,13 +225,12 @@ by the setup script. Downloads live under ignored `models/`, outside static asse
 Normal recognition/synthesis loads only local model files and makes no cloud
 voice calls. `BEAN_STT_MODEL` and `BEAN_TTS_MODEL` select local paths; this
 milestone supports English eSpeak-based Piper voices only. Defaults are in
-`.env.example`. `BEAN_TTS_PITCH_SEMITONES=-3` lowers the existing voice by
-three semitones, with synthesis speed adjusted to approximately preserve its
-pace. This is a mid-range, less distinctly gendered voice trial, not a model
-validated as gender-neutral; perception varies. Set it to `0` for the original
+`.env.example`. `BEAN_TTS_PITCH_SEMITONES=3` raises the existing voice by
+three semitones for a brighter sound, with speed controlled independently.
+Set it to `0` for the original
 voice, or tune between `-6` and `6`, then restart Bean. No additional model or
-speech dependency is required. `BEAN_TTS_SPEED=1.2` makes replies approximately
-20% faster without raising the chosen pitch; `1.0` restores the prior pace
+speech dependency is required for these adjustments. `BEAN_TTS_SPEED=1.7` makes replies approximately
+70% faster than the model's normal pace; `1.0` restores its normal pace
 (supported range `0.75`–`2.0`). Restart after changing it. This controls speaking
 rate, not recognition latency. The server retains neither audio nor transcripts on disk.
 New endpoints are `POST /api/assistant/v1/transcribe` (mono PCM WAV, max 15s/2MB)
@@ -247,6 +256,67 @@ It reports cold STT/TTS times without recording or playing audio. Before
 considering deployment validated, also test real speech, permission denial,
 unplugged microphone/speaker, offline operation, and dashboard responsiveness
 on the Dell; record its RAM capacity and peak memory/CPU in Task Manager.
+
+### Optional “Hey Bean” activation (no LLM)
+
+```sh
+uv sync --extra voice
+uv run --extra voice python scripts/setup_wake.py
+```
+
+Restart Bean with `--extra voice`, open the GIF panel, and check **Listen for
+“Hey Bean”**. This checkbox is **off on every page load**, never saved. Wait
+for **MIC ON**, say “Hey Bean”, then wait for **LISTENING** before saying your
+command. The normal two-second pause submits it automatically. The wake phrase
+and command are two separate utterances; continuous “Hey Bean turn off…” is
+not supported yet. Wake listening resumes when reply playback begins: say
+“Hey Bean” to stop the reply, wait for LISTENING, then give your next command.
+Wake detection still pauses during command recording and processing.
+Browser echo cancellation is requested, but speaker bleed-through can still
+cause false activations; test with your microphone and speaker placement.
+
+You can close the assistant panel: the wake toggle stays enabled, and hearing
+“Hey Bean” opens the panel automatically. The footer toggle is always visible:
+**MIC OFF · TURN ON** enables listening, and the on/paused state lets you switch
+it off without reopening the panel. If voice is unavailable, it remains visible
+but disabled. The footer toggle and panel checkbox stay synchronized. Wake
+listening automatically re-arms after each command and spoken reply; no second
+toggle is needed. It still waits for “Hey Bean” before recording another command.
+Listening pauses while
+Settings/another overlay is open or the browser tab is hidden, then resumes
+when you return. Closing the panel still cancels an active request recording
+or playback, but not your wake opt-in. Uncheck the checkbox, use the footer off
+button, press STOP in the panel, or reload/leave the page to disable wake.
+The toggle is not saved across page loads. It does not restart itself
+after a connection error; re-enable the checkbox. TALK and typing remain available.
+One browser can hold a wake session at a time. While enabled, the browser
+automatically renews the connection every 25 minutes, before the backend's
+30-minute worker limit. There is a brief listening gap during renewal. Keep
+Bean open on an awake device; closing the browser, OS sleep, or browser
+suspension prevents listening—this is not a system background service.
+
+This experimental detector uses [Vosk](https://github.com/alphacep/vosk-api)
+(Apache-2.0) with its [40 MB small US-English model](https://alphacephei.com/vosk/models)
+(separately Apache-2.0), restricted to “hey bean” and unknown speech. It is a
+small constrained-grammar recognizer, **not** a custom-trained wake-word model
+and not continuous Whisper transcription. Vosk documents roughly 300 MB
+runtime memory for small models; measure the actual Dell before relying on
+that estimate. [Platform support](https://alphacephei.com/vosk/install) includes
+Windows x64 and Apple Silicon; the project pins macOS 0.3.42 (last published
+macOS wheel) and Windows/Linux 0.3.45. No system-wide install is needed.
+
+While enabled, mono 16 kHz PCM streams to **your Bean server** over same-origin
+`/api/assistant/v1/wake`; it is neither saved nor sent to a cloud service. Only
+ready/wake events return, not ambient transcripts. A separate worker is killed
+on disconnect/error/timeout, and inbound size/rate and concurrent sessions are
+bounded. Localhost or HTTPS is required for microphone access. Keep the server
+on a trusted LAN; wake words are not authentication. TV/background speech may
+false-trigger, and device commands auto-execute: test in your room and leave
+wake off if false activations occur. No claims of measured real-microphone
+accuracy or Dell performance are made yet.
+
+`uv run --extra voice python scripts/test_wake.py` checks a synthetic “Hey Bean”
+without opening a microphone, playing audio, or controlling devices.
 
 ## Calendars, priority, and reminders
 

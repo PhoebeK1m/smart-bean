@@ -8,11 +8,7 @@ from app.assistant.commands import normalize, parse_message
 from app.assistant.models import AssistantResponse, Choice, Command
 from app.assistant.schedule import free_intervals
 
-HELP = (
-    "Try: What time is it? • Weather • My schedule tomorrow • Next event • "
-    "Find two hours free today • List devices • Turn off Desk Lamp • Turn off bedroom lights. "
-    "I currently handle these commands without a language model."
-)
+HELP = "Try time, weather, schedule, free time, or device control."
 
 
 class AssistantService:
@@ -32,9 +28,7 @@ class AssistantService:
 
     async def respond(self, message: str) -> AssistantResponse:
         if self._lock.locked():
-            return AssistantResponse(
-                status="busy", text="I'm still processing a request. Please wait."
-            )
+            return AssistantResponse(status="busy", text="Still working. Please wait.")
         async with self._lock:
             try:
                 command = parse_message(message)
@@ -46,12 +40,12 @@ class AssistantService:
             except TimeoutError:
                 return AssistantResponse(
                     status="error",
-                    text="The request timed out. If you asked to change a device, its state is uncertain; check it before trying again.",
+                    text="Request timed out. Device changes are uncertain; check before retrying.",
                 )
             except Exception:
                 return AssistantResponse(
                     status="error",
-                    text="I couldn't complete that request. If it changed a device, check its state before trying again.",
+                    text="Request failed. Check any device changes before retrying.",
                 )
 
     async def execute(self, command: Command) -> AssistantResponse:
@@ -77,18 +71,52 @@ class AssistantService:
         now = self.now()
         return AssistantResponse(
             status="ok",
-            text=f"It's {self.clock(now)} on {now.strftime('%A, %B %d')} ({self.settings.bean_timezone}).",
+            text=f"It's {self.clock(now)}.",
             data={"now": now.isoformat(), "timezone": self.settings.bean_timezone},
         )
 
     async def get_location(self, command):
         return AssistantResponse(
             status="ok",
-            text=f"Bean's configured location is {self.settings.bean_location}.",
+            text=f"Configured location: {self.settings.bean_location}.",
             data={"location": self.settings.bean_location},
         )
 
     async def get_weather(self, command):
+        if command.period in {"tomorrow", "week"}:
+            forecast = await self.weather.get_forecast()
+            today = self.now().date()
+            dates = [
+                today + dt.timedelta(days=i)
+                for i in (range(7) if command.period == "week" else [1])
+            ]
+            by_date = {day.date: day for day in forecast.days}
+            if not forecast.available or any(
+                date.isoformat() not in by_date for date in dates
+            ):
+                return AssistantResponse(
+                    status="error",
+                    text="Forecast unavailable. Try again later.",
+                )
+            days = [by_date[date.isoformat()] for date in dates]
+            lines = [
+                f"{date.strftime('%a')}: {day.condition}, high {day.high:g}°, low {day.low:g}°, precipitation {day.rain_chance:g}%."
+                for date, day in zip(dates, days)
+            ]
+            return AssistantResponse(
+                status="ok",
+                text=(
+                    f"Tomorrow: {days[0].condition}, high {days[0].high:g}°{forecast.unit}, "
+                    f"low {days[0].low:g}°{forecast.unit}, precipitation {days[0].rain_chance:g}%."
+                    if command.period == "tomorrow"
+                    else f"7 days starting today ({forecast.unit}):\n"
+                    + "\n".join(lines)
+                ),
+                data={
+                    "unit": forecast.unit,
+                    "days": [day.model_dump() for day in days],
+                },
+            )
         weather = await self.weather.get()
         if not weather.available:
             return AssistantResponse(
@@ -96,7 +124,7 @@ class AssistantService:
             )
         return AssistantResponse(
             status="ok",
-            text=f"{weather.condition}, {weather.temperature}°{weather.unit}. Today's high is {weather.high}° and low is {weather.low}°. Only today's weather is available.",
+            text=f"{weather.condition}, {weather.temperature}°{weather.unit}. High {weather.high}°, low {weather.low}°.",
             data=weather.model_dump(),
         )
 
@@ -116,7 +144,7 @@ class AssistantService:
             if not matches:
                 return AssistantResponse(
                     status="ok",
-                    text=f"No event titled with '{command.target}' was found in your Events calendars over the next seven days.",
+                    text=f"No '{command.target}' events in the next 7 days.",
                 )
             event = matches[0]
             start, summary, all_day = event.start, event.summary, event.all_day
@@ -127,7 +155,7 @@ class AssistantService:
             if result.event is None:
                 return AssistantResponse(
                     status="ok",
-                    text="No upcoming events were found in your Events calendars.",
+                    text="No upcoming events.",
                 )
             start, summary, all_day = (
                 result.event.start_iso,
@@ -146,9 +174,7 @@ class AssistantService:
             ).total_seconds()
             // 60
         )
-        countdown = (
-            "Already started." if minutes < 0 else f"Starts in {minutes} minutes."
-        )
+        countdown = "Already started." if minutes < 0 else f"In {minutes} minutes."
         return AssistantResponse(
             status="ok",
             text=f"{summary} — {when}, {timing}. {countdown}",
@@ -159,9 +185,9 @@ class AssistantService:
     def calendar_unavailable(configured):
         return AssistantResponse(
             status="error",
-            text="Calendar data is unavailable; I can't confirm your schedule."
+            text="Calendar unavailable; schedule unconfirmed."
             if configured
-            else "Set up Google Calendar and mark calendars as Events in Settings first.",
+            else "Connect Google Calendar and select Events calendars in Settings.",
         )
 
     def window(self, period: str, *, free=False):
@@ -183,7 +209,7 @@ class AssistantService:
         result = await self.calendar.get_events_between(start, end)
         if not result.configured or not result.available:
             return self.calendar_unavailable(result.configured)
-        lines = [f"Your Events calendars for {command.period}:"]
+        lines = [f"{command.period.capitalize()}:"]
         for event in result.events[:20]:
             when = (
                 "All day"
@@ -192,7 +218,7 @@ class AssistantService:
             )
             lines.append(f"{when} — {event.summary}")
         if not result.events:
-            lines.append("No events scheduled.")
+            lines = [f"No events {command.period}."]
         if len(result.events) > 20:
             lines.append(f"Plus {len(result.events) - 20} more events.")
         return AssistantResponse(
@@ -210,17 +236,19 @@ class AssistantService:
         if start >= end:
             return AssistantResponse(
                 status="ok",
-                text=f"The {scope} search window has already ended today. Try tomorrow.",
+                text=f"The {scope} window has ended. Try tomorrow.",
             )
         result = await self.calendar.get_events_between(start, end)
         if not result.configured or not result.available:
             return self.calendar_unavailable(result.configured)
         windows = free_intervals(start, end, result.events, command.minutes)
-        intro = f"Looking for {command.minutes} minutes {command.period}, within {scope} and after now, using only calendars marked Events."
+        intro = (
+            f"{command.minutes}+ minutes {command.period} ({scope}, Events calendars):"
+        )
         if windows:
             text = (
                 intro
-                + "\nAvailable: "
+                + "\n"
                 + "; ".join(
                     f"{self.clock(left)}–{self.clock(right)}"
                     for left, right in windows[:5]
@@ -228,7 +256,7 @@ class AssistantService:
                 + "."
             )
         else:
-            text = intro + "\nNo gap that long was found."
+            text = intro + "\nNo free slots."
         return AssistantResponse(
             status="ok",
             text=text,
@@ -271,7 +299,7 @@ class AssistantService:
         if not devices:
             return AssistantResponse(
                 status="clarification",
-                text="I couldn't match that room tag. Use 'Turn off all devices in Bedroom' with your exact room name. No devices were changed.",
+                text="Unknown room tag. Use the exact room name. No devices changed.",
             )
         # Reuse the single-device adapter's explicit on/off and readback. Limit
         # concurrent LAN operations and retain every result on partial failure.
@@ -335,7 +363,7 @@ class AssistantService:
         if not matches:
             return AssistantResponse(
                 status="clarification",
-                text="I couldn't match that to a configured device. Try 'List devices' and use its exact name or ID.",
+                text="Unknown device. Try 'List devices', then use its name or ID.",
             )
         if len(matches) > 1:
             prefix = (
@@ -345,7 +373,7 @@ class AssistantService:
             )
             return AssistantResponse(
                 status="clarification",
-                text="Which device do you mean? No device was changed.",
+                text="Which device? Nothing changed.",
                 choices=[
                     Choice(
                         label=f"{d.name} — {d.room or 'No room'} ({d.id})",
@@ -365,12 +393,12 @@ class AssistantService:
         if not current.online:
             return AssistantResponse(
                 status="error",
-                text=f"I couldn't confirm {device.name}'s state. Check its power, Wi-Fi, and Manage Devices diagnostics before trying again.",
+                text=f"I couldn't confirm {device.name}'s state. Check it before retrying.",
             )
         if command.tool == "set_device" and current.on is not command.on:
             return AssistantResponse(
                 status="error",
-                text=f"{device.name} did not report the requested state. Check the device before trying again.",
+                text=f"{device.name}: requested state unconfirmed. Check before retrying.",
             )
         return AssistantResponse(
             status="ok",

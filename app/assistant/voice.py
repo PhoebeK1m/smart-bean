@@ -48,6 +48,7 @@ class VoiceService:
     def __init__(self, settings: Settings):
         self.settings = settings
         self._lock = asyncio.Lock()
+        self._wake_lock = asyncio.Lock()
 
     def availability(self) -> dict:
         enabled = self.settings.bean_voice_enabled
@@ -70,6 +71,14 @@ class VoiceService:
                 and Path(str(tts) + ".json").is_file()
             ),
             "max_seconds": MAX_RECORD_SECONDS,
+            "wake": bool(
+                enabled
+                and importlib.util.find_spec("vosk")
+                and (Path(self.settings.bean_wake_model) / "am" / "final.mdl").is_file()
+                and (
+                    Path(self.settings.bean_wake_model) / "conf" / "model.conf"
+                ).is_file()
+            ),
         }
 
     async def _run(self, operation: str, data: bytes) -> bytes:

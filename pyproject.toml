@@ -21,6 +21,8 @@ voice = [
     # faster-whisper 1.2 uses av.open(metadata_errors=...), removed in newer PyAV.
     "av>=11,<17",
     "piper-tts>=1.3,<2",
+    "vosk==0.3.45; sys_platform != 'darwin'",
+    "vosk==0.3.42; sys_platform == 'darwin'",
 ]
 discovery = [
     "tuya-local-bridge[lan,qr] @ git+https://github.com/Vortitron/tuya-local-bridge@8120076e8ae7834cf09044f6cd0eed2eca6d3a6e",

@@ -74,6 +74,20 @@ class WeatherResponse(BaseModel):
     low: float | None = None
 
 
+class ForecastDay(BaseModel):
+    date: str
+    condition: str
+    high: float
+    low: float
+    rain_chance: float = Field(ge=0, le=100)
+
+
+class ForecastResponse(BaseModel):
+    available: bool
+    unit: Literal["F", "C"] | None = None
+    days: list[ForecastDay] = Field(default_factory=list)
+
+
 class CalendarEvent(BaseModel):
     summary: str
     start_iso: str

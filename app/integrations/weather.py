@@ -1,9 +1,12 @@
 import logging
 import time
+import datetime as dt
+from zoneinfo import ZoneInfo
+import asyncio
 
 import httpx
 
-from app.schemas import WeatherResponse
+from app.schemas import WeatherResponse, ForecastDay, ForecastResponse
 
 logger = logging.getLogger("bean.integrations.weather")
 
@@ -50,7 +53,14 @@ class WeatherClient:
     """Fetches and caches weather from Open-Meteo. Fails closed: a bad refresh
     never serves stale data, it just reports unavailable (per spec)."""
 
-    def __init__(self, latitude: float, longitude: float, timezone: str, units: str, cache_minutes: int):
+    def __init__(
+        self,
+        latitude: float,
+        longitude: float,
+        timezone: str,
+        units: str,
+        cache_minutes: int,
+    ):
         self._latitude = latitude
         self._longitude = longitude
         self._timezone = timezone
@@ -58,6 +68,59 @@ class WeatherClient:
         self._cache_seconds = cache_minutes * 60
         self._cached: WeatherResponse | None = None
         self._cached_at: float = 0.0
+        self._forecast: ForecastResponse | None = None
+        self._forecast_at = 0.0
+        self._forecast_lock = asyncio.Lock()
+
+    async def get_forecast(self) -> ForecastResponse:
+        """Seven local dates starting today; never substitute stale or partial data."""
+        async with self._forecast_lock:
+            today = dt.datetime.now(ZoneInfo(self._timezone)).date()
+            if (
+                self._forecast
+                and self._forecast.days
+                and self._forecast.days[0].date == today.isoformat()
+                and time.monotonic() - self._forecast_at < self._cache_seconds
+            ):
+                return self._forecast
+            try:
+                async with httpx.AsyncClient(timeout=5.0) as client:
+                    response = await client.get(
+                        OPEN_METEO_URL,
+                        params={
+                            "latitude": self._latitude,
+                            "longitude": self._longitude,
+                            "timezone": self._timezone,
+                            "temperature_unit": self._unit,
+                            "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+                            "forecast_days": 7,
+                        },
+                    )
+                    response.raise_for_status()
+                    daily = response.json()["daily"]
+                dates = [(today + dt.timedelta(days=i)).isoformat() for i in range(7)]
+                if daily["time"] != dates:
+                    raise ValueError("Incomplete or outdated forecast")
+                days = [
+                    ForecastDay(
+                        date=date,
+                        condition=condition_for_code(daily["weather_code"][i]),
+                        high=round(daily["temperature_2m_max"][i]),
+                        low=round(daily["temperature_2m_min"][i]),
+                        rain_chance=daily["precipitation_probability_max"][i],
+                    )
+                    for i, date in enumerate(dates)
+                ]
+                self._forecast = ForecastResponse(
+                    available=True,
+                    unit="F" if self._unit == "fahrenheit" else "C",
+                    days=days,
+                )
+                self._forecast_at = time.monotonic()
+                return self._forecast
+            except Exception:
+                logger.warning("forecast refresh unavailable")
+                return ForecastResponse(available=False)
 
     async def get(self) -> WeatherResponse:
         now = time.monotonic()
