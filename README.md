@@ -8,6 +8,151 @@ Smart Life QR login. No Home Assistant or Tuya developer account is required.
 
 Ships with mock devices by default, so the full UI works with zero hardware.
 
+## University final project: concurrent commands and consistent state
+
+My original final project proposal was an Interactive GPU Particle Physics
+Sandbox. I transitioned to Bean, an existing smart home assistant I had been
+developing, because it is more personally relevant and practically applicable.
+
+The final project focuses on concurrent command execution and consistent mutable
+shared device state. The existing assistant is documented as the starting
+implementation; the new contributions are synchronization, command scheduling,
+independent correctness checks, and performance evaluation. This revised scope
+addresses the original proposal feedback through explicit technology choices,
+measurable acceptance criteria, and regression requirements for agent changes.
+
+The approved starting point is local tag **`bean-concurrency-baseline`**, commit
+`875bc98`. It includes the pre-existing dashboard, deterministic text assistant,
+voice integration, device adapters, per-device locks, and independent-device
+concurrency. The tag was created after committing the existing working changes.
+Nothing from this project work has been pushed remotely.
+
+New, testable contributions:
+
+1. **Consistent state ownership:** polls publish under the same per-device locks
+   as complete read/write/confirmation operations; room toggles make one protected
+   decision; replacement devices cannot inherit old commands; browser snapshots
+   reject older responses.
+2. **Central command scheduler:** unique IDs and acceptance sequences, ordered
+   conflicting groups, parallel independent devices, bounded capacity, status,
+   partial outcomes, cancellation, timeout cleanup, and disconnect survival.
+3. **Independent evaluation:** a sequential boolean reference with no production
+   imports, controlled race regressions, seeded stress workloads, a serial timing
+   baseline, and a fully isolated offline dashboard demo.
+
+The real debugging history is `f824d2b` (six failing backend regressions and one
+failing browser regression), `e710e0a` (fix), and `098511c` (evaluation and demo).
+See [baseline evidence](docs/concurrency-baseline.md),
+[two design/evaluation decisions](docs/concurrency-design.md),
+[measured results](docs/concurrency-results.md),
+[demo instructions](docs/concurrency-demo.md), and the
+[six-slide writeup](docs/final-writeup.pdf).
+
+### Technology choices
+
+Versions below are the evaluated environment/lockfile, not claims about the
+latest release. `uv.lock` is the reproducible dependency record; the project
+requires Python >=3.11. No production framework was replaced.
+
+| Technology | Evaluated version | Purpose |
+| --- | --- | --- |
+| [Python](https://www.python.org/) / [asyncio](https://docs.python.org/3/library/asyncio.html) | 3.12.4 / standard library | Tasks, dependencies, locks, cancellation |
+| [FastAPI](https://fastapi.tiangolo.com/) | 0.162.0 | Existing HTTP API |
+| [Uvicorn](https://www.uvicorn.org/) | 0.54.0 | One backend process |
+| [TinyTuya](https://github.com/jasonacox/tinytuya) | 1.20.0 | Existing LAN device adapter |
+| [Vosk](https://alphacephei.com/vosk/) | 0.3.42 macOS; 0.3.45 other platforms | Optional existing wake recognition |
+| [Faster Whisper](https://github.com/SYSTRAN/faster-whisper) | 1.2.1 | Optional existing transcription |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) | 1.8.0 (`piper-tts`) | Optional existing speech |
+| HTML / CSS / JavaScript | No frontend framework | Existing dashboard; Node 22.17.1 for tests |
+| [pytest](https://docs.pytest.org/) / [pytest-asyncio](https://pytest-asyncio.readthedocs.io/) | 9.2.0 / 1.4.1.post1 | Regression and lifecycle tests |
+
+Other locked runtime dependencies include Pydantic 2.14.2,
+pydantic-settings 2.16.2, HTTPX 0.28.1, psutil 7.2.2, google-auth 2.62.0,
+google-auth-oauthlib 1.5.0, and google-api-python-client 2.201.0. Optional voice
+uses PyAV 16.1.0. The discovery extra pins a Git revision in `pyproject.toml`.
+
+### Ordering and synchronization guarantees
+
+All backend power entry points submit to the same scheduler. Acceptance is the
+non-suspending assignment of a command's ID, sequence, and device dependencies.
+Conflicting commands follow that sequence; disjoint targets may overlap. A group
+reserves all of its targets at acceptance, then acquires locks in sorted ID order.
+Polling reads and publishes under those locks. No global execution lock or new
+process per power command is used.
+
+A room toggle turns every member OFF if all known online members are ON;
+otherwise it turns them ON. Offline members do not determine the target, but
+their outcomes are reported. Two toggles restore a uniformly OFF room; they do
+not restore a mixed ON/OFF pattern. Physical group writes are not transactions:
+partial successes and uncertain failures remain visible in the command record.
+
+Accepted work survives a disconnected caller. Explicit cancellation is available
+through the command API; it cannot undo a physical write. The scheduler drains
+cancelled work before releasing its device reservations and never retries a
+logical toggle automatically. Limits are 256 outstanding commands, a 30-second
+execution deadline (cleanup can take longer), and 1,024 completed status records.
+See the design document for precise timeout, replacement, and cache semantics.
+
+### Tests, measurements, and offline demonstration
+
+```sh
+uv sync --locked
+BEAN_TEST_TUYA_HARDWARE=0 uv run pytest -q -m 'not network'
+node --test tests/*.cjs
+uv run python scripts/reproduce_concurrency_baseline.py
+uv run python -m evaluation.run --repetitions 1000 --burst 100 \
+  --seed 20261130 --max-delay 0.0002 --benchmark 9 \
+  --output /tmp/bean-concurrency-results.json
+uv run uvicorn evaluation.demo:app --host 127.0.0.1 --port 8001
+```
+
+The isolated demo uses synthetic devices and calendar/weather responses, stores
+configuration in a temporary directory, and rejects physical-device creation.
+Open port 8001 in two windows. It requires no hardware, credentials, paid API, or
+LLM. The baseline reproduction uses a temporary Git archive and expects the six
+original failures; it leaves the active checkout unchanged.
+
+Measured on macOS 15.6.1 ARM64 / Python 3.12.4 at `098511c`:
+
+| Check | Actual result |
+| --- | --- |
+| Full Python suite, including two live weather tests | 303 passed, 1 hardware test skipped |
+| JavaScript suite | 46 passed |
+| 1,000 bursts of 100 accepted commands | 100% agreement with independent reference |
+| Missing commands / duplicate writes / deadlocks in those workloads | 0 / 0 / 0 |
+| Two independent 200 ms power writes, nine repetitions | 205.2 ms concurrent median; 407.8 ms serial median |
+| Concurrent benchmark target | <=300 ms; passed |
+
+Raw samples, source hashes, and seed information are in
+[`evaluation/results/concurrency.json`](evaluation/results/concurrency.json).
+Confirmation reads are immediate in this benchmark; all scheduler overhead is
+included. Existing Bean already overlapped independent devices: the benchmark
+demonstrates retained concurrency against a deliberately serial baseline.
+
+### Contributions and known limitations
+
+Phoebe developed the existing Bean application and owns the project scope and
+architectural decisions. Codex assisted with investigation, implementation,
+regression tests, the independent reference, measured evaluation, and these
+documents. The approval record and commits distinguish these contributions;
+generated work is checked against tests and explicit acceptance criteria.
+
+The guarantees cover one backend process and one event loop. Queues/history are
+in memory; restarts lose them. External wall switches, vendor apps, other workers,
+and maintenance scripts bypass this ownership. A stuck native device call can
+delay cleanup of its own reservation. The boolean simulator does not establish
+real-network timing, hardware reliability, or microphone accuracy. Optional
+voice-session redesign is deferred, and physical lights, real speech, and a human
+presentation rehearsal remain unverified in this project evaluation.
+
+Before publication, perform a full content/history credential and personal-data
+audit. The targeted initial path audit found no tracked credential paths, but is
+not proof of secret-free history. Existing Google OAuth JSON storage is plaintext
+and needs a separate migration to the encrypted-secret workflow. Older README
+history contains personal examples. Existing APIs have no authentication; use a
+trusted local environment. No credentials or real household fixtures are needed
+for the evaluation.
+
 ## Quick start (macOS development)
 
 Requires [`uv`](https://docs.astral.sh/uv/).
@@ -23,8 +168,9 @@ always-offline Porch, to show all three visual states), grouped into rooms,
 are controllable out of the box — no Tuya hardware or Google credentials
 required.
 
-Run the tests with `uv run pytest` (one test makes a real call to the
-Open-Meteo weather API; the rest are fully offline/mocked).
+Run the tests with `uv run pytest` (two tests make real calls to the
+Open-Meteo weather API). Use `-m 'not network'` for offline checks; the
+physical-device test is opt-in.
 
 ## Theme and typeface
 
@@ -135,7 +281,7 @@ whitespace. The `lights` and `devices` room forms both control **every tagged
 switch-capable device**, including plugs/fans, not a lamp-only subset. These
 group forms take precedence over device names; use a device's ID to target a
 single device whose name ends in `lights` or `devices`. Each device is read back
-individually, with up to three in flight. Partial failures and unsupported
+individually, with independent members allowed to overlap. Partial failures and unsupported
 devices are reported, never silently counted as successful. No automatic retries.
 
 More command phrases (spoken or typed):
@@ -172,8 +318,10 @@ they do not infer that an arbitrary course code is a class.
 The additive API is `GET /api/assistant/v1/status` and
 `POST /api/assistant/v1/message` with `{"message": "Weather"}`. Results contain
 `status`, `text`, `tool`, `data`, and optional clarification choices. Arguments
-are validated and adapters are allowlisted. Only one assistant request runs at
-a time; `BEAN_ASSISTANT_TIMEOUT` defaults to 30 seconds. No history, raw device
+are validated and adapters are allowlisted. Device requests share the central
+scheduler; non-device requests retain a single-request busy guard.
+`BEAN_ASSISTANT_TIMEOUT` defaults to 30 seconds; an accepted device command
+continues if its assistant caller times out. No history, raw device
 configuration, decrypted keys, or calendar descriptions are sent to an AI
 service or stored in assistant logs. Existing calendar/weather internet calls
 remain unchanged. This introduces no authentication system; keep Bean on its
@@ -602,6 +750,10 @@ POST   /api/devices/{id}/toggle
 
 POST /api/rooms/{room}/on|off|toggle   bulk-command every device in a room
 
+POST   /api/commands                 accept structured device/room command (202)
+GET    /api/commands/{id}            status and per-device outcomes
+DELETE /api/commands/{id}            request cancellation (202)
+
 GET  /api/weather
 
 GET  /api/calendar/next
@@ -621,40 +773,10 @@ plug, or a broken calendar token all degrade gracefully (`available: false`
 / `online: false` fields) instead of taking down the rest of the dashboard
 or returning a 500.
 
-## What's verified vs. what needs your setup
+## Verification scope
 
-Built and tested in this environment:
-- Full backend test suite (`uv run pytest`), including a live
-  Open-Meteo call, `TestClient`-driven passes through the real device/room
-  HTTP endpoints, and unit tests for the today-window logic shared by
-  reminders and (now) the Calendar Events page.
-- **Your real Google account, live** — across three rounds now, including
-  real reminders you'd actually added yourself ("score requests due", "call
-  insurance", "remind iris") in the today-only window, and Calendar Events
-  correctly showing every one of today's real events across your own
-  `events`-categorized calendars (work meetings, classes) — including ones
-  earlier than the current time, confirming "today regardless of time" isn't
-  silently filtering out anything already passed.
-- Confirmed taps do not change pages, while swipes navigate all three pages
-  and reminder/device/settings controls still receive their taps.
-- The running server exercised end-to-end with real HTTP requests, including
-  `POST /api/rooms/{room}/toggle` bulk-flipping every device in a room.
-- The actual dashboard loaded in a real (headless) browser at 800×480:
-  swiped all three pages both directions with simulated drag gestures;
-  confirmed taps stay on the current page; confirmed Settings still opens
-  via `BEAN` from Home; a single-device room (e.g. "OFFICE") now rendering as a proper
-  room card with a working bulk-toggle and a one-item drill-in; the bordered
-  `NEXT`/`REMINDERS` boxes; the Shantell Sans font rendering legibly at every
-  size including the clock and all-caps labels; and a reminder checkbox
-  round-tripping through the real backend.
-- I looked up the exact hand-written font you linked (Penlore) before
-  choosing Shantell Sans instead — it's a personal-use-only demo font (not
-  something to bundle cleanly into a repo) and a true cursive script, which
-  generally renders badly forced into all-caps. Shantell Sans is OFL-licensed
-  and has real designed capitals; I screenshotted it in Bean's actual layout
-  before committing to it.
-
-Not verified here, since it needs your account and hardware:
-- Smart Life QR authorization and control of a real Tuya device. Automated
-  checks cover the TinyTuya adapter, discovery-to-config mapping, encrypted
-  key handling, and device/room endpoints without connecting to hardware.
+Current, reproducible results and their commit references are recorded in
+[the evaluation report](docs/concurrency-results.md). Calendar tests use synthetic
+data; this evaluation did not access a real Google account or control real lights.
+Historical setup notes are not evidence of current hardware validation. Rehearse
+the isolated demo first, then separately validate the intended hardware setup.
