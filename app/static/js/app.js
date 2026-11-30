@@ -490,11 +490,12 @@
     try {
       const res = await fetch(`/api/devices/${id}/toggle`, { method: "POST" });
       if (res.ok) {
-        state.devices.set(id, await res.json());
+        acceptDeviceState(await res.json());
       }
     } catch (e) {
       // leave prior state; the next poll reconciles reality
     } finally {
+      state.deviceMutation = (state.deviceMutation || 0) + 1;
       state.pending.delete(id);
       renderDeviceViews();
     }
@@ -508,29 +509,37 @@
       const res = await fetch(`/api/rooms/${encodeURIComponent(room)}/toggle`, { method: "POST" });
       if (res.ok) {
         const updated = await res.json();
-        for (const d of updated) state.devices.set(d.id, d);
+        for (const d of updated) acceptDeviceState(d);
       }
     } catch (e) {
       // leave prior state; the next poll reconciles reality
     } finally {
+      state.deviceMutation = (state.deviceMutation || 0) + 1;
       for (const id of ids) state.pending.delete(id);
       renderDeviceViews();
     }
   }
 
   async function refreshDevices() {
+    const mutation = state.deviceMutation || 0;
+    const sequence = state.devicePollSequence = (state.devicePollSequence || 0) + 1;
     try {
       const res = await fetch("/api/devices");
+      if (!res.ok) return;
       const devices = await res.json();
+      if (sequence !== state.devicePollSequence || mutation !== (state.deviceMutation || 0)) return;
+      const revision = Number(res.headers?.get("X-Bean-Revision") || 0);
+      const epoch = res.headers?.get("X-Bean-Epoch");
       const seen = new Set();
       for (const d of devices) {
         seen.add(d.id);
         if (!state.pending.has(d.id)) {
-          state.devices.set(d.id, d);
+          acceptDeviceState(d);
         }
       }
       for (const id of [...state.devices.keys()]) {
-        if (!seen.has(id) && !state.pending.has(id)) {
+        const current = state.devices.get(id);
+        if (!seen.has(id) && !state.pending.has(id) && !(current.epoch === epoch && current.revision > revision)) {
           state.devices.delete(id);
         }
       }
@@ -538,6 +547,12 @@
     } catch (e) {
       // backend unreachable; keep showing the last known device states
     }
+  }
+
+  function acceptDeviceState(device) {
+    const current = state.devices.get(device.id);
+    if (current?.epoch && current.epoch === device.epoch && current.revision > device.revision) return;
+    state.devices.set(device.id, device);
   }
 
   // ---------- room detail (drill into one room's individual devices) ----------
@@ -735,6 +750,7 @@
       return;
     }
     state.devices.delete(id);
+    state.deviceMutation = (state.deviceMutation || 0) + 1;
     if (editingDeviceId === id) hideAddForm();
     setManageMessage("");
     renderManageList();
@@ -789,6 +805,8 @@
         return;
       }
       const created = await res.json();
+      // Form saves are also a barrier against HTTP polls started before them.
+      state.deviceMutation = (state.deviceMutation || 0) + 1;
       state.devices.set(created.id, created);
       hideAddForm();
       setManageMessage(

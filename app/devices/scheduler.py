@@ -1,0 +1,201 @@
+"""Bounded, single-event-loop command ordering over overlapping device sets."""
+
+import asyncio
+from collections import OrderedDict
+from collections.abc import Awaitable, Callable, Iterable
+from dataclasses import dataclass, field
+from typing import Literal
+from uuid import uuid4
+
+from pydantic import BaseModel, Field
+
+from app.schemas import DeviceState
+
+Status = Literal["queued", "running", "completed", "failed", "cancelled"]
+
+
+class DeviceOutcome(BaseModel):
+    device_id: str
+    status: Status = "queued"
+    state: DeviceState | None = None
+    error: str | None = None
+    attempted: bool = False
+    uncertain: bool = False
+
+
+class CommandRecord(BaseModel):
+    id: str
+    sequence: int
+    action: str
+    device_ids: list[str]
+    status: Status = "queued"
+    error: str | None = None
+    cancellation_requested: bool = False
+    results: list[DeviceOutcome] = Field(default_factory=list)
+
+
+class QueueFull(Exception):
+    pass
+
+
+class SchedulerClosed(Exception):
+    pass
+
+
+@dataclass
+class CommandHandle:
+    """Waiting is detachable; only scheduler.cancel() requests cancellation."""
+
+    _record: CommandRecord
+    _done: asyncio.Future
+    _cancel: asyncio.Event = field(default_factory=asyncio.Event)
+
+    @property
+    def id(self) -> str:
+        return self._record.id
+
+    def snapshot(self) -> CommandRecord:
+        return self._record.model_copy(deep=True)
+
+    async def wait(self) -> CommandRecord:
+        await asyncio.shield(self._done)
+        return self.snapshot()
+
+
+Operation = Callable[[CommandRecord], Awaitable[None]]
+
+
+class CommandScheduler:
+    def __init__(
+        self, capacity: int = 256, timeout: float = 30, history_limit: int = 1024
+    ):
+        if capacity < 1 or timeout <= 0 or history_limit < 1:
+            raise ValueError("Scheduler limits must be positive")
+        self.capacity = capacity
+        self.timeout = timeout
+        self.history_limit = history_limit
+        self._sequence = 0
+        self._closed = False
+        self._active: dict[str, CommandHandle] = {}
+        self._history: OrderedDict[str, CommandRecord] = OrderedDict()
+        self._tails: dict[str, asyncio.Future] = {}
+        self._tasks: set[asyncio.Task] = set()
+
+    def submit(
+        self, device_ids: Iterable[str], action: str, operation: Operation
+    ) -> CommandHandle:
+        """Acceptance has no await: capacity, sequence, and all dependencies commit together."""
+        targets = sorted(set(device_ids))
+        if not targets:
+            raise ValueError("A command needs at least one device")
+        if self._closed:
+            raise SchedulerClosed
+        if len(self._active) >= self.capacity:
+            raise QueueFull
+        self._sequence += 1
+        record = CommandRecord(
+            id=uuid4().hex,
+            sequence=self._sequence,
+            action=action,
+            device_ids=targets,
+            results=[DeviceOutcome(device_id=id) for id in targets],
+        )
+        handle = CommandHandle(record, asyncio.get_running_loop().create_future())
+        dependencies = tuple({self._tails[id] for id in targets if id in self._tails})
+        for id in targets:
+            self._tails[id] = handle._done
+        self._active[handle.id] = handle
+        task = asyncio.create_task(self._run(handle, dependencies, operation))
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+        return handle
+
+    def get(self, command_id: str) -> CommandRecord | None:
+        handle = self._active.get(command_id)
+        if handle is not None:
+            return handle.snapshot()
+        record = self._history.get(command_id)
+        return record.model_copy(deep=True) if record is not None else None
+
+    def cancel(self, command_id: str) -> bool:
+        handle = self._active.get(command_id)
+        if handle is None or handle._cancel.is_set():
+            return False
+        handle._cancel.set()
+        handle._record.cancellation_requested = True
+        # A queued cancellation still waits out predecessors before releasing its
+        # dependency. Otherwise a successor could overtake a running predecessor.
+        return True
+
+    @staticmethod
+    def _unfinished(record: CommandRecord, status: Status, reason: str) -> None:
+        for outcome in record.results:
+            if outcome.status in {"queued", "running"}:
+                outcome.status = status
+                outcome.error = reason
+                outcome.uncertain = outcome.attempted
+
+    async def _run(
+        self, handle: CommandHandle, dependencies: tuple, operation: Operation
+    ) -> None:
+        record = handle._record
+        work = cancel_waiter = None
+        try:
+            await asyncio.gather(*(asyncio.shield(done) for done in dependencies))
+            if handle._cancel.is_set():
+                record.status, record.error = "cancelled", "cancelled"
+                self._unfinished(record, "cancelled", "cancelled")
+                return
+            record.status = "running"
+            work = asyncio.create_task(operation(record))
+            cancel_waiter = asyncio.create_task(handle._cancel.wait())
+            done, _ = await asyncio.wait(
+                (work, cancel_waiter),
+                timeout=self.timeout,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if work in done:
+                await work
+                self._unfinished(record, "failed", "missing_outcome")
+                record.status = (
+                    "completed"
+                    if all(r.status == "completed" for r in record.results)
+                    else "failed"
+                )
+                if record.status == "failed":
+                    record.error = "device_failure"
+            else:
+                cancelled = handle._cancel.is_set()
+                terminal_status = "cancelled" if cancelled else "failed"
+                record.error = "cancelled" if cancelled else "timeout"
+                # Cancel exactly once. A synchronous socket worker cannot be
+                # killed; adapter cleanup must finish before successors are released.
+                work.cancel()
+                await asyncio.gather(work, return_exceptions=True)
+                record.status = terminal_status
+                self._unfinished(record, record.status, record.error)
+        except asyncio.CancelledError:
+            record.status, record.error = "cancelled", "cancelled"
+            self._unfinished(record, "cancelled", "cancelled")
+        except Exception:
+            record.status, record.error = "failed", "execution_error"
+            self._unfinished(record, "failed", "execution_error")
+        finally:
+            if cancel_waiter is not None:
+                cancel_waiter.cancel()
+                await asyncio.gather(cancel_waiter, return_exceptions=True)
+            self._active.pop(handle.id, None)
+            for id in record.device_ids:
+                if self._tails.get(id) is handle._done:
+                    del self._tails[id]
+            self._history[handle.id] = record.model_copy(deep=True)
+            while len(self._history) > self.history_limit:
+                self._history.popitem(last=False)
+            handle._done.set_result(None)
+
+    async def close(self) -> None:
+        self._closed = True
+        handles = list(self._active.values())
+        for handle in handles:
+            self.cancel(handle.id)
+        await asyncio.gather(*(handle.wait() for handle in handles))

@@ -1,7 +1,7 @@
 import asyncio
 import datetime as dt
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -118,13 +118,17 @@ def test_tools_and_arguments_are_allowlisted(data):
 
 async def test_explicit_device_command_uses_manager_and_confirms_state(assistant):
     await assistant.devices.refresh_all()
-    assistant.devices.command = AsyncMock(wraps=assistant.devices.command)
-    assistant.devices.refresh_device = AsyncMock(wraps=assistant.devices.refresh_device)
+    device = assistant.devices._devices["desk"]
+    device.turn_on = AsyncMock(wraps=device.turn_on)
+    device.get_state = AsyncMock(wraps=device.get_state)
     result = await assistant.respond("Turn on Desk Lamp")
     assert result.status == "ok"
     assert result.data["on"] is True
-    assistant.devices.command.assert_awaited_once_with("desk", "on")
-    assistant.devices.refresh_device.assert_awaited_once_with("desk")
+    device.turn_on.assert_awaited_once_with()
+    device.get_state.assert_awaited_once_with()
+    assert (
+        assistant.devices.scheduler.get(result.data["command_id"]).status == "completed"
+    )
     assert "local_key_env" not in result.data
     result = await assistant.respond("Is Desk Lamp off?")
     assert result.text == "Desk Lamp is ON."
@@ -173,8 +177,10 @@ async def room_devices(assistant):
     await assistant.devices.refresh_all()
     for device in assistant.devices.list_states():
         await assistant.devices.command(device.id, "on")
-    assistant.devices.command = AsyncMock(wraps=assistant.devices.command)
-    assistant.devices.refresh_device = AsyncMock(wraps=assistant.devices.refresh_device)
+    assistant.devices.submit_command = Mock(wraps=assistant.devices.submit_command)
+    for device in assistant.devices._devices.values():
+        device.turn_off = AsyncMock(wraps=device.turn_off)
+        device.get_state = AsyncMock(wraps=device.get_state)
 
 
 async def test_room_targets_exact_tags_and_confirms_each_device(assistant):
@@ -184,11 +190,10 @@ async def test_room_targets_exact_tags_and_confirms_each_device(assistant):
     assert result.tool == "set_room"
     assert result.data["confirmed"] == 2
     assert {item["id"] for item in result.data["devices"]} == {"lamp", "fan"}
-    assert {call.args for call in assistant.devices.command.await_args_list} == {
-        ("lamp", "off"),
-        ("fan", "off"),
-    }
-    assert assistant.devices.refresh_device.await_count == 2
+    assistant.devices.submit_command.assert_called_once_with(["lamp", "fan"], "off")
+    for id in ("lamp", "fan"):
+        assistant.devices._devices[id].turn_off.assert_awaited_once_with()
+        assistant.devices._devices[id].get_state.assert_awaited_once_with()
     assert assistant.devices.get_state("other").on is True
     assert assistant.devices.get_state("untagged").on is True
     assert (await assistant.respond("Turn on all devices in bedroom")).data[
@@ -198,43 +203,31 @@ async def test_room_targets_exact_tags_and_confirms_each_device(assistant):
 
 async def test_room_partial_failure_reports_each_result_without_retry(assistant):
     await room_devices(assistant)
-    original = assistant.devices.command
-
-    async def command(device_id, action):
-        if device_id == "fan":
-            raise RuntimeError("private connection details")
-        return await original(device_id, action)
-
-    assistant.devices.command = AsyncMock(side_effect=command)
+    assistant.devices._devices["fan"].turn_off.side_effect = RuntimeError(
+        "private connection details"
+    )
     result = await assistant.respond("Turn off bedroom devices")
     assert result.status == "error"
     assert result.data["confirmed"] == 1
     assert "1 of 2" in result.text
     assert "Fan" in result.text
     assert "private" not in result.text
-    assert assistant.devices.command.await_count == 2
+    assert sum(d.turn_off.await_count for d in assistant.devices._devices.values()) == 2
 
 
 async def test_unknown_room_does_not_change_devices(assistant):
     await room_devices(assistant)
     result = await assistant.respond("Turn off bed lights")
     assert result.status == "clarification"
-    assistant.devices.command.assert_not_called()
+    assistant.devices.submit_command.assert_not_called()
 
 
 async def test_room_offline_readback_is_not_success(assistant):
     await room_devices(assistant)
-    original = assistant.devices.refresh_device
-
-    async def refresh(device_id):
-        result = await original(device_id)
-        return (
-            result.model_copy(update={"online": False})
-            if device_id == "fan"
-            else result
-        )
-
-    assistant.devices.refresh_device = AsyncMock(side_effect=refresh)
+    state = assistant.devices.get_state("fan").model_copy(
+        update={"online": False, "on": None}
+    )
+    assistant.devices._devices["fan"].get_state = AsyncMock(return_value=state)
     result = await assistant.respond("Turn off bedroom lights")
     assert result.status == "error"
     assert result.data["confirmed"] == 1
@@ -275,7 +268,7 @@ async def test_unconfirmed_device_state_never_claims_success(assistant):
     state = assistant.devices.get_state("desk").model_copy(
         update={"online": False, "on": None}
     )
-    assistant.devices.refresh_device = AsyncMock(return_value=state)
+    assistant.devices._devices["desk"].get_state = AsyncMock(return_value=state)
     result = await assistant.respond("Turn on Desk Lamp")
     assert result.status == "error"
     assert "couldn't confirm" in result.text
@@ -480,8 +473,10 @@ async def test_all_devices_include_untagged_switches_and_read_back(assistant):
     result = await assistant.respond("Turn off all lights")
     assert result.status == "ok"
     assert result.data["confirmed"] == 4
-    assert assistant.devices.command.await_count == 4
-    assert assistant.devices.refresh_device.await_count == 4
+    assert sum(d.turn_off.await_count for d in assistant.devices._devices.values()) == 4
+    assert (
+        sum(d.get_state.await_count for d in assistant.devices._devices.values()) == 4
+    )
     assert all(not device.on for device in assistant.devices.list_states())
     result = await assistant.respond("Switch everything on")
     assert result.data["confirmed"] == 4
@@ -493,22 +488,19 @@ async def test_all_devices_skip_non_switches_and_report_partial_failures(assista
     states = assistant.devices.list_states()
     states[-1] = states[-1].model_copy(update={"capabilities": []})
     assistant.devices.list_states = lambda: states
-    original = assistant.devices.command
-
-    async def command(device_id, action):
-        if device_id == "fan":
-            raise RuntimeError("private connection details")
-        return await original(device_id, action)
-
-    assistant.devices.command = AsyncMock(side_effect=command)
+    assistant.devices._devices["fan"].turn_off.side_effect = RuntimeError(
+        "private connection details"
+    )
     result = await assistant.respond("Turn all devices off")
     assert result.status == "error"
     assert result.data["confirmed"] == 2
     assert "2 of 3" in result.text
     assert "Fan" in result.text
     assert "private" not in result.text
-    assert assistant.devices.command.await_count == 3
-    assert {call.args[0] for call in assistant.devices.command.await_args_list} == {
+    assert sum(d.turn_off.await_count for d in assistant.devices._devices.values()) == 3
+    assert {
+        id for id, d in assistant.devices._devices.items() if d.turn_off.await_count
+    } == {
         "lamp",
         "fan",
         "other",

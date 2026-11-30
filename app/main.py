@@ -9,7 +9,16 @@ from app.config import settings
 from app.devices.manager import DeviceManager
 from app.integrations.calendar import CalendarClient
 from app.integrations.weather import WeatherClient
-from app.routers import assistant, calendar, devices, meta, rooms, weather, wake
+from app.routers import (
+    assistant,
+    calendar,
+    commands,
+    devices,
+    meta,
+    rooms,
+    wake,
+    weather,
+)
 
 logging.basicConfig(level=logging.INFO)
 
@@ -58,6 +67,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Bean", lifespan=lifespan)
 
 app.include_router(devices.router)
+app.include_router(commands.router)
 app.include_router(rooms.router)
 app.include_router(assistant.router)
 app.include_router(wake.router)

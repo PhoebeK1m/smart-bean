@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from app.assistant.commands import normalize, parse_message
 from app.assistant.models import AssistantResponse, Choice, Command
 from app.assistant.schedule import free_intervals
+from app.devices.scheduler import QueueFull, SchedulerClosed
 
 HELP = "Try time, weather, schedule, free time, or device control."
 
@@ -27,6 +28,15 @@ class AssistantService:
         return instant.astimezone(self.timezone).strftime("%I:%M %p").lstrip("0")
 
     async def respond(self, message: str) -> AssistantResponse:
+        command = parse_message(message)
+        if command is not None and command.tool in {
+            "set_device",
+            "set_room",
+            "set_all",
+        }:
+            # The command scheduler owns accepted work; other assistant requests
+            # must not reject independent device submissions as globally busy.
+            return await self._respond_command(command)
         if self._lock.locked():
             return AssistantResponse(status="busy", text="Still working. Please wait.")
         async with self._lock:
@@ -47,6 +57,31 @@ class AssistantService:
                     status="error",
                     text="Request failed. Check any device changes before retrying.",
                 )
+
+    async def _respond_command(self, command):
+        try:
+            return await asyncio.wait_for(
+                self.execute(command), self.settings.bean_assistant_timeout
+            )
+        except QueueFull:
+            return AssistantResponse(
+                status="busy",
+                text="Command queue is full. This request was not accepted.",
+            )
+        except SchedulerClosed:
+            return AssistantResponse(
+                status="error", text="Bean is stopping. This request was not accepted."
+            )
+        except TimeoutError:
+            return AssistantResponse(
+                status="error",
+                text="Still executing. Check command status before retrying.",
+            )
+        except Exception:
+            return AssistantResponse(
+                status="error",
+                text="Request failed. Check any device changes before retrying.",
+            )
 
     async def execute(self, command: Command) -> AssistantResponse:
         # Revalidate even internal calls; tools are a fixed allowlist, never getattr.
@@ -360,35 +395,24 @@ class AssistantService:
         return await self.group_action(command, devices, "All devices")
 
     async def group_action(self, command, devices, label, *, room=None):
-        # Reuse the single-device adapter's explicit on/off and readback. Limit
-        # concurrent LAN operations and retain every result on partial failure.
-        limit = asyncio.Semaphore(3)
-
-        async def apply(device):
-            async with limit:
-                try:
-                    result = await self.device_action(
-                        Command(
-                            tool="set_device",
-                            target=device.id,
-                            on=command.on,
-                        )
-                    )
-                    return {
-                        "id": device.id,
-                        "name": device.name,
-                        "status": result.status,
-                        "text": result.text,
-                    }
-                except Exception:
-                    return {
-                        "id": device.id,
-                        "name": device.name,
-                        "status": "error",
-                        "text": f"Couldn't confirm {device.name}'s state. Check it before retrying.",
-                    }
-
-        results = await asyncio.gather(*(apply(device) for device in devices))
+        handle = self.devices.submit_command(
+            [device.id for device in devices], "on" if command.on else "off"
+        )
+        record = await handle.wait()
+        names = {device.id: device.name for device in devices}
+        results = [
+            {
+                "id": outcome.device_id,
+                "name": names[outcome.device_id],
+                "status": "ok" if outcome.status == "completed" else "error",
+                "text": (
+                    f"{names[outcome.device_id]} is {'ON' if command.on else 'OFF'}."
+                    if outcome.status == "completed"
+                    else f"Couldn't confirm {names[outcome.device_id]}'s state. Check it before retrying."
+                ),
+            }
+            for outcome in record.results
+        ]
         confirmed = sum(result["status"] == "ok" for result in results)
         state = "ON" if command.on else "OFF"
         text = f"{label}: {confirmed} of {len(devices)} devices confirmed {state}."
@@ -399,6 +423,7 @@ class AssistantService:
             status="ok" if not failures else "error",
             text=text,
             data={
+                "command_id": handle.id,
                 **({"room": room} if room is not None else {}),
                 "on": command.on,
                 "confirmed": confirmed,
@@ -446,8 +471,19 @@ class AssistantService:
                 status="error", text="This device doesn't support power control."
             )
         if command.tool == "set_device":
-            await self.devices.command(device.id, "on" if command.on else "off")
-        current = await self.devices.refresh_device(device.id)
+            handle = self.devices.submit_command(
+                [device.id], "on" if command.on else "off"
+            )
+            record = await handle.wait()
+            current = record.results[0].state
+            if record.status != "completed" or current is None:
+                return AssistantResponse(
+                    status="error",
+                    text=f"I couldn't confirm {device.name}'s state. Check it before retrying.",
+                    data={"command_id": handle.id},
+                )
+        else:
+            current = await self.devices.refresh_device(device.id)
         if not current.online:
             return AssistantResponse(
                 status="error",
@@ -461,5 +497,8 @@ class AssistantService:
         return AssistantResponse(
             status="ok",
             text=f"{current.name} is {'ON' if current.on else 'OFF'}.",
-            data=self.device_data(current),
+            data={
+                **self.device_data(current),
+                **({"command_id": handle.id} if command.tool == "set_device" else {}),
+            },
         )

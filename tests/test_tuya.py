@@ -95,6 +95,14 @@ async def test_missing_key_keeps_device_visible_but_offline(outlet, monkeypatch)
 def test_tuya_create_persists_only_key_reference_and_controls(
     outlet, tmp_path, monkeypatch
 ):
+    # Model actual writes, so independent confirmation reads see the new state.
+    fake, _ = outlet
+
+    def set_status(on, switch):
+        fake.status.return_value = {"dps": {str(switch): on}}
+        return {}
+
+    fake.set_status.side_effect = set_status
     app, path = make_app(tmp_path, monkeypatch, [])
     payload = {
         "name": "Lamp",

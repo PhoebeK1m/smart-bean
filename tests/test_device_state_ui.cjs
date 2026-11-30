@@ -28,3 +28,37 @@ test("an older HTTP poll must not replace the completed command response", async
   await polling;
   assert.equal(state.devices.get("lamp").on, true);
 });
+
+test("server revisions reject an older observation and an older deletion snapshot", async () => {
+  const source = fs.readFileSync(path.join(process.cwd(), "app/static/js/app.js"), "utf8");
+  const code = source.slice(source.indexOf("  async function onDeviceTap(id)"), source.indexOf("  // ---------- room detail"));
+  const current = { id: "lamp", online: true, on: true, epoch: "server", revision: 3 };
+  const state = { devices: new Map([["lamp", current]]), pending: new Set() };
+  let payload = [{ ...current, on: false, revision: 2 }];
+  const context = vm.createContext({
+    state, renderDeviceViews() {},
+    fetch: async () => ({ ok: true, headers: { get: name => name === "X-Bean-Epoch" ? "server" : "2" }, json: async () => payload }),
+  });
+  vm.runInContext(code, context);
+  await context.refreshDevices();
+  assert.equal(state.devices.get("lamp").on, true);
+  payload = [];
+  await context.refreshDevices();
+  assert.equal(state.devices.get("lamp").on, true);
+});
+
+test("overlapping HTTP polls cannot publish in reverse request order", async () => {
+  const source = fs.readFileSync(path.join(process.cwd(), "app/static/js/app.js"), "utf8");
+  const code = source.slice(source.indexOf("  async function onDeviceTap(id)"), source.indexOf("  // ---------- room detail"));
+  const responses = [];
+  const state = { devices: new Map(), pending: new Set() };
+  const context = vm.createContext({ state, renderDeviceViews() {}, fetch: () => new Promise(resolve => responses.push(resolve)) });
+  vm.runInContext(code, context);
+  const older = context.refreshDevices();
+  const newer = context.refreshDevices();
+  responses[1]({ ok: true, json: async () => [{ id: "lamp", online: true, on: true }] });
+  await newer;
+  responses[0]({ ok: true, json: async () => [{ id: "lamp", online: true, on: false }] });
+  await older;
+  assert.equal(state.devices.get("lamp").on, true);
+});

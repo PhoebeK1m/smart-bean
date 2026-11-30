@@ -12,6 +12,8 @@ class DeviceState(BaseModel):
     online: bool
     on: bool | None = None
     error: str | None = None
+    revision: int = 0
+    epoch: str = ""
 
 
 class DeviceCreateRequest(BaseModel):

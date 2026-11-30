@@ -1,11 +1,19 @@
 import asyncio
 import json
 import logging
+from contextlib import AsyncExitStack
 from pathlib import Path
+from uuid import uuid4
 
 from app.config import DEVICES_CONFIG_PATH, DEVICES_EXAMPLE_CONFIG_PATH, settings
 from app.devices.base import SmartDevice
 from app.devices.mock import MockDevice
+from app.devices.scheduler import (
+    CommandHandle,
+    CommandRecord,
+    CommandScheduler,
+    DeviceOutcome,
+)
 from app.devices.tuya import TuyaDevice
 from app.devices.tuya_discovery import RecoveryError, TuyaLanDiscovery
 from app.devices.tuya_resolver import TuyaDeviceResolver
@@ -69,9 +77,17 @@ def save_device_configs(entries: list[dict], path: Path | None = None) -> None:
 
 
 class DeviceManager:
-    def __init__(self, configs: list[dict] | None = None):
+    def __init__(
+        self,
+        configs: list[dict] | None = None,
+        *,
+        command_capacity: int = 256,
+        command_timeout: float = 30,
+        config_path: Path | None = None,
+    ):
         if configs is None:
-            configs = load_device_configs()
+            configs = load_device_configs(config_path)
+        self._config_path = config_path
         self._configs: list[dict] = list(configs)
         self._devices: dict[str, SmartDevice] = {}
         self._config_lock = asyncio.Lock()
@@ -88,6 +104,34 @@ class DeviceManager:
             d_id: asyncio.Lock() for d_id in self._devices
         }
         self._poll_task: asyncio.Task | None = None
+        self.scheduler = CommandScheduler(command_capacity, command_timeout)
+        self.epoch = uuid4().hex
+        self.revision = 0
+
+    def _publish(self, device: SmartDevice, state: DeviceState) -> DeviceState:
+        if self._devices.get(device.id) is not device:
+            raise KeyError(device.id)
+        self.revision += 1
+        snapshot = state.model_copy(
+            deep=True, update={"revision": self.revision, "epoch": self.epoch}
+        )
+        self._state_cache[device.id] = snapshot
+        return snapshot.model_copy(deep=True)
+
+    def _unknown(self, device: SmartDevice, message: str) -> DeviceState:
+        previous = self._state_cache.get(device.id)
+        if previous is None:
+            previous = DeviceState(
+                id=device.id,
+                name=device.name,
+                type="tuya" if isinstance(device, TuyaDevice) else "mock",
+                room=device.room,
+                capabilities=device.capabilities,
+                online=False,
+            )
+        return previous.model_copy(
+            update={"online": False, "on": None, "error": message}
+        )
 
     def _make_device(self, entry: dict, *, register: bool = True) -> SmartDevice | None:
         resolver = None
@@ -98,10 +142,9 @@ class DeviceManager:
                     if self._devices.get(entry["id"]) is not device:
                         raise RecoveryError("removed")
                     # Read the latest file so external edits are not overwritten.
+                    path = self._config_path or DEVICES_CONFIG_PATH
                     entries = (
-                        json.loads(DEVICES_CONFIG_PATH.read_text())
-                        if DEVICES_CONFIG_PATH.exists()
-                        else self._configs
+                        json.loads(path.read_text()) if path.exists() else self._configs
                     )
                     matches = [e for e in entries if e.get("id") == entry["id"]]
                     if len(matches) != 1:
@@ -115,7 +158,7 @@ class DeviceManager:
                     updated = [
                         dict(e, address=new) if e is current else e for e in entries
                     ]
-                    save_device_configs(updated)
+                    save_device_configs(updated, self._config_path)
                     self._configs = updated
                     logger.info(
                         "event=device_address_updated device=%s old=%s new=%s",
@@ -139,22 +182,16 @@ class DeviceManager:
         return device
 
     async def refresh_all(self) -> None:
-        if not self._devices:
-            return
-        devices = list(self._devices.values())
-        results = await asyncio.gather(
-            *(device.get_state() for device in devices),
-            return_exceptions=True,
-        )
-        for device, result in zip(devices, results):
-            if self._devices.get(device.id) is not device:
-                continue
-            if isinstance(result, Exception):
-                logger.warning(
-                    "failed to refresh device %s (%s)", device.id, type(result).__name__
-                )
-                continue
-            self._state_cache[device.id] = result
+        async def refresh(device_id):
+            try:
+                await self.refresh_device(device_id)
+            except KeyError:
+                pass  # Removed/replaced while the observation was in flight.
+            except Exception:
+                logger.warning("failed to refresh device %s", device_id)
+
+        # Each read publishes under its own lock, without a batch publication gap.
+        await asyncio.gather(*(refresh(id) for id in list(self._devices)))
 
     async def start_polling(self, interval_seconds: int) -> None:
         await self.refresh_all()
@@ -167,34 +204,36 @@ class DeviceManager:
         self._poll_task = asyncio.create_task(_loop())
 
     async def stop_polling(self) -> None:
-        for resolver in self._resolvers.values():
-            resolver.close()
         if self._poll_task is not None:
             self._poll_task.cancel()
             try:
                 await self._poll_task
             except asyncio.CancelledError:
                 pass
+        await self.scheduler.close()
+        for resolver in self._resolvers.values():
+            resolver.close()
         await self._discovery.close()
 
     def list_states(self) -> list[DeviceState]:
         return [
-            self._state_cache[d_id]
+            self._state_cache[d_id].model_copy(deep=True)
             for d_id in self._devices
             if d_id in self._state_cache
         ]
 
     def get_state(self, device_id: str) -> DeviceState | None:
-        return self._state_cache.get(device_id)
+        state = self._state_cache.get(device_id)
+        return state.model_copy(deep=True) if state is not None else None
 
     async def refresh_device(self, device_id: str) -> DeviceState:
         """Read one device through the same locking and cache as touchscreen control."""
-        async with self._locks[device_id]:
-            device = self._devices[device_id]
+        device, lock = self._devices[device_id], self._locks[device_id]
+        async with lock:
+            if self._devices.get(device_id) is not device:
+                raise KeyError(device_id)
             state = await device.get_state()
-            if self._devices.get(device_id) is device:
-                self._state_cache[device_id] = state
-            return state
+            return self._publish(device, state)
 
     def has_device(self, device_id: str) -> bool:
         return device_id in self._devices
@@ -235,7 +274,7 @@ class DeviceManager:
                 ]
                 # Publish only after the atomic save succeeds. An old recovery
                 # callback checks object identity and cannot overwrite this edit.
-                save_device_configs(updated)
+                save_device_configs(updated, self._config_path)
                 old_resolver = self._resolvers.pop(device_id, None)
                 if old_resolver is not None:
                     old_resolver.close()
@@ -245,23 +284,135 @@ class DeviceManager:
                 self._configs = updated
                 self._state_cache.pop(device_id, None)
             state = await device.get_state()
-            if self._devices.get(device_id) is device:
-                self._state_cache[device_id] = state
-            return state
+            return self._publish(device, state)
 
     async def command(self, device_id: str, action: str) -> DeviceState:
-        lock = self._locks[device_id]
-        async with lock:
-            device = self._devices[device_id]
-            if action == "on":
-                state = await device.turn_on()
-            elif action == "off":
-                state = await device.turn_off()
+        record = await self.submit_command([device_id], action).wait()
+        result = record.results[0]
+        if result.state is None:
+            raise KeyError(device_id)
+        return result.state
+
+    def submit_command(
+        self,
+        device_ids: list[str],
+        action: str,
+        *,
+        room_toggle: bool = False,
+    ) -> CommandHandle:
+        if action not in {"on", "off", "toggle"}:
+            raise ValueError("Unknown power action")
+        # Capture object identity and locks at acceptance, not after waiting.
+        targets = {
+            id: (self._devices[id], self._locks[id]) for id in sorted(set(device_ids))
+        }
+
+        async def execute(record: CommandRecord) -> None:
+            async with AsyncExitStack() as stack:
+                for _, lock in targets.values():
+                    await stack.enter_async_context(lock)
+                valid: list[DeviceOutcome] = []
+                for outcome in record.results:
+                    device, _ = targets[outcome.device_id]
+                    if self._devices.get(device.id) is not device:
+                        outcome.status, outcome.error = "failed", "device_changed"
+                    else:
+                        valid.append(outcome)
+                selected_action = action
+                if room_toggle and action == "toggle":
+                    # Cache reads are a coherent logical snapshot while all
+                    # members are owned. Refresh missing entries before deciding.
+                    async def initial(outcome):
+                        device, _ = targets[outcome.device_id]
+                        if device.id not in self._state_cache:
+                            try:
+                                self._publish(device, await device.get_state())
+                            except Exception:
+                                if self._devices.get(device.id) is device:
+                                    self._publish(
+                                        device,
+                                        self._unknown(device, "State unavailable"),
+                                    )
+                                else:
+                                    outcome.status, outcome.error = (
+                                        "failed",
+                                        "device_changed",
+                                    )
+
+                    await asyncio.gather(*(initial(outcome) for outcome in valid))
+                    valid = [r for r in valid if r.status != "failed"]
+                    online = [
+                        self._state_cache[r.device_id]
+                        for r in valid
+                        if self._state_cache[r.device_id].online
+                    ]
+                    selected_action = (
+                        "off" if online and all(s.on for s in online) else "on"
+                    )
+                results = await asyncio.gather(
+                    *(
+                        self._apply(
+                            targets[outcome.device_id][0], selected_action, outcome
+                        )
+                        for outcome in valid
+                    ),
+                    return_exceptions=True,
+                )
+                for outcome, result in zip(valid, results):
+                    if isinstance(result, asyncio.CancelledError):
+                        outcome.status, outcome.error = "cancelled", "cancelled"
+                        outcome.uncertain = outcome.attempted
+
+        return self.scheduler.submit(targets, action, execute)
+
+    async def _apply(
+        self, device: SmartDevice, action: str, outcome: DeviceOutcome
+    ) -> None:
+        outcome.status = "running"
+        try:
+            if "switch" not in device.capabilities:
+                outcome.status, outcome.error = "failed", "unsupported_capability"
+                outcome.state = self.get_state(device.id)
+                return
+            target = action == "on"
+            if action == "toggle":
+                current = await device.get_state()
+                if not current.online or current.on is None:
+                    outcome.state = self._publish(device, current)
+                    outcome.status, outcome.error = "failed", "device_unavailable"
+                    return
+                target = not current.on
+            if self._devices.get(device.id) is not device:
+                outcome.status, outcome.error = "failed", "device_changed"
+                return
+            outcome.attempted = True
+            result = await (device.turn_on() if target else device.turn_off())
+            if result.online:
+                result = await device.get_state()
+            outcome.state = self._publish(device, result)
+            if result.online and result.on is target:
+                outcome.status = "completed"
             else:
-                state = await device.toggle()
-            if self._devices.get(device_id) is device:
-                self._state_cache[device_id] = state
-            return state
+                outcome.status, outcome.error = "failed", "unconfirmed"
+                outcome.uncertain = True
+        except asyncio.CancelledError:
+            if outcome.attempted and self._devices.get(device.id) is device:
+                outcome.state = self._publish(
+                    device, self._unknown(device, "Command outcome uncertain")
+                )
+            raise
+        except Exception:
+            outcome.status = "failed"
+            outcome.error = (
+                "communication_error"
+                if self._devices.get(device.id) is device
+                else "device_changed"
+            )
+            outcome.uncertain = outcome.attempted
+            if self._devices.get(device.id) is device:
+                outcome.state = self._publish(
+                    device, self._unknown(device, "Device communication failed")
+                )
 
     def _unique_id(self, base: str) -> str:
         if base not in self._devices:
@@ -281,16 +432,17 @@ class DeviceManager:
                     f"could not create a device of type {entry.get('type')!r}"
                 )
             updated = [*self._configs, entry]
-            save_device_configs(updated)
+            save_device_configs(updated, self._config_path)
             self._devices[device.id] = device
             self._locks[device.id] = asyncio.Lock()
             self._configs = updated
+            lock = self._locks[device.id]
+            await lock.acquire()  # New lock: immediate, before exposing an await.
         # Recovery may persist an address; never poll while holding config lock.
-        state = await device.get_state()
-        if self._devices.get(device.id) is device:
-            self._state_cache[device.id] = state
-
-        return state
+        try:
+            return self._publish(device, await device.get_state())
+        finally:
+            lock.release()
 
     async def remove_device(self, device_id: str) -> None:
         if device_id not in self._devices:
@@ -300,7 +452,7 @@ class DeviceManager:
             if device_id not in self._devices:
                 raise KeyError(device_id)
             updated = [e for e in self._configs if e.get("id") != device_id]
-            save_device_configs(updated)
+            save_device_configs(updated, self._config_path)
             resolver = self._resolvers.pop(device_id, None)
             if resolver is not None:
                 resolver.close()
@@ -308,6 +460,7 @@ class DeviceManager:
             del self._locks[device_id]
             self._state_cache.pop(device_id, None)
             self._configs = updated
+            self.revision += 1
 
     def room_device_ids(self, room: str) -> list[str]:
         return [d.id for d in self._devices.values() if d.room == room]
@@ -317,13 +470,7 @@ class DeviceManager:
         if not device_ids:
             raise KeyError(room)
 
-        if action == "toggle":
-            states = (self._state_cache.get(d_id) for d_id in device_ids)
-            online_states = [s for s in states if s is not None and s.online]
-            all_on = bool(online_states) and all(s.on for s in online_states)
-            action = "off" if all_on else "on"
-
-        results = await asyncio.gather(
-            *(self.command(d_id, action) for d_id in device_ids)
-        )
-        return list(results)
+        record = await self.submit_command(device_ids, action, room_toggle=True).wait()
+        return [
+            outcome.state for outcome in record.results if outcome.state is not None
+        ]

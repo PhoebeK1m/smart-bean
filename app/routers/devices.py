@@ -1,7 +1,8 @@
 import re
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 
+from app.routers.commands import accept_command
 from app.schemas import (
     DeviceConfigResponse,
     DeviceCreateRequest,
@@ -43,8 +44,12 @@ def _entry_from_create_request(payload: DeviceCreateRequest) -> dict:
 
 
 @router.get("", response_model=list[DeviceState])
-async def list_devices(request: Request):
-    return request.app.state.device_manager.list_states()
+async def list_devices(request: Request, response: Response):
+    manager = request.app.state.device_manager
+    response.headers["X-Bean-Revision"] = str(manager.revision)
+    response.headers["X-Bean-Epoch"] = manager.epoch
+    response.headers["Cache-Control"] = "no-store"
+    return manager.list_states()
 
 
 @router.post("", response_model=DeviceState, status_code=201)
@@ -90,26 +95,35 @@ async def update_device(device_id: str, payload: DeviceUpdateRequest, request: R
         ) from None
 
 
-async def _command(device_id: str, action: str, request: Request) -> DeviceState:
+async def _command(
+    device_id: str, action: str, request: Request, response: Response
+) -> DeviceState:
     manager = request.app.state.device_manager
     if not manager.has_device(device_id):
         raise HTTPException(status_code=404, detail="device not found")
-    return await manager.command(device_id, action)
+    handle = accept_command(manager, [device_id], action)
+    record = await handle.wait()
+    response.headers["X-Command-ID"] = handle.id
+    response.headers["X-Command-Status"] = record.status
+    state = record.results[0].state
+    if state is None:
+        raise HTTPException(409, {"command_id": handle.id, "status": record.status})
+    return state
 
 
 @router.post("/{device_id}/on", response_model=DeviceState)
-async def turn_on(device_id: str, request: Request):
-    return await _command(device_id, "on", request)
+async def turn_on(device_id: str, request: Request, response: Response):
+    return await _command(device_id, "on", request, response)
 
 
 @router.post("/{device_id}/off", response_model=DeviceState)
-async def turn_off(device_id: str, request: Request):
-    return await _command(device_id, "off", request)
+async def turn_off(device_id: str, request: Request, response: Response):
+    return await _command(device_id, "off", request, response)
 
 
 @router.post("/{device_id}/toggle", response_model=DeviceState)
-async def toggle(device_id: str, request: Request):
-    return await _command(device_id, "toggle", request)
+async def toggle(device_id: str, request: Request, response: Response):
+    return await _command(device_id, "toggle", request, response)
 
 
 @router.delete("/{device_id}", status_code=204)
