@@ -112,25 +112,6 @@ body {
   gap: 10px;
 }
 
-.weather-symbol {
-  display: inline-block;
-  flex-shrink: 0;
-  color: var(--fg);
-  min-width: 40px;
-  line-height: 1;
-}
-
-.weather-symbol svg {
-  display: block;
-  width: 40px;
-  height: 40px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .weather-temp {
   font-size: 40px;
   font-weight: 700;

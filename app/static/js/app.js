@@ -158,56 +158,18 @@
 
   // ---------- weather ----------
 
-  function weatherSymbol(condition, isDay) {
-    const normalized = condition.toLowerCase();
-    const svg = (content) => `<svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${content}</svg>`;
-    const cloud = '<path d="M9 25h21a6 6 0 0 0 0-12 9 9 0 0 0-17-1A7 7 0 0 0 9 25Z"/>';
-
-    if (normalized.includes("thunder")) {
-      return svg(`${cloud}<path d="m22 27-4 6h4l-3 5"/>`);
-    }
-    if (normalized.includes("snow")) {
-      return svg(`${cloud}<path d="M14 30v5m-2.2-3.8 4.4 2.6m0-2.6-4.4 2.6M27 30v5m-2.2-3.8 4.4 2.6m0-2.6-4.4 2.6"/>`);
-    }
-    if (normalized.includes("rain") || normalized.includes("shower") || normalized.includes("drizzle")) {
-      return svg(`${cloud}<path d="m14 29-2 5m9-5-2 5m9-5-2 5"/>`);
-    }
-    if (normalized.includes("fog")) {
-      return svg('<path d="M7 14h26M4 20h25M10 26h26M6 32h23"/>');
-    }
-    if (normalized.includes("cloud") || normalized.includes("partly")) {
-      return svg(cloud);
-    }
-    if (normalized.includes("clear")) {
-      if (!isDay) {
-        return svg('<path d="M26 5a15 15 0 1 0 9 23A15 15 0 0 1 26 5Z"/>');
-      }
-      return svg('<circle cx="20" cy="20" r="7"/><path d="M20 4v5m0 22v5M4 20h5m22 0h5M8.7 8.7l3.5 3.5m15.6 15.6 3.5 3.5m0-22.6-3.5 3.5M12.2 27.8l-3.5 3.5"/>');
-    }
-    return svg('<circle cx="20" cy="20" r="9"/>');
-  }
-
   function renderWeather() {
     const tempEl = document.getElementById("weather-temp");
-    const symbolEl = document.getElementById("weather-symbol");
     const condEl = document.getElementById("weather-condition");
     const hiloEl = document.getElementById("weather-hilo");
     const w = state.weather;
     if (!w || !w.available) {
       tempEl.textContent = "--°";
-      symbolEl.innerHTML = "";
       condEl.textContent = "WEATHER UNAVAILABLE";
       hiloEl.textContent = "";
       return;
     }
     tempEl.textContent = `${Math.round(w.temperature)}°`;
-    // Older servers may omit is_day; approximate daylight in the configured
-    // timezone until the backend is restarted with the new weather field.
-    const hour = Number(new Intl.DateTimeFormat("en-US", {
-      timeZone: state.timezone, hour: "2-digit", hourCycle: "h23",
-    }).format(getSyncedNow()));
-    const isDay = w.is_day ?? (hour >= 6 && hour < 18);
-    symbolEl.innerHTML = weatherSymbol(w.condition, isDay);
     condEl.textContent = w.condition.toUpperCase();
     hiloEl.textContent = `H ${Math.round(w.high)}°  L ${Math.round(w.low)}°`;
   }

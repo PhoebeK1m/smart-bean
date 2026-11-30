@@ -62,6 +62,7 @@ class AssistantService:
             "device_state": self.device_action,
             "set_device": self.device_action,
             "set_room": self.room_action,
+            "set_all": self.all_devices_action,
         }
         response = await tools[command.tool](command)
         response.tool = command.tool
@@ -195,9 +196,41 @@ class AssistantService:
         start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         if period == "tomorrow":
             start += dt.timedelta(days=1)
+        elif period == "day after tomorrow":
+            start += dt.timedelta(days=2)
+        elif period in {
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday",
+        }:
+            weekday = [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday",
+            ].index(period)
+            start += dt.timedelta(days=(weekday - start.weekday()) % 7)
+        elif period in {"this week", "next week", "this weekend"}:
+            start -= dt.timedelta(days=start.weekday())
+            if period == "next week":
+                start += dt.timedelta(days=7)
+            if period == "this weekend":
+                start += dt.timedelta(days=5)
+            return start, start + dt.timedelta(
+                days=2 if period == "this weekend" else 7
+            )
         end = start + dt.timedelta(days=1)
         if period == "this afternoon":
             start, end = start.replace(hour=12), start.replace(hour=18)
+        elif period == "tonight":
+            start = start.replace(hour=18)
         elif free:
             start, end = start.replace(hour=9), start.replace(hour=17)
         if free:
@@ -216,6 +249,12 @@ class AssistantService:
                 if event.all_day
                 else self.clock(dt.datetime.fromisoformat(event.start))
             )
+            if command.period in {"this week", "next week", "this weekend"}:
+                instant = dt.datetime.fromisoformat(event.start)
+                if instant.tzinfo is None:
+                    instant = instant.replace(tzinfo=self.timezone)
+                date = instant.astimezone(self.timezone).strftime("%a %b %d")
+                when = f"{date}, {when}"
             lines.append(f"{when} — {event.summary}")
         if not result.events:
             lines = [f"No events {command.period}."]
@@ -232,7 +271,9 @@ class AssistantService:
 
     async def find_free_time(self, command):
         start, end = self.window(command.period, free=True)
-        scope = "noon–6 PM" if command.period == "this afternoon" else "9 AM–5 PM"
+        scope = {"this afternoon": "noon–6 PM", "tonight": "6 PM–midnight"}.get(
+            command.period, "9 AM–5 PM"
+        )
         if start >= end:
             return AssistantResponse(
                 status="ok",
@@ -301,6 +342,24 @@ class AssistantService:
                 status="clarification",
                 text="Unknown room tag. Use the exact room name. No devices changed.",
             )
+        return await self.group_action(
+            command, devices, devices[0].room, room=devices[0].room
+        )
+
+    async def all_devices_action(self, command):
+        devices = [
+            device
+            for device in self.devices.list_states()
+            if "switch" in device.capabilities
+        ]
+        if not devices:
+            return AssistantResponse(
+                status="clarification",
+                text="No devices support on/off. Nothing changed.",
+            )
+        return await self.group_action(command, devices, "All devices")
+
+    async def group_action(self, command, devices, label, *, room=None):
         # Reuse the single-device adapter's explicit on/off and readback. Limit
         # concurrent LAN operations and retain every result on partial failure.
         limit = asyncio.Semaphore(3)
@@ -332,8 +391,7 @@ class AssistantService:
         results = await asyncio.gather(*(apply(device) for device in devices))
         confirmed = sum(result["status"] == "ok" for result in results)
         state = "ON" if command.on else "OFF"
-        room = devices[0].room
-        text = f"{room}: {confirmed} of {len(devices)} devices confirmed {state}."
+        text = f"{label}: {confirmed} of {len(devices)} devices confirmed {state}."
         failures = [result["text"] for result in results if result["status"] != "ok"]
         if failures:
             text += "\n" + "\n".join(failures)
@@ -341,7 +399,7 @@ class AssistantService:
             status="ok" if not failures else "error",
             text=text,
             data={
-                "room": room,
+                **({"room": room} if room is not None else {}),
                 "on": command.on,
                 "confirmed": confirmed,
                 "devices": results,

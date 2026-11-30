@@ -138,9 +138,31 @@ single device whose name ends in `lights` or `devices`. Each device is read back
 individually, with up to three in flight. Partial failures and unsupported
 devices are reported, never silently counted as successful. No automatic retries.
 
+More command phrases (spoken or typed):
+
+- “Turn off all lights”, “turn on all devices”, “switch everything off”, “lights on”.
+- “Could you please power on Desk Lamp?” or “set bedroom lights to off”.
+- “Enable Desk Lamp” / “disable Desk Lamp” (power ON/OFF, not configuration changes).
+- “Show my calendar”, “what's on my calendar tonight?”, “am I busy on Monday?”
+- “Show my schedule this week”, “next week”, “this weekend”, or “day after tomorrow”.
+- “What's next?”, “when is my next appointment?”, “when am I free tomorrow?”, “find an hour free on Monday”.
+
+Global `lights` / `devices` / `everything` commands control **all configured
+switch-capable devices**, including untagged plugs and fans. Bean has no separate
+light category; even “turn off the lights” means this global group. Room forms
+still restrict the action to the exact room tag. Exceptions, delayed actions,
+conditional actions, and chained commands are not supported.
+
+Schedules default to today. Weekdays mean the next occurrence, including today;
+calendar weeks run Monday–Sunday and weekends Saturday–Sunday (including the
+current weekend on Sunday). Multi-day results include dates. “This week” includes
+earlier days of the current week. These calendar ranges differ from the weather
+forecast's rolling seven days. Free-time queries remain single-day searches;
+“when am I free” defaults to slots of at least one hour.
+
 Schedule queries read only calendars marked **Events**, with complete
 pagination and event end times. Free-time searches use 9 AM–5 PM (noon–6 PM
-for `this afternoon`), exclude elapsed time, merge overlapping busy intervals,
+for `this afternoon`, 6 PM–midnight for `tonight`), exclude elapsed time, merge overlapping busy intervals,
 and treat all-day busy events as blocking their date range. Declined/cancelled
 events do not block time; events marked free remain visible without blocking.
 Missing calendar data is reported as unavailable, never as an empty schedule.

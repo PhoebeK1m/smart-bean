@@ -263,7 +263,6 @@ async def test_unknown_or_chained_devices_do_not_execute(assistant):
     await assistant.devices.refresh_all()
     assistant.devices.command = AsyncMock()
     for text in [
-        "turn off all devices",
         "turn off desk and turn on bedroom",
         "turn off imaginary plug",
     ]:
@@ -418,3 +417,201 @@ def test_optional_api_rejects_bad_input_and_cross_origin(assistant):
 
 def test_assistant_default_disabled():
     assert Settings(_env_file=None).bean_assistant_enabled is False
+
+
+@pytest.mark.parametrize(
+    "message,on",
+    [
+        ("Turn off all lights", False),
+        ("Turn on all devices", True),
+        ("Switch everything off", False),
+        ("Power on all the lights", True),
+        ("Set all my devices to off", False),
+        ("Lights on", True),
+        ("Could you please turn the lights off?", False),
+        ("Hey Bean, can you please activate all devices, please?", True),
+        ("Disable all lights", False),
+        ("Turn devices on", True),
+    ],
+)
+def test_global_power_phrases(message, on):
+    command = parse_message(message)
+    assert command.tool == "set_all"
+    assert command.on is on
+    assert command.target is None
+
+
+@pytest.mark.parametrize(
+    "message,tool,target,on",
+    [
+        ("Set bedroom lights to on", "set_room", "bedroom", True),
+        (
+            "Could you switch off all lights in the bedroom?",
+            "set_room",
+            "bedroom",
+            False,
+        ),
+        ("Power Desk Lamp off", "set_device", "desk lamp", False),
+        ("Please enable Desk Lamp", "set_device", "desk lamp", True),
+    ],
+)
+def test_power_aliases_preserve_target_scope(message, tool, target, on):
+    command = parse_message(message)
+    assert (command.tool, command.target, command.on) == (tool, target, on)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"tool": "set_all"},
+        {"tool": "set_all", "on": True, "target": "bedroom"},
+        {"tool": "set_all", "on": False, "period": "tomorrow"},
+        {"tool": "free_time", "period": "next week"},
+        {"tool": "weather", "period": "tonight"},
+    ],
+)
+def test_expanded_tools_reject_mismatched_arguments(payload):
+    with pytest.raises(ValidationError):
+        Command.model_validate(payload)
+
+
+async def test_all_devices_include_untagged_switches_and_read_back(assistant):
+    await room_devices(assistant)
+    result = await assistant.respond("Turn off all lights")
+    assert result.status == "ok"
+    assert result.data["confirmed"] == 4
+    assert assistant.devices.command.await_count == 4
+    assert assistant.devices.refresh_device.await_count == 4
+    assert all(not device.on for device in assistant.devices.list_states())
+    result = await assistant.respond("Switch everything on")
+    assert result.data["confirmed"] == 4
+    assert all(device.on for device in assistant.devices.list_states())
+
+
+async def test_all_devices_skip_non_switches_and_report_partial_failures(assistant):
+    await room_devices(assistant)
+    states = assistant.devices.list_states()
+    states[-1] = states[-1].model_copy(update={"capabilities": []})
+    assistant.devices.list_states = lambda: states
+    original = assistant.devices.command
+
+    async def command(device_id, action):
+        if device_id == "fan":
+            raise RuntimeError("private connection details")
+        return await original(device_id, action)
+
+    assistant.devices.command = AsyncMock(side_effect=command)
+    result = await assistant.respond("Turn all devices off")
+    assert result.status == "error"
+    assert result.data["confirmed"] == 2
+    assert "2 of 3" in result.text
+    assert "Fan" in result.text
+    assert "private" not in result.text
+    assert assistant.devices.command.await_count == 3
+    assert {call.args[0] for call in assistant.devices.command.await_args_list} == {
+        "lamp",
+        "fan",
+        "other",
+    }
+
+
+async def test_all_devices_empty_is_not_success(assistant):
+    assistant.devices = DeviceManager([])
+    assert (await assistant.respond("Turn off all devices")).status == "clarification"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Don't turn off all devices",
+        "Could you not turn on the lights",
+        "Turn off all devices except Desk Lamp",
+        "Turn off all lights tomorrow",
+        "Turn off all devices and turn on Desk Lamp",
+        "Turn everything off if I leave",
+    ],
+)
+async def test_global_qualifiers_and_chained_commands_never_execute(assistant, message):
+    assistant.devices.command = AsyncMock()
+    assert (await assistant.respond(message)).status in {"unsupported", "clarification"}
+    assistant.devices.command.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "message,tool,period",
+    [
+        ("Show my calendar", "schedule", "today"),
+        ("What's on my calendar tonight?", "schedule", "tonight"),
+        ("Do I have anything this weekend?", "schedule", "this weekend"),
+        ("What am I doing next week?", "schedule", "next week"),
+        ("Show my events this week", "schedule", "this week"),
+        ("Monday's schedule", "schedule", "monday"),
+        ("Am I busy on Tuesday?", "schedule", "tuesday"),
+        ("Schedule for day after tomorrow", "schedule", "day after tomorrow"),
+        ("When am I free tomorrow?", "free_time", "tomorrow"),
+        ("Find an hour free on Monday", "free_time", "monday"),
+        ("When do I have free time tonight?", "free_time", "tonight"),
+    ],
+)
+def test_schedule_aliases(message, tool, period):
+    command = parse_message(message)
+    assert (command.tool, command.period) == (tool, period)
+
+
+@pytest.mark.parametrize(
+    "period,start,end",
+    [
+        ("tonight", "2026-11-06T18:00:00-06:00", "2026-11-07T00:00:00-06:00"),
+        (
+            "day after tomorrow",
+            "2026-11-08T00:00:00-06:00",
+            "2026-11-09T00:00:00-06:00",
+        ),
+        ("monday", "2026-11-09T00:00:00-06:00", "2026-11-10T00:00:00-06:00"),
+        ("friday", "2026-11-06T00:00:00-06:00", "2026-11-07T00:00:00-06:00"),
+        ("this week", "2026-11-02T00:00:00-06:00", "2026-11-09T00:00:00-06:00"),
+        ("next week", "2026-11-09T00:00:00-06:00", "2026-11-16T00:00:00-06:00"),
+        ("this weekend", "2026-11-07T00:00:00-06:00", "2026-11-09T00:00:00-06:00"),
+    ],
+)
+async def test_schedule_periods_use_local_boundaries(assistant, period, start, end):
+    await assistant.respond(f"Show my schedule {period}")
+    args = assistant.calendar.get_events_between.await_args.args
+    assert tuple(value.isoformat() for value in args) == (start, end)
+
+
+async def test_week_schedule_labels_dates_and_all_day_events(assistant):
+    assistant.calendar.get_events_between.return_value = ScheduleResponse(
+        configured=True,
+        available=True,
+        events=[
+            ScheduleEvent(
+                summary="Class",
+                start="2026-11-09T18:00:00Z",
+                end="2026-11-09T19:00:00Z",
+                all_day=False,
+                busy=True,
+            ),
+            ScheduleEvent(
+                summary="Holiday",
+                start="2026-11-10T00:00:00-06:00",
+                end="2026-11-11T00:00:00-06:00",
+                all_day=True,
+                busy=True,
+            ),
+        ],
+    )
+    result = await assistant.respond("My schedule next week")
+    assert "Mon Nov 09, 12:00 PM — Class" in result.text
+    assert "Tue Nov 10, All day — Holiday" in result.text
+    assert result.data["total"] == 2
+
+
+def test_weekend_includes_current_sunday_and_dst_boundary(assistant):
+    assistant.now = lambda: dt.datetime(2026, 11, 1, 10, tzinfo=assistant.timezone)
+    start, end = assistant.window("this weekend")
+    assert start.isoformat() == "2026-10-31T00:00:00-05:00"
+    assert end.isoformat() == "2026-11-02T00:00:00-06:00"
+    assert (
+        end.astimezone(dt.timezone.utc) - start.astimezone(dt.timezone.utc)
+    ).total_seconds() == 49 * 3600
