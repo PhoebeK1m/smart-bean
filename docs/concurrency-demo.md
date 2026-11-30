@@ -4,6 +4,20 @@ Run from the repository root. Install dependencies with `uv sync --locked`.
 Use one backend worker. No paid APIs, LLM, credentials, microphone, or physical
 devices are required for this demonstration.
 
+For a one-click version, start the backend below and open
+http://127.0.0.1:8001/demo.html. Select two simulated devices, optionally include
+the ten-toggle burst, and press **Run concurrency demo**. It presents the serial
+and concurrent cases, an overlapping group/individual conflict, and two explicit
+group toggles with checked outcomes. It restores the selected devices' original
+power states. **Save results** exports the observed timings and command records.
+This macro targets only its two selected IDs; the room-specific test below remains
+a separate demonstration of room-wide toggle semantics.
+
+**Stop & restore** requests cancellation and waits before attempting restoration.
+Keep the page open until cleanup completes. Missing receipts or unsuccessful
+restoration are shown as failures. Browser timings include HTTP and status polling
+and should not be substituted for the controlled benchmark's acceptance result.
+
 1. Start `uv run uvicorn evaluation.demo:app --host 127.0.0.1 --port 8001`.
    Open http://127.0.0.1:8001 in two browser windows and navigate to Lights.
    The initial devices are Desk and Bedside in Bedroom, plus Porch in Outside.

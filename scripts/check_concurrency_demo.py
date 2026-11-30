@@ -78,6 +78,95 @@ async def main(args):
             await expect(page.locator('[data-room="Bedroom"]')).to_have_class(
                 "device-card room", timeout=10000
             )
+
+        # The connection action uses the real mock adapter and must not switch it.
+        page = pages[0]
+        await page.locator("#settings-trigger").click()
+        await page.locator("#settings-devices").click()
+        before_check = await (
+            await context.request.get(args.url + "/api/devices/desk")
+        ).json()
+        await page.get_by_role(
+            "button", name="Check connection to Desk", exact=True
+        ).click()
+        await expect(page.locator("#manage-message")).to_have_text("Desk — CONNECTED")
+        after_check = await (
+            await context.request.get(args.url + "/api/devices/desk")
+        ).json()
+        assert before_check["on"] == after_check["on"]
+        await page.locator("#manage-add-toggle").click()
+        await expect(page.locator("#discovery-message")).to_contain_text(
+            "unavailable in the simulated demo"
+        )
+        # Only the catalog response is synthetic here; no household files or keys.
+        await page.route(
+            "**/api/device-setup/discovered",
+            lambda route: route.fulfill(
+                json={
+                    "available": True,
+                    "discovered_at": "2026-11-30T12:00:00Z",
+                    "devices": [
+                        {
+                            "name": "Demo connection",
+                            "dev_id": "synthetic-id",
+                            "address": "192.0.2.10",
+                            "local_key_env": "BEAN_TUYA_KEY_DEMO",
+                            "version": 3.5,
+                            "switch_dps": 20,
+                            "key_available": False,
+                            "configured_id": None,
+                        }
+                    ],
+                }
+            ),
+        )
+        await page.locator("#discovery-reload").click()
+        await expect(page.locator("#discovered-device option")).to_have_count(2)
+        await page.locator("#discovered-device").select_option("0")
+        await expect(page.locator("#field-address")).to_have_value("192.0.2.10")
+        await expect(page.locator("#field-switch-dps")).to_have_value("20")
+        await expect(page.locator("#discovery-message")).to_contain_text(
+            "has not loaded this device's key"
+        )
+
+        initial = {
+            state["id"]: state["on"]
+            for state in await (
+                await context.request.get(args.url + "/api/devices")
+            ).json()
+        }
+        await page.goto(args.url + "/demo.html")
+        await expect(page.locator("#run")).to_be_enabled()
+        await page.locator("#burst").check()
+        await page.locator("#run").click()
+        await expect(page.locator("#status")).to_have_text(
+            "All steps passed. Starting states restored.", timeout=30000
+        )
+        await expect(page.locator("#stages .passed")).to_have_count(5)
+        async with page.expect_download() as download_info:
+            await page.locator("#download").click()
+        download = await download_info.value
+        macro = json.loads(Path(await download.path()).read_text())
+        assert macro["status"] == "passed" and macro["restored"]
+        assert len(macro["stages"]) == 5
+
+        # Run again and stop during execution, exercising cancellation and cleanup.
+        await page.locator("#run").click()
+        await expect(page.locator("#stages")).to_contain_text(
+            "Independent commands", timeout=10000
+        )
+        await page.locator("#stop").click()
+        await expect(page.locator("#status")).to_contain_text("STOPPED:", timeout=15000)
+        await expect(page.locator("#status")).to_contain_text(
+            "Starting states restored."
+        )
+        final = {
+            state["id"]: state["on"]
+            for state in await (
+                await context.request.get(args.url + "/api/devices")
+            ).json()
+        }
+        assert final == initial
         assert not errors, errors
         if args.screenshot:
             await pages[0].screenshot(path=str(args.screenshot))
@@ -87,6 +176,15 @@ async def main(args):
             "independent_controls": True,
             "conflicting_commands": True,
             "room_toggle_pair": True,
+            "connection_check_preserved_power": True,
+            "discovery_picker": True,
+            "macro": {
+                "status": macro["status"],
+                "stages": macro["stages"],
+                "metrics": macro["metrics"],
+                "restored": macro["restored"],
+            },
+            "macro_repeat_and_stop_restored": True,
             "javascript_errors": errors,
         }
         if args.output:

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bean · Concurrency Demo</title>
+  <link rel="stylesheet" href="/css/demo.css">
+</head>
+<body>
+  <header><a href="/">← Dashboard</a><span id="mode">Connecting…</span></header>
+  <main>
+    <p class="eyebrow">BEAN / LIVE DEMO</p>
+    <h1>Two lights.<br>One ordered story.</h1>
+    <p class="intro">Run independent commands together, then make overlapping commands wait their turn. Each step checks the expected state.</p>
+    <section id="setup" aria-label="Demo setup">
+      <div class="selectors">
+        <label>First device<select id="first-device"></select></label>
+        <label>Second device<select id="second-device"></select></label>
+      </div>
+      <p id="plan">Choose two connected devices. The macro will switch only these devices and try to restore their starting states afterward.</p>
+      <label class="check"><input type="checkbox" id="burst"> Include a ten-toggle burst (best with simulated lights)</label>
+      <label class="check" id="physical-consent" hidden><input type="checkbox" id="allow-physical"> Run this sequence on the two selected physical devices.</label>
+      <div class="actions"><button id="run" disabled>Run concurrency demo</button><button id="stop" disabled>Stop &amp; restore</button><button id="download" disabled>Save results</button><button id="configure-demo" hidden>Change devices</button></div>
+      <p id="status" role="status" aria-live="polite">Loading devices…</p>
+    </section>
+    <div class="live-devices" id="device-states" aria-label="Current device states"></div>
+    <div class="metrics"><div><span>Serial · observed</span><strong id="serial-time">—</strong></div><div><span>Concurrent · observed</span><strong id="concurrent-time">—</strong></div></div>
+    <p class="note">Live timings include HTTP and status polling. Use the recorded benchmark for the 300 ms acceptance test. Keep other controls idle during this sequence.</p>
+    <section><h2>The sequence</h2><ol id="stages"><li>Serial baseline → independent commands → overlapping commands → two group toggles.</li></ol></section>
+    <details id="command-details"><summary>Command receipts &amp; outcomes <span id="command-count"></span></summary><div class="table-wrap"><table><thead><tr><th>Order</th><th>Command</th><th>Targets</th><th>Status</th><th>Receipt</th></tr></thead><tbody id="commands"></tbody></table></div></details>
+    <p class="note">Stopping requests cancellation, waits for accepted work to settle, then restores known starting states. Closing this page stops future steps, but already accepted commands continue; keep it open until cleanup finishes.</p>
+  </main>
+  <script src="/js/demo-macro.js"></script>
+  <script src="/js/demo-page.js"></script>
+</body>
+</html>

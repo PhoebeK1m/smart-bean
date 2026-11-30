@@ -172,6 +172,39 @@ Run the tests with `uv run pytest` (two tests make real calls to the
 Open-Meteo weather API). Use `-m 'not network'` for offline checks; the
 physical-device test is opt-in.
 
+## One-click concurrency demo macro
+
+Start the isolated simulator:
+
+```sh
+uv run uvicorn evaluation.demo:app --host 127.0.0.1 --port 8001
+```
+
+Open **http://127.0.0.1:8001/demo.html** and click **Run concurrency demo**.
+The same page is available from **BEAN → CONCURRENCY DEMO** on the dashboard.
+It runs a serial baseline, independent commands together, an overlapping
+group/individual conflict, and two group toggles. An optional ten-toggle burst
+shows accepted work queuing. Each scene checks its expected result and displays
+command IDs, acceptance order, status, and observed elapsed time.
+
+The macro checks both connections first and attempts to restore their exact
+starting power states afterward. **Stop & restore** cancels the macro's accepted
+pending commands, waits for them to settle, then restores known states. Keep the
+page open through cleanup. A lost command receipt or failed restoration is
+reported explicitly; uncertain submissions are never retried automatically.
+**Save results** downloads the actual run as JSON.
+
+On the normal backend, choose two devices and explicitly enable physical control
+to run the same sequence on real lights. Only those two IDs are targeted; group
+scenes do not switch unselected room members. Keep other controls idle during the
+demonstration. Real hardware was not exercised by the automated evaluation.
+
+The connection/macro follow-up passed **312 Python tests** (one hardware skip)
+and **58 JavaScript tests**, plus a browser run covering all five scenes and
+stop/restoration. Details: [connection and demo evidence](docs/connection-and-demo.md).
+Live browser timings include HTTP/status polling and are separate from the
+recorded nine-run scheduler benchmark above.
+
 ## Theme and typeface
 
 Bean switches automatically between a light palette (9am–9pm) and a dark
@@ -237,10 +270,21 @@ updates the configuration, and refreshes its status without switching power.
 Existing mock devices allow name and room edits only.
 
 The add-device form configures real **Tuya** devices. Run the discovery
-command below, start Bean with its encrypted keys, then open the form.
-Copy the device ID, LAN IP, key variable,
-and protocol version from discovery. Bean checks the device over the LAN
-immediately. A missing key or an unreachable device is shown as offline.
+command below, restart Bean with its encrypted keys, then choose the device from
+the **Discovered device** picker. It fills in the name, device ID, LAN IP, key
+variable, protocol, and default power datapoint. Manual entry remains available.
+The form includes first-time setup steps, the last discovery time, and a warning
+when the current backend has not loaded the selected key. Already-added devices
+are labeled in the picker; a second entry for the same Tuya ID is rejected so
+commands cannot bypass per-device ordering through duplicate Bean IDs.
+
+**SAVE & CHECK** saves the configuration and reads the device without switching
+it. Every saved device also has a **CHECK** action: retry its current connection
+and normal IP recovery without toggling its power. A missing key or unreachable
+device remains visible as offline, with next steps. If the device responds but
+its power datapoint is wrong, diagnostics list reported boolean datapoint IDs as
+hints; verify the correct one for the model before editing it.
+
 Existing mock configurations remain supported, but the form no longer offers
 mock-device creation. Manage Devices shows connection diagnostics when a
 real device is offline.
@@ -616,7 +660,9 @@ the running dashboard uses TinyTuya without cloud calls. The separate
    subnet, while LAN-only devices may belong to another account or lack a
    usable cloud key.
 4. The helper saves keys encrypted in `secrets/tuya.env` and prints non-secret
-   Bean entries with `dev_id`, `address`, `local_key_env`, and `version`. The
+   Bean entries with `dev_id`, `address`, `local_key_env`, and `version`. It also
+   writes the picker catalog to ignored `config/discovered_devices.json`, with
+   a discovery timestamp and allowlisted connection fields, never raw keys. The
    login session stays in memory. Re-running merges refreshed keys with
    existing keys, so devices absent from a scan are not lost. It neither
    edits `config/devices.json` nor switches any device.
@@ -627,8 +673,10 @@ the running dashboard uses TinyTuya without cloud calls. The separate
      uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
    ```
 
-6. Open **BEAN → DEVICES → + ADD DEVICE**. Enter a name/room and copy
-   the discovery fields. The **Key variable** is the printed
+6. Open **BEAN → DEVICES → + ADD DEVICE**. Choose the discovered device,
+   verify its name/room and power datapoint, then **SAVE & CHECK**. Use
+   **RELOAD DISCOVERY RESULTS** if setup finished while the form was open.
+   The **Key variable** is the printed
    `BEAN_TUYA_KEY_…` name, not the secret. Alternatively, append selected
    printed entries to the existing config list and restart Bean; do not
    replace the entire list if you want to keep existing devices.
@@ -747,6 +795,8 @@ DELETE /api/devices/{id}
 POST   /api/devices/{id}/on
 POST   /api/devices/{id}/off
 POST   /api/devices/{id}/toggle
+POST   /api/devices/{id}/check       read/recover connection without switching power
+GET    /api/device-setup/discovered  allowlisted discovery suggestions; no key values
 
 POST /api/rooms/{room}/on|off|toggle   bulk-command every device in a room
 

@@ -1,0 +1,51 @@
+{
+  "browser": "158.0.8127.88",
+  "two_windows": true,
+  "independent_controls": true,
+  "conflicting_commands": true,
+  "room_toggle_pair": true,
+  "connection_check_preserved_power": true,
+  "discovery_picker": true,
+  "macro": {
+    "status": "passed",
+    "stages": [
+      {
+        "name": "Serial baseline",
+        "description": "Turn on the first device, wait, then turn on the second.",
+        "status": "passed",
+        "elapsed_ms": 419.7000000476837
+      },
+      {
+        "name": "Independent commands",
+        "description": "Accept both ON commands before waiting; both devices can run together.",
+        "status": "passed",
+        "elapsed_ms": 231.70000004768372
+      },
+      {
+        "name": "Overlapping commands",
+        "description": "Group ON, then first device OFF. The later conflicting command must win.",
+        "status": "passed",
+        "elapsed_ms": 431.89999997615814
+      },
+      {
+        "name": "Two group toggles",
+        "description": "Starting OFF, accept two toggles for both devices. Both must finish OFF.",
+        "status": "passed",
+        "elapsed_ms": 430.10000002384186
+      },
+      {
+        "name": "Ten-command burst",
+        "description": "Ten accepted toggles on the first device must leave it OFF.",
+        "status": "passed",
+        "elapsed_ms": 2093.399999976158
+      }
+    ],
+    "metrics": {
+      "serial_ms": 419.7000000476837,
+      "concurrent_ms": 231.70000004768372
+    },
+    "restored": true
+  },
+  "macro_repeat_and_stop_restored": true,
+  "javascript_errors": []
+}
