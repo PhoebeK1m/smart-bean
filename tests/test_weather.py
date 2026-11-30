@@ -10,6 +10,7 @@ def test_condition_for_code_known_and_unknown():
     assert condition_for_code(9999) == "Unknown"
 
 
+@pytest.mark.network
 async def test_weather_client_live_fetch_austin():
     # Exercises the real Open-Meteo integration end-to-end (network required).
     client = WeatherClient(
@@ -24,6 +25,7 @@ async def test_weather_client_live_fetch_austin():
     assert isinstance(result.is_day, bool)
 
 
+@pytest.mark.network
 async def test_weather_client_caches_within_ttl(monkeypatch):
     client = WeatherClient(
         latitude=30.2672, longitude=-97.7431, timezone="America/Chicago",
