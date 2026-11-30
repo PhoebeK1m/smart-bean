@@ -5,6 +5,7 @@ __pycache__/
 
 # local config (contains device mappings / personal calendar selections)
 config/devices.json
+config/discovered_devices.json
 tinytuya.json
 tuya-raw.json
 snapshot.json

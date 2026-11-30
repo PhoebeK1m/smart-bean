@@ -1,3 +1,4 @@
+import asyncio
 import re
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -60,6 +61,8 @@ async def create_device(payload: DeviceCreateRequest, request: Request):
         return await manager.add_device(entry)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except OSError:
+        raise HTTPException(503, "Could not save device configuration") from None
 
 
 @router.get("/{device_id}", response_model=DeviceState)
@@ -77,6 +80,26 @@ async def get_device_config(device_id: str, request: Request):
         return request.app.state.device_manager.get_config(device_id)
     except KeyError:
         raise HTTPException(status_code=404, detail="device not found") from None
+
+
+@router.post("/{device_id}/check", response_model=DeviceState)
+async def check_connection(device_id: str, request: Request):
+    """Observe/recover the saved connection without issuing a power command."""
+    try:
+        async with asyncio.timeout(30):
+            return await request.app.state.device_manager.refresh_device(device_id)
+    except KeyError:
+        raise HTTPException(
+            404, "Device was removed or replaced; refresh the list"
+        ) from None
+    except TimeoutError:
+        raise HTTPException(
+            504, "Connection check timed out. Check power and Wi-Fi, then try again."
+        ) from None
+    except Exception:
+        raise HTTPException(
+            503, "Connection check failed. Check power and connection details."
+        ) from None
 
 
 @router.patch("/{device_id}", response_model=DeviceState)

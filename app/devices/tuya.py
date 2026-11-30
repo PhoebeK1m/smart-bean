@@ -171,6 +171,22 @@ class TuyaDevice(SmartDevice):
         on = dps.get(str(self._switch_dps)) if isinstance(dps, dict) else None
         if payload is not None and not isinstance(on, bool):
             self._error = "Device responded without the configured power datapoint. Check its configuration."
+            if isinstance(dps, dict):
+                candidates = sorted(
+                    int(key)
+                    for key, value in dps.items()
+                    if isinstance(key, str)
+                    and key.isascii()
+                    and key.isdecimal()
+                    and 1 <= int(key) <= 255
+                    and isinstance(value, bool)
+                )
+                if candidates:
+                    self._error += (
+                        " Boolean datapoints reported: "
+                        + ", ".join(str(key) for key in candidates[:10])
+                        + ". Verify your model's power datapoint, then edit it in Bean."
+                    )
         return self._state(on if isinstance(on, bool) else None)
 
     async def _set(self, on: bool) -> DeviceState:

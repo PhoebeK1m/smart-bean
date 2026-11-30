@@ -8,8 +8,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from scripts import discover_tuya
 from app.devices import tuya_broadcast
+from scripts import discover_tuya
 
 
 def network_address(
@@ -75,6 +75,9 @@ def encryption(tmp_path, monkeypatch):
     monkeypatch.setenv("SOPS_AGE_KEY_FILE", str(key_file))
     monkeypatch.delenv("SOPS_AGE_KEY", raising=False)
     monkeypatch.setattr(discover_tuya, "KEYS_FILE", tmp_path / "secrets" / "tuya.env")
+    monkeypatch.setattr(
+        discover_tuya, "CATALOG_PATH", tmp_path / "config" / "discovered.json"
+    )
     return recipient
 
 
@@ -147,6 +150,9 @@ def test_discovery_merges_keys_without_persisting_session(
     )
     assert decrypt_keys() == {**old_keys, entries[0]["local_key_env"]: "new-secret-key"}
     assert list(discover_tuya.KEYS_FILE.parent.iterdir()) == [discover_tuya.KEYS_FILE]
+    catalog = json.loads(discover_tuya.CATALOG_PATH.read_text())
+    assert catalog["devices"][0]["dev_id"] == "test123"
+    assert "new-secret-key" not in discover_tuya.CATALOG_PATH.read_text()
 
 
 def test_failed_encryption_does_not_overwrite_existing_keys(encryption):

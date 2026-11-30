@@ -71,6 +71,26 @@ async def test_protocol_exception_and_command_error_are_offline(outlet, caplog):
     assert not (await device().turn_on()).online
 
 
+async def test_wrong_power_datapoint_suggests_only_boolean_ids(outlet):
+    fake, _ = outlet
+    fake.status.return_value = {
+        "dps": {
+            "1": False,
+            "2": 42,
+            "3": "private-value",
+            "secret-field": True,
+            "999": True,
+        }
+    }
+    result = await device().get_state()  # Configured for datapoint 20.
+    assert not result.online
+    assert "Boolean datapoints reported: 1." in result.error
+    assert "private-value" not in result.error
+    assert "secret-field" not in result.error
+    assert "999" not in result.error
+    fake.set_status.assert_not_called()
+
+
 async def test_missing_key_keeps_device_visible_but_offline(outlet, monkeypatch):
     _, constructor = outlet
     monkeypatch.delenv("BEAN_TUYA_KEY_TEST")

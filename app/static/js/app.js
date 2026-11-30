@@ -587,6 +587,9 @@
   let editingDeviceType = "tuya";
   let formRequestId = 0;
   let formSaving = false;
+  let discoveredDevices = [];
+  let discoveryRequestId = 0;
+  const connectionChecks = new Set();
 
   function setManageMessage(text, isError) {
     const el = document.getElementById("manage-message");
@@ -607,14 +610,89 @@
     document.getElementById("add-device-form").reset();
     document.querySelector(".tuya-fields").hidden = false;
     document.getElementById("device-form-title").textContent = "Add Device";
+    document.getElementById("device-discovery-picker").hidden = false;
     setFormMessage("");
   }
 
-  function showAddForm() {
+  async function showAddForm() {
     if (formSaving) return;
     resetAddForm();
     document.getElementById("manage-add-toggle").hidden = true;
     document.getElementById("add-device-form").hidden = false;
+    await loadDiscoveredDevices();
+  }
+
+  async function loadDiscoveredDevices() {
+    const requestId = formRequestId;
+    const discoveryId = ++discoveryRequestId;
+    const select = document.getElementById("discovered-device");
+    const message = document.getElementById("discovery-message");
+    message.textContent = "Loading discovery results…";
+    try {
+      const response = await fetch("/api/device-setup/discovered");
+      if (!response.ok) throw new Error("unavailable");
+      const data = await response.json();
+      if (requestId !== formRequestId || discoveryId !== discoveryRequestId || editingDeviceId !== null) return;
+      discoveredDevices = data.devices;
+      select.innerHTML = "";
+      const manual = document.createElement("option");
+      manual.value = "";
+      manual.textContent = "Enter details manually";
+      select.appendChild(manual);
+      for (const [index, device] of discoveredDevices.entries()) {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = `${device.name} · ${device.address}${device.configured_id ? " · already added" : ""}`;
+        option.disabled = !!device.configured_id;
+        select.appendChild(option);
+      }
+      const scanned = data.discovered_at ? new Date(data.discovered_at).toLocaleString() : "";
+      message.textContent = !data.available ? "Physical-device setup is unavailable in the simulated demo." :
+        discoveredDevices.length ? `Last discovery: ${scanned}. Choose a device, then verify its name and room.` :
+        "No discovery results yet. Follow the first-time setup steps below, or enter details manually.";
+    } catch (error) {
+      if (requestId === formRequestId && discoveryId === discoveryRequestId) message.textContent = "Could not load discovery results. Retry, or enter the connection details manually.";
+    }
+  }
+
+  function selectDiscoveredDevice() {
+    const value = document.getElementById("discovered-device").value;
+    if (value === "" || formSaving) return;
+    const device = discoveredDevices[Number(value)];
+    if (!device || device.configured_id) return;
+    document.getElementById("field-name").value = device.name;
+    for (const [field, key] of [["dev-id", "dev_id"], ["address", "address"], ["key-env", "local_key_env"], ["version", "version"], ["switch-dps", "switch_dps"]]) {
+      document.getElementById(`field-${field}`).value = device[key];
+    }
+    document.getElementById("discovery-message").textContent = device.key_available ?
+      "Connection details filled in. Verify the power datapoint for your model (often 1 or 20), then save and check." :
+      "Bean has not loaded this device's key. Restart it with the encrypted-key command in the setup steps before saving.";
+    document.getElementById("field-room").focus();
+  }
+
+  async function checkDeviceConnection(id) {
+    if (connectionChecks.has(id) || formSaving) return;
+    connectionChecks.add(id);
+    renderManageList();
+    setManageMessage("CHECKING CONNECTION — POWER WILL STAY UNCHANGED…");
+    try {
+      const response = await fetch(`/api/devices/${encodeURIComponent(id)}/check`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) {
+        setManageMessage(typeof result.detail === "string" ? result.detail : "CONNECTION CHECK FAILED", true);
+        return;
+      }
+      // A removed entry must not be resurrected by a delayed check response.
+      if (!state.devices.has(id)) return;
+      acceptDeviceState(result);
+      setManageMessage(result.online ? `${result.name} — CONNECTED` : `${result.name} — ${result.error || "OFFLINE. CHECK POWER AND WI-FI."}`, !result.online);
+    } catch (error) {
+      setManageMessage("COULD NOT REACH BEAN — TRY AGAIN", true);
+    } finally {
+      state.deviceMutation = (state.deviceMutation || 0) + 1;
+      connectionChecks.delete(id);
+      renderDeviceViews();
+    }
   }
 
   function hideAddForm() {
@@ -642,6 +720,7 @@
       editingDeviceId = id;
       editingDeviceType = config.type;
       document.getElementById("device-form-title").textContent = "Edit Device";
+      document.getElementById("device-discovery-picker").hidden = true;
       document.getElementById("field-name").value = config.name;
       document.getElementById("field-room").value = config.room || "";
       document.querySelector(".tuya-fields").hidden = config.type !== "tuya";
@@ -686,6 +765,10 @@
       room.textContent = d.room ? d.room : "NO ROOM";
       info.appendChild(name);
       info.appendChild(room);
+      const connection = document.createElement("div");
+      connection.className = "manage-device-connection";
+      connection.textContent = d.online ? "CONNECTED" : "OFFLINE";
+      info.appendChild(connection);
       if (!d.online && d.error) {
         const diagnostic = document.createElement("div");
         diagnostic.className = "form-message error";
@@ -712,6 +795,14 @@
 
       const actions = document.createElement("div");
       actions.className = "manage-device-actions";
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "manage-check-btn";
+      checkBtn.textContent = connectionChecks.has(d.id) ? "CHECKING…" : "CHECK";
+      checkBtn.setAttribute("aria-label", `Check connection to ${d.name}`);
+      checkBtn.disabled = formSaving || connectionChecks.has(d.id);
+      checkBtn.addEventListener("click", () => checkDeviceConnection(d.id));
+      actions.appendChild(checkBtn);
       actions.appendChild(editBtn);
       actions.appendChild(removeBtn);
 
@@ -788,7 +879,7 @@
       Object.assign(payload, { dev_id: devId, address, local_key_env: keyEnv, version, switch_dps: switchDps });
     }
 
-    setFormMessage("SAVING…");
+    setFormMessage("SAVING AND CHECKING CONNECTION…");
     formSaving = true;
     for (const id of ["form-save", "form-cancel", "manage-close"]) document.getElementById(id).disabled = true;
     renderManageList();
@@ -812,7 +903,8 @@
       setManageMessage(
         created.online
           ? `${editId === null ? "ADDED" : "UPDATED"} "${created.name.toUpperCase()}" — ONLINE`
-          : `${editId === null ? "ADDED" : "UPDATED"} "${created.name.toUpperCase()}" — OFFLINE, CHECK DETAILS`
+          : `SAVED "${created.name.toUpperCase()}" — ${created.error || "OFFLINE. CHECK POWER AND WI-FI, THEN TAP CHECK."}`,
+        !created.online
       );
       renderManageList();
     } catch (e) {
@@ -844,6 +936,8 @@
     document.getElementById("manage-add-toggle").addEventListener("click", showAddForm);
     document.getElementById("form-cancel").addEventListener("click", hideAddForm);
     document.getElementById("add-device-form").addEventListener("submit", onAddDeviceSubmit);
+    document.getElementById("discovery-reload").addEventListener("click", loadDiscoveredDevices);
+    document.getElementById("discovered-device").addEventListener("change", selectDiscoveredDevice);
   }
 
   // ---------- settings launcher ----------

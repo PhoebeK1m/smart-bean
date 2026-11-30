@@ -15,6 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from app.devices.onboarding import CATALOG_PATH, save_catalog
 from app.devices.tuya_broadcast import (
     BroadcastTarget,  # noqa: F401 - preserve the discovery helper interface
     active_broadcast_targets,  # noqa: F401
@@ -185,11 +186,17 @@ def main() -> None:
         )
         return
     save_keys(encrypt({**old_keys, **keys}, args.age))
+    save_catalog(entries, CATALOG_PATH)
     print(
         "Keys saved encrypted in secrets/tuya.env. Existing keys were preserved.",
         file=sys.stderr,
     )
-    print("Use these details in BEAN → DEVICES → + ADD DEVICE → TUYA:", file=sys.stderr)
+    print(
+        "Restart Bean with with-secrets secrets/tuya.env -- uv run uvicorn app.main:app. "
+        "Then open BEAN → DEVICES → + ADD DEVICE and choose a discovered device. "
+        "A private local catalog was saved; keys are never included in it.",
+        file=sys.stderr,
+    )
     print(
         "Discovery does not identify the power datapoint; verify switch_dps for your model.",
         file=sys.stderr,

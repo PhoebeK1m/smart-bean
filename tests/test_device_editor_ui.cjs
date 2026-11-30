@@ -35,9 +35,11 @@ function setup(config) {
     state: { devices: new Map([[config.id, config]]) },
     fetch: async (url, options) => {
       requests.push({ url, options });
+      if (url === "/api/device-setup/discovered") return { ok: true, json: async () => ({ available: true, devices: [], discovered_at: null }) };
       return { ok: true, json: async () => options ? { ...config, ...JSON.parse(options.body), online: true } : config };
     },
     renderDeviceViews() {}, refreshDevices() {},
+    acceptDeviceState(device) { context.state.devices.set(device.id, device); },
     setTimeout, clearTimeout, REMOVE_CONFIRM_MS: 2000,
   });
   vm.runInContext(editor, context);
@@ -75,15 +77,15 @@ test("editing existing mock exposes only name/room and Add resets to Tuya", asyn
   assert.equal(get(".tuya-fields").hidden, true);
   await context.onAddDeviceSubmit({ preventDefault() {} });
   assert.deepEqual(JSON.parse(requests[1].options.body), { name: "Desk", room: null });
-  context.showAddForm();
+  await context.showAddForm();
   assert.equal(get(".tuya-fields").hidden, false);
   get("field-name").value = "New Plug";
   get("field-dev-id").value = "new-id";
   get("field-address").value = "192.168.0.205";
   get("field-key-env").value = "BEAN_TUYA_KEY_NEW";
   await context.onAddDeviceSubmit({ preventDefault() {} });
-  assert.equal(requests[2].options.method, "POST");
-  assert.equal(JSON.parse(requests[2].options.body).type, "tuya");
+  assert.equal(requests.at(-1).options.method, "POST");
+  assert.equal(JSON.parse(requests.at(-1).options.body).type, "tuya");
 });
 
 test("failed save keeps form and restores controls", async () => {
@@ -110,4 +112,58 @@ test("cancel prevents late config responses reopening the editor", async () => {
 test("Add Device markup offers no mock selector", () => {
   const html = fs.readFileSync(path.join(__dirname, "../app/static/index.html"), "utf8");
   assert.doesNotMatch(html, /data-type="mock"|>MOCK<|class="type-toggle"/);
+});
+
+test("discovery fills connection fields and explains a missing injected key", async () => {
+  const { context, get } = setup(plug);
+  context.fetch = async () => ({ ok: true, json: async () => ({ available: true, devices: [{ ...plug, key_available: false }], discovered_at: "2026-11-30T12:00:00Z" }) });
+  await context.showAddForm();
+  get("discovered-device").value = "0";
+  context.selectDiscoveredDevice();
+  assert.equal(get("field-address").value, plug.address);
+  assert.equal(get("field-key-env").value, plug.local_key_env);
+  assert.equal(get("field-switch-dps").value, 20);
+  assert.match(get("discovery-message").textContent, /has not loaded.*key/);
+});
+
+test("connection check issues no toggle and does not resurrect removed devices", async () => {
+  const { context, requests } = setup(plug);
+  let release;
+  context.fetch = (url, options) => {
+    requests.push({ url, options });
+    return new Promise((resolve) => { release = resolve; });
+  };
+  const pending = context.checkDeviceConnection("plug");
+  context.state.devices.delete("plug");
+  release({ ok: true, json: async () => ({ ...plug, online: true }) });
+  await pending;
+  assert.equal(requests[0].url, "/api/devices/plug/check");
+  assert.equal(context.state.devices.has("plug"), false);
+});
+
+test("duplicate connection checks are suppressed and offline guidance is shown", async () => {
+  const { context, get } = setup(plug);
+  let calls = 0, release;
+  context.fetch = () => { calls += 1; return new Promise((resolve) => { release = resolve; }); };
+  const pending = context.checkDeviceConnection("plug");
+  await context.checkDeviceConnection("plug");
+  assert.equal(calls, 1);
+  release({ ok: true, json: async () => ({ ...plug, online: false, error: "Check power and Wi-Fi" }) });
+  await pending;
+  assert.match(get("manage-message").textContent, /Check power and Wi-Fi/);
+});
+
+test("an older discovery response cannot replace newer connection suggestions", async () => {
+  const { context, get } = setup(plug);
+  const replies = [];
+  context.fetch = () => new Promise((resolve) => replies.push(resolve));
+  const old = context.showAddForm();
+  const recent = context.loadDiscoveredDevices();
+  replies[1]({ ok: true, json: async () => ({ available: true, devices: [{ ...plug, address: "192.0.2.20" }] }) });
+  await recent;
+  replies[0]({ ok: true, json: async () => ({ available: true, devices: [{ ...plug, address: "192.0.2.10" }] }) });
+  await old;
+  get("discovered-device").value = "0";
+  context.selectDiscoveredDevice();
+  assert.equal(get("field-address").value, "192.0.2.20");
 });

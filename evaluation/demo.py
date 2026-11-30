@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from app.assistant.service import AssistantService
 from app.config import Settings
 from app.devices.manager import DeviceManager
-from app.routers import assistant, commands, devices, rooms
+from app.routers import assistant, commands, device_setup, devices, rooms
 from app.schemas import CalendarResponse, ScheduleResponse, WeatherResponse
 from evaluation.simulated import SimulatedDevice
 
@@ -56,6 +56,7 @@ async def lifespan(app):
         ]
         manager = DemoManager(configs, config_path=Path(directory) / "devices.json")
         app.state.device_manager = manager
+        app.state.discovery_catalog_path = None
         app.state.voice = None
         app.state.assistant = AssistantService(
             manager,
@@ -71,7 +72,13 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Bean — offline concurrency demo", lifespan=lifespan)
-for router in (devices.router, rooms.router, commands.router, assistant.router):
+for router in (
+    devices.router,
+    device_setup.router,
+    rooms.router,
+    commands.router,
+    assistant.router,
+):
     app.include_router(router)
 
 

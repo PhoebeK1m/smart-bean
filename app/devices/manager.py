@@ -245,6 +245,20 @@ class DeviceManager:
             next(entry for entry in self._configs if entry.get("id") == device_id)
         )
 
+    def _check_unique_connection(
+        self, entry: dict, exclude_id: str | None = None
+    ) -> None:
+        # Two Bean IDs for one physical device would bypass per-device ordering.
+        if entry["type"] == "tuya" and any(
+            other.get("type") == "tuya"
+            and other.get("dev_id") == entry["dev_id"]
+            and other.get("id") != exclude_id
+            for other in self._configs
+        ):
+            raise ValueError(
+                "This Tuya device is already configured. Edit its existing entry."
+            )
+
     async def update_device(self, device_id: str, changes: dict) -> DeviceState:
         lock = self._locks[device_id]
         async with lock:
@@ -257,6 +271,7 @@ class DeviceManager:
                         "Only name and room can be edited for an existing mock device"
                     )
                 entry.update(changes)
+                self._check_unique_connection(entry, exclude_id=device_id)
                 runtime_entry = entry
                 prior_state = self._state_cache.get(device_id)
                 if (
@@ -425,14 +440,17 @@ class DeviceManager:
     async def add_device(self, entry: dict) -> DeviceState:
         entry = dict(entry)
         async with self._config_lock:
+            self._check_unique_connection(entry)
             entry["id"] = self._unique_id(entry["id"])
-            device = self._make_device(entry)
+            device = self._make_device(entry, register=False)
             if device is None:
                 raise ValueError(
                     f"could not create a device of type {entry.get('type')!r}"
                 )
             updated = [*self._configs, entry]
             save_device_configs(updated, self._config_path)
+            if isinstance(device, TuyaDevice) and device._resolver is not None:
+                self._resolvers[device.id] = device._resolver
             self._devices[device.id] = device
             self._locks[device.id] = asyncio.Lock()
             self._configs = updated

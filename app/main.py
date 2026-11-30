@@ -13,6 +13,7 @@ from app.routers import (
     assistant,
     calendar,
     commands,
+    device_setup,
     devices,
     meta,
     rooms,
@@ -67,6 +68,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Bean", lifespan=lifespan)
 
 app.include_router(devices.router)
+app.include_router(device_setup.router)
 app.include_router(commands.router)
 app.include_router(rooms.router)
 app.include_router(assistant.router)
