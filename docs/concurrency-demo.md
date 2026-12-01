@@ -4,7 +4,94 @@ Run from the repository root. Install dependencies with `uv sync --locked`.
 Use one backend worker. No paid APIs, LLM, credentials, microphone, or physical
 devices are required for this demonstration.
 
-For a one-click version, start the backend below and open
+For selectable fresh-read, desired-state and coalescing experiments, follow
+[the strategy comparison and measured findings](strategy-experiments.md).
+The live page links to `/experiments.html`; that view uses a separate simulated
+household and shares its own state across two windows.
+
+## Main demonstration: two independent windows
+
+Start `uv run uvicorn evaluation.demo:app --host 127.0.0.1 --port 8001`.
+Open http://127.0.0.1:8001/live.html?client=A and use **Open Window B**. Arrange
+them side by side; both must use port 8001 on the same backend. The page has room
+and individual controls, a typed assistant, simulation settings, and a shared
+command history. No scripted sequence runs automatically. Reset before beginning.
+
+Allow roughly ten minutes for these interactions, five for the correctness checks
+and decisions, and five for questions. State the expected outcome before acting.
+
+| Scene | Actions | Independently expected result |
+| --- | --- | --- |
+| Same-room conflicts | Choose Bedroom and ON + TOGGLE or ON + OFF; click **Submit both requests** | Both requests launch before waiting for either receipt. ON accepted first means final OFF; ON accepted second means final ON. The second operation waits for the first to finish. |
+| Ordinary workflow | A types `Turn on bedroom lights` | Desk and Bedside ON, Porch OFF; both windows agree |
+| Independent devices | Set Desk delay to 3 seconds. A sends Desk ON, then B sends Porch ON while Desk is running | Porch finishes before Desk; inspect backend start/end timestamps |
+| Conflicting targets | A sends Bedroom ON, then B sends Desk OFF while the group is pending | When group acceptance precedes individual acceptance: Desk OFF, Bedside ON |
+| Original room bug | Reset, set Desk delay to 3 seconds, toggle Bedroom once from each window | Starting uniformly OFF, two room toggles finish with Desk and Bedside OFF |
+| Partial failure | Set Bedside offline, send Bedroom ON | Desk ON; Bedside offline with a failed member result, not a claim that the whole room succeeded |
+| Inspect failure | Type `Which devices are offline?` | Bedside is listed; no new power command |
+| Exception | Reset, turn on all devices, then type `Turn off everything except Porch` | Desk and Bedside OFF, Porch stays ON |
+| Unsupported target | Type `Turn off everything except Missing` | Clarification; no new command and no state change |
+
+Let the audience choose another target or reverse the order. The history reports
+the actual server acceptance order; mouse-click timing alone is not the ordering
+contract. The room controls and typed room toggle use the original failing room
+operation. The older macro's explicit device-list toggles are a different operation.
+
+The paired-request control sends both ordinary HTTP requests from the current
+window with `Promise.allSettled`; it does not wait for the first receipt or force
+an acceptance order. Exact simultaneous arrival is not a server ordering rule.
+The live browser check verifies that both were accepted before the first finished,
+that execution intervals for this same-room pair do not overlap, and that both
+windows show the state dictated by acceptance order. Controlled backend tests
+exercise both orders for ON/OFF and ON/TOGGLE. Other commands or failed devices can
+change the expected outcome; the history retains the actual results.
+
+Reset sets all current simulated devices OFF, online, and back to 200 ms write
+delays. It preserves command history. Reset rejects outstanding commands, and
+device settings reject pending work on that device. Wait for completion before
+changing the fixture; this prevents reset from racing accepted writes. Offline
+devices retain their simulated physical power state but report unknown power and
+ignore writes until reconnected. Only the simulator exposes these settings.
+
+Both windows refresh every 200 ms. History contains recent records and all active
+commands; timestamps use the backend's monotonic clock. Execution time includes
+lock waiting and confirmation. Window A/B are presentation labels, not accounts.
+The normal dashboard remains available; its five-second refresh is separate.
+
+Run the two-browser check using installed Chrome/Chromium:
+
+```sh
+uv run --no-project --with playwright==1.65.2 python scripts/check_live_demo.py \
+  --browser '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+  --output /tmp/bean-live-browser.json
+```
+
+This drives controls in two independent browser contexts and checks the table's
+outcomes, shared history, independent execution, and conflicting-command timing.
+It checks the backend's title before issuing commands. The observed Chrome run
+passed with no JavaScript errors. Desk's 1-second write overlapped Porch's 200 ms
+write, and Porch finished first; these are simulator observations, not hardware
+latency claims. A human presentation rehearsal is still needed.
+
+The eight labeled cases in `tests/fixtures/assistant_demo_commands.json` specify
+initial power, offline members, exact final power, written device IDs, and query
+results. They were written before the command implementation. Check them with:
+
+```sh
+uv run pytest -q tests/test_live_demo.py
+uv run python scripts/check_demo_mutation.py
+```
+
+The mutation command copies current Python sources into a temporary directory,
+deliberately removes the exception filter, and requires exactly two failed cases
+and six passing controls. One case catches an excluded ON device being turned OFF;
+the other catches a forbidden write even when the excluded device was already OFF.
+The active checkout is never modified. This is deliberate fault injection, separate
+from the real debugging story and baseline reproduction below.
+
+## Repeatable macro and deeper evidence
+
+For a one-click version, start the backend above and open
 http://127.0.0.1:8001/demo.html. Select two simulated devices, optionally include
 the ten-toggle burst, and press **Run concurrency demo**. It presents the serial
 and concurrent cases, an overlapping group/individual conflict, and two explicit

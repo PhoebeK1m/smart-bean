@@ -48,6 +48,14 @@ See [baseline evidence](docs/concurrency-baseline.md),
 [demo instructions](docs/concurrency-demo.md), and the
 [six-slide writeup](docs/final-writeup.pdf).
 
+The optional [toggle strategy experiments](docs/strategy-experiments.md) compare
+fresh reads, desired-state toggles and coalescing against the existing manager.
+Run the offline demo and open `/experiments.html` in two windows to choose a
+strategy, inject device latency or external changes, and inspect actual receipt
+order, logical transitions and physical I/O counts. Production behavior is
+unchanged. The findings include simulated comparisons and a separately labeled
+baseline measurement on a real Tuya light, restored to its starting state.
+
 ### Technology choices
 
 Versions below are the evaluated environment/lockfile, not claims about the
@@ -142,8 +150,9 @@ in memory; restarts lose them. External wall switches, vendor apps, other worker
 and maintenance scripts bypass this ownership. A stuck native device call can
 delay cleanup of its own reservation. The boolean simulator does not establish
 real-network timing, hardware reliability, or microphone accuracy. Optional
-voice-session redesign is deferred, and physical lights, real speech, and a human
-presentation rehearsal remain unverified in this project evaluation.
+voice-session redesign is deferred; real speech and a human presentation rehearsal
+remain unverified. The later strategy experiment includes a small baseline trial
+on one physical light, with its limits documented separately.
 
 Before publication, perform a full content/history credential and personal-data
 audit. The targeted initial path audit found no tracked credential paths, but is
@@ -172,7 +181,56 @@ Run the tests with `uv run pytest` (two tests make real calls to the
 Open-Meteo weather API). Use `-m 'not network'` for offline checks; the
 physical-device test is opt-in.
 
-## One-click concurrency demo macro
+## Live two-window demonstration
+
+```sh
+uv run uvicorn evaluation.demo:app --host 127.0.0.1 --port 8001
+```
+
+Open **http://127.0.0.1:8001/live.html?client=A**, then click **Open Window B**
+and arrange the windows side by side. Both use the same backend. Device and room
+buttons submit real scheduler commands; the shared history shows acceptance
+order, originating window, queued/running/completed status, per-device outcomes,
+and backend timestamps. The page refreshes every 200 ms.
+
+**Two requests. The same room.** submits Bedroom ON together with Bedroom OFF or
+TOGGLE, starting both HTTP requests before awaiting either receipt. The server's
+actual acceptance order is shown: ON → OFF/TOGGLE ends OFF; OFF/TOGGLE → ON ends ON.
+Both submissions come from the current window; the other window observes the same
+history and remains free to submit its own conflicting room commands. Conflicting
+device work queues even though requests are in flight concurrently.
+
+Use each device's **Simulated write delay** and **Online** controls to create a
+slow device or partial failure. **Reset devices** sets power OFF, restores online
+connections and 200 ms delays, and preserves history. Configuration changes reject
+pending work on their targets; reset requires all accepted work to finish.
+These controls exist only on the isolated simulation backend.
+
+Try these commands in either window:
+
+- `Toggle bedroom lights` — one room-wide decision; a mixed room becomes all ON.
+- `Which devices are offline?` — list last known offline devices without writes.
+- `Turn off everything except Porch` — resolve one exact device name or ID, then
+  leave it untouched. Unknown or ambiguous exceptions change nothing.
+
+For the strongest concurrency example, set Desk's delay to 3 seconds. Send
+Bedroom ON from A, then Desk OFF from B while the first command is pending.
+If accepted in that order, both windows finish with Desk OFF and Bedside ON.
+For the original bug, start uniformly OFF and toggle Bedroom once in each window;
+both devices must finish OFF. Both operations use room semantics, not explicit
+per-device toggle groups. Full rehearsal: [demo guide](docs/concurrency-demo.md).
+
+The follow-up passed 324 offline Python tests (one hardware skip, two network
+tests excluded), 58 JavaScript tests, and a Chrome check in two independent browser
+contexts. Hand-labeled command fixtures are in
+`tests/fixtures/assistant_demo_commands.json`. A disposable mutation check removes
+the exception filter and verifies that two fixtures detect the resulting defect:
+
+```sh
+uv run python scripts/check_demo_mutation.py
+```
+
+## Repeatable concurrency demo macro
 
 Start the isolated simulator:
 
@@ -313,7 +371,7 @@ speech dependencies required. It supports these forms:
 - `Turn off all devices in Bedroom` / `Turn on room Bedroom`
 
 Use exact configured device names, IDs, or `Room Device Name`. Duplicate
-names prompt a choice before acting. Commands only set ON or OFF, reuse
+names prompt a choice before acting. Commands set ON/OFF or explicitly toggle a room, reuse
 V1's device service and rediscovery, and read back status before reporting
 success. Unknown wording, chained commands, and arbitrary tool names are not
 executed. Closing the panel clears its text but does not undo a submitted
@@ -340,8 +398,9 @@ More command phrases (spoken or typed):
 Global `lights` / `devices` / `everything` commands control **all configured
 switch-capable devices**, including untagged plugs and fans. Bean has no separate
 light category; even “turn off the lights” means this global group. Room forms
-still restrict the action to the exact room tag. Exceptions, delayed actions,
-conditional actions, and chained commands are not supported.
+still restrict the action to the exact room tag. Single-device exceptions are
+supported for global OFF commands (`turn off everything except Porch`). Delayed
+actions, conditional actions, and chained commands are not supported.
 
 Schedules default to today. Weekdays mean the next occurrence, including today;
 calendar weeks run Monday–Sunday and weekends Saturday–Sunday (including the

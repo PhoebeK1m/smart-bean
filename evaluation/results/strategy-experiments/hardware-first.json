@@ -1,0 +1,72 @@
+{
+  "kind": "actual hardware through baseline Bean API",
+  "date": "2026-12-01T00:55:53.892135+00:00",
+  "device": "light",
+  "read_ms": [
+    198.28250003047287,
+    59.866499970667064,
+    61.602249974384904,
+    40.50983290653676,
+    57.90450004860759
+  ],
+  "commands": [
+    {
+      "sequence": 9,
+      "action": "off",
+      "status": "completed",
+      "acceptance_roundtrip_ms": 2.262249938212335,
+      "receipt_status": "queued",
+      "accepted_at": null,
+      "started_at": null,
+      "finished_at": null,
+      "completion_ms": null,
+      "execution_ms": null,
+      "client_completion_ms": 359.9074579542503,
+      "reported_on": false
+    },
+    {
+      "sequence": 10,
+      "action": "on",
+      "status": "completed",
+      "acceptance_roundtrip_ms": 2.5357920676469803,
+      "receipt_status": "queued",
+      "accepted_at": null,
+      "started_at": null,
+      "finished_at": null,
+      "completion_ms": null,
+      "execution_ms": null,
+      "client_completion_ms": 311.8447500746697,
+      "reported_on": true
+    },
+    {
+      "sequence": 11,
+      "action": "toggle",
+      "status": "completed",
+      "acceptance_roundtrip_ms": 1.9468340324237943,
+      "receipt_status": "queued",
+      "accepted_at": null,
+      "started_at": null,
+      "finished_at": null,
+      "completion_ms": null,
+      "execution_ms": null,
+      "client_completion_ms": 2161.1858339747414,
+      "reported_on": false
+    },
+    {
+      "sequence": 12,
+      "action": "toggle",
+      "status": "completed",
+      "acceptance_roundtrip_ms": 3.2348750391975045,
+      "receipt_status": "queued",
+      "accepted_at": null,
+      "started_at": null,
+      "finished_at": null,
+      "completion_ms": null,
+      "execution_ms": null,
+      "client_completion_ms": 2705.5130840744823,
+      "reported_on": true
+    }
+  ],
+  "restored": true,
+  "initial": true
+}

@@ -8,6 +8,7 @@ from app.assistant.models import Command
 
 DAY = r"today|tomorrow|this afternoon|tonight|day after tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday"
 SCHEDULE_PERIOD = rf"{DAY}|this week|next week|this weekend"
+ALL_DEVICES = r"(?:(?:all|all the|the|my|all my) )?(?:lights|devices)|everything"
 
 
 def normalize(text: str) -> str:
@@ -15,9 +16,10 @@ def normalize(text: str) -> str:
 
 
 def power_command(target: str, on: bool) -> Command:
-    if re.fullmatch(
-        r"(?:(?:all|all the|the|my|all my) )?(?:lights|devices)|everything", target
-    ):
+    exception = re.fullmatch(rf"(?:{ALL_DEVICES}) except (.+)", target)
+    if exception and not on:
+        return Command(tool="set_all", on=False, exclude=exception[1])
+    if re.fullmatch(ALL_DEVICES, target):
         return Command(tool="set_all", on=on)
     # Explicit room forms; never infer a room from part of a device name.
     room = re.fullmatch(
@@ -75,6 +77,21 @@ def parse_message(message: str) -> Command | None:
         "list my devices",
     }:
         return Command(tool="devices")
+    if text in {
+        "which devices are offline",
+        "what devices are offline",
+        "list offline devices",
+        "show offline devices",
+    }:
+        return Command(tool="offline_devices")
+    toggle = re.fullmatch(r"toggle (.+)", text)
+    if toggle:
+        target = power_command(toggle[1], True)
+        return (
+            Command(tool="toggle_room", target=target.target)
+            if target.tool == "set_room"
+            else None
+        )
     action = re.fullmatch(r"(?:turn|switch|power) (on|off) (.+)", text)
     if action:
         return power_command(action[2], action[1] == "on")

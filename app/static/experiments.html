@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bean · State strategy experiments</title>
+  <link rel="stylesheet" href="/css/demo.css">
+  <link rel="stylesheet" href="/css/experiments.css">
+</head>
+<body>
+  <header><a href="/live.html">← Live shared home</a><a id="peer" href="/experiments.html?client=B" target="_blank" rel="noopener">Open Window B ↗</a></header>
+  <main>
+    <p class="eyebrow">BEAN / SIMULATED STRATEGY EXPERIMENTS</p>
+    <h1>When does a toggle count?</h1>
+    <p class="intro">Compare four ways to handle the same requests. Both windows share this experiment’s devices, queue and acceptance order.</p>
+    <p class="note">This is a separate simulated home from the ordinary live demo. It never controls your real lights. Physical truth below is visible to you, but controllers must read it through simulated device I/O.</p>
+    <section class="panel">
+      <div class="selectors">
+        <label>Execution strategy<select id="strategy"><option value="baseline">Existing implementation (baseline)</option><option value="fresh">1 · Fresh reads per TOGGLE</option><option value="desired">2 · Desired-state TOGGLE</option><option value="coalesce">3 · Refresh + coalesce + verify</option></select></label>
+        <label>Batching window<select id="window"><option value="0">0 ms · pending requests only</option><option value="25">25 ms</option><option value="50">50 ms</option><option value="100">100 ms</option></select></label>
+      </div>
+      <div class="actions"><button id="reset" disabled>Start / reset experiment</button><button id="export" disabled>Save results JSON</button><button id="keep" disabled>Keep comparison row</button><span id="client"></span></div>
+      <p id="current">Connecting…</p>
+      <p id="policy" class="note"></p>
+      <p class="note">Reset sets all devices OFF and clears history. Reads take 50 ms, writes 200 ms, confirmations 50 ms. Reset is unavailable while commands or observations are running.</p>
+    </section>
+    <details id="comparisons"><summary>Saved comparisons in this window</summary><p class="note">Keep a settled run before resetting. Rows are measured snapshots, kept only until this page closes. Compare the same commands and latency settings; exported JSON contains the full trace.</p><div class="table-wrap"><table><thead><tr><th>Strategy / window</th><th>Commands in acceptance order</th><th>Read / write / confirm delays</th><th>Reads / applied writes</th><th>Verified convergence</th></tr></thead><tbody id="comparison-rows"></tbody></table></div></details>
+    <p id="connection" role="status" aria-live="polite">Connecting to the simulator…</p>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section class="panel" aria-label="Submit commands">
+      <h2>Send your own requests</h2>
+      <div class="selectors">
+        <label>Target<select id="target"><option value="desk">Desk</option><option value="bedside">Bedside</option><option value="porch">Porch · independent of Bedroom</option><option value="room:Bedroom">Bedroom · Desk + Bedside</option></select></label>
+        <label>Concurrent toggle burst<select id="burst"><option>1</option><option>2</option><option>3</option><option>10</option><option>100</option></select></label>
+      </div>
+      <div class="actions"><button data-action="on" disabled>ON</button><button data-action="off" disabled>OFF</button><button data-action="toggle" disabled>TOGGLE</button><button id="send-burst" disabled>Send toggle burst</button></div>
+      <form id="mixed-form"><label for="mixed">Mixed burst · comma-separated ON, OFF, TOGGLE</label><div class="mixed-row"><input id="mixed" value="on, toggle" maxlength="1500" required><button id="send-mixed" disabled>Send mixed burst</button></div></form>
+      <p class="note">A burst starts every HTTP request without waiting for a receipt. Read the server’s actual order below; network arrival can differ from the typed order. You can also send requests from the other window while a write is in flight.</p>
+      <p id="receipt">No requests from this window yet.</p>
+    </section>
+    <section aria-label="Simulated devices"><h2>Device truth, observations and intent</h2><div id="devices" class="device-grid"></div>
+      <div class="actions"><button id="observe" disabled>Read all devices now</button><button id="reconcile" disabled>Reconcile desired state</button></div>
+      <p class="note">External switches change device truth without updating reported or desired state. Observations share device locks with commands. At idle, a successful observation adopts external state unless an unresolved command is preserving intent. There is no background polling in this experiment.</p>
+    </section>
+    <section aria-label="Measurements"><h2>Measured work</h2><div id="metrics" class="metrics"></div>
+      <p class="note">Counts exclude initialization. Reads include confirmations. Acceptance measures the server handler through queue insertion; the receipt above measures this browser’s round trip. Completion includes queuing and verification. Convergence is the last verified settlement since the first accepted request after reset, including gaps between requests; an observation can become stale after an external change.</p>
+    </section>
+    <section><h2>Acceptance order and logical transitions</h2><p id="activity"></p>
+      <p class="note">Coalesced commands contribute to a batch’s final state; their intermediate states were not individually executed. A room toggle turns all members OFF only when all are ON, otherwise all ON.</p>
+      <div class="table-wrap"><table><thead><tr><th>Server order / source</th><th>Command</th><th>Logical transition</th><th>Status / physical work</th><th>Accepted</th><th>Acceptance</th><th>Completion</th></tr></thead><tbody id="history"></tbody></table></div>
+    </section>
+    <section><h2>Physical batches</h2><div id="batches"></div></section>
+    <details><summary>Three useful live comparisons</summary><ol>
+      <li>Reset in fresh mode and send two Desk toggles. Repeat with coalescing and a 100 ms window. Both finish OFF; the coalesced pair can use zero writes.</li>
+      <li>Reset, externally switch Desk ON, then send TOGGLE without reading first. Fresh mode turns it OFF; desired mode toggles its still-OFF intent to ON.</li>
+      <li>Set Desk’s write delay to 2,000 ms. Send Bedroom ON in Window A, Desk OFF in Window B, then Porch ON. Porch can finish while Bedroom is still running; Desk OFF must wait for the conflicting room command.</li>
+    </ol></details>
+  </main>
+  <script src="/js/experiments.js"></script>
+</body>
+</html>

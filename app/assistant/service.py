@@ -32,6 +32,7 @@ class AssistantService:
         if command is not None and command.tool in {
             "set_device",
             "set_room",
+            "toggle_room",
             "set_all",
         }:
             # The command scheduler owns accepted work; other assistant requests
@@ -94,9 +95,11 @@ class AssistantService:
             "schedule": self.get_schedule,
             "free_time": self.find_free_time,
             "devices": self.get_devices,
+            "offline_devices": self.get_offline_devices,
             "device_state": self.device_action,
             "set_device": self.device_action,
             "set_room": self.room_action,
+            "toggle_room": self.room_action,
             "set_all": self.all_devices_action,
         }
         response = await tools[command.tool](command)
@@ -365,6 +368,33 @@ class AssistantService:
             data={"devices": [self.device_data(d) for d in devices]},
         )
 
+    async def get_offline_devices(self, command):
+        devices = [device for device in self.devices.list_states() if not device.online]
+        return AssistantResponse(
+            status="ok",
+            text=(
+                "Last known offline devices:\n"
+                + "\n".join(f"{d.name} ({d.id})" for d in devices)
+            )
+            if devices
+            else "No devices are currently reported offline.",
+            data={"devices": [self.device_data(d) for d in devices]},
+        )
+
+    def matching_devices(self, target):
+        target = normalize(target)
+        devices = self.devices.list_states()
+        matches = [d for d in devices if normalize(d.id) == target]
+        if not matches:
+            matches = [
+                d
+                for d in devices
+                if target in {normalize(d.name), normalize(f"{d.room or ''} {d.name}")}
+            ]
+        if not matches and target.startswith("the "):
+            matches = [d for d in devices if normalize(d.name) == target[4:]]
+        return matches
+
     async def room_action(self, command):
         target = normalize(command.target)
         devices = [
@@ -387,16 +417,37 @@ class AssistantService:
             for device in self.devices.list_states()
             if "switch" in device.capabilities
         ]
+        label = "All devices"
+        if command.exclude is not None:
+            matches = self.matching_devices(command.exclude)
+            if len(matches) != 1:
+                return AssistantResponse(
+                    status="clarification",
+                    text="Name exactly one device to leave unchanged. Nothing changed.",
+                    choices=[
+                        Choice(
+                            label=f"{d.name} — {d.room or 'No room'} ({d.id})",
+                            message=f"Turn off everything except {d.id}",
+                        )
+                        for d in matches
+                    ],
+                )
+            excluded = matches[0]
+            devices = [device for device in devices if device.id != excluded.id]
+            label = f"All devices except {excluded.name}"
         if not devices:
             return AssistantResponse(
                 status="clarification",
                 text="No devices support on/off. Nothing changed.",
             )
-        return await self.group_action(command, devices, "All devices")
+        return await self.group_action(command, devices, label)
 
     async def group_action(self, command, devices, label, *, room=None):
+        toggle = command.tool == "toggle_room"
         handle = self.devices.submit_command(
-            [device.id for device in devices], "on" if command.on else "off"
+            [device.id for device in devices],
+            "toggle" if toggle else "on" if command.on else "off",
+            **({"room_toggle": True} if toggle else {}),
         )
         record = await handle.wait()
         names = {device.id: device.name for device in devices}
@@ -406,7 +457,7 @@ class AssistantService:
                 "name": names[outcome.device_id],
                 "status": "ok" if outcome.status == "completed" else "error",
                 "text": (
-                    f"{names[outcome.device_id]} is {'ON' if command.on else 'OFF'}."
+                    f"{names[outcome.device_id]} is {'ON' if outcome.state.on else 'OFF'}."
                     if outcome.status == "completed"
                     else f"Couldn't confirm {names[outcome.device_id]}'s state. Check it before retrying."
                 ),
@@ -415,7 +466,13 @@ class AssistantService:
         ]
         confirmed = sum(result["status"] == "ok" for result in results)
         state = "ON" if command.on else "OFF"
-        text = f"{label}: {confirmed} of {len(devices)} devices confirmed {state}."
+        text = f"{label}: {confirmed} of {len(devices)} devices confirmed" + (
+            " after toggle." if toggle else f" {state}."
+        )
+        if toggle:
+            text += "\n" + "\n".join(
+                result["text"] for result in results if result["status"] == "ok"
+            )
         failures = [result["text"] for result in results if result["status"] != "ok"]
         if failures:
             text += "\n" + "\n".join(failures)
@@ -425,24 +482,14 @@ class AssistantService:
             data={
                 "command_id": handle.id,
                 **({"room": room} if room is not None else {}),
-                "on": command.on,
+                **({"action": "toggle"} if toggle else {"on": command.on}),
                 "confirmed": confirmed,
                 "devices": results,
             },
         )
 
     async def device_action(self, command):
-        target = normalize(command.target)
-        devices = self.devices.list_states()
-        matches = [d for d in devices if normalize(d.id) == target]
-        if not matches:
-            matches = [
-                d
-                for d in devices
-                if target in {normalize(d.name), normalize(f"{d.room or ''} {d.name}")}
-            ]
-        if not matches and target.startswith("the "):
-            matches = [d for d in devices if normalize(d.name) == target[4:]]
+        matches = self.matching_devices(command.target)
         if not matches:
             return AssistantResponse(
                 status="clarification",

@@ -10,9 +10,11 @@ ToolName = Literal[
     "schedule",
     "free_time",
     "devices",
+    "offline_devices",
     "device_state",
     "set_device",
     "set_room",
+    "toggle_room",
     "set_all",
 ]
 
@@ -46,6 +48,7 @@ class Command(BaseModel):
     tool: ToolName
     target: str | None = Field(default=None, min_length=1, max_length=200)
     on: bool | None = None
+    exclude: str | None = Field(default=None, min_length=1, max_length=200)
     period: Period = "today"
     minutes: int = Field(default=60, ge=1, le=480)
 
@@ -56,13 +59,15 @@ class Command(BaseModel):
             "location": set(),
             "weather": {"period"},
             "devices": set(),
+            "offline_devices": set(),
             "next_event": {"target"},
             "schedule": {"period"},
             "free_time": {"period", "minutes"},
             "device_state": {"target"},
             "set_device": {"target", "on"},
             "set_room": {"target", "on"},
-            "set_all": {"on"},
+            "toggle_room": {"target"},
+            "set_all": {"on", "exclude"},
         }[self.tool]
         if self.model_fields_set - {"tool"} - allowed:
             raise ValueError("Arguments do not match the selected tool")
@@ -76,10 +81,15 @@ class Command(BaseModel):
             "this weekend",
         }:
             raise ValueError("Free time requires a single-day window")
-        if self.tool in {"device_state", "set_device", "set_room"} and not self.target:
+        if (
+            self.tool in {"device_state", "set_device", "set_room", "toggle_room"}
+            and not self.target
+        ):
             raise ValueError("A configured device or room target is required")
         if self.tool in {"set_device", "set_room", "set_all"} and self.on is None:
             raise ValueError("An explicit on/off state is required")
+        if self.exclude is not None and self.on is not False:
+            raise ValueError("Exceptions require an explicit OFF command")
         return self
 
 

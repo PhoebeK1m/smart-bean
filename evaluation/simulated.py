@@ -13,6 +13,7 @@ class SimulatedDevice(SmartDevice):
     ):
         super().__init__(id, id, ["switch"], room)
         self.on = initial
+        self.online = True
         self.writes: list[bool] = []
         self.random = random.Random(seed)
         self.write_delay = write_delay
@@ -35,8 +36,8 @@ class SimulatedDevice(SmartDevice):
             room=self.room,
             type="mock",
             capabilities=["switch"],
-            online=True,
-            on=self.on,
+            online=self.online,
+            on=self.on if self.online else None,
         )
 
     async def get_state(self):
@@ -46,8 +47,9 @@ class SimulatedDevice(SmartDevice):
 
     async def _write(self, on):
         await self._delay(self.write_delay)
-        self.writes.append(on)
-        self.on = on
+        if self.online:
+            self.writes.append(on)
+            self.on = on
         return self.snapshot()
 
     async def turn_on(self):

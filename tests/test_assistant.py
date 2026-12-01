@@ -517,7 +517,7 @@ async def test_all_devices_empty_is_not_success(assistant):
     [
         "Don't turn off all devices",
         "Could you not turn on the lights",
-        "Turn off all devices except Desk Lamp",
+        "Turn off all devices except Missing Lamp",
         "Turn off all lights tomorrow",
         "Turn off all devices and turn on Desk Lamp",
         "Turn everything off if I leave",

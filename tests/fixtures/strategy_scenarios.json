@@ -1,0 +1,11 @@
+[
+  {"name": "single_toggle", "actions": ["toggle"], "repeat": 1, "final": true, "ideal_writes": 1},
+  {"name": "two_toggles", "actions": ["toggle"], "repeat": 2, "final": false, "ideal_writes": 0},
+  {"name": "three_toggles", "actions": ["toggle"], "repeat": 3, "final": true, "ideal_writes": 1},
+  {"name": "ten_toggles", "actions": ["toggle"], "repeat": 10, "final": false, "ideal_writes": 0},
+  {"name": "hundred_toggles", "actions": ["toggle"], "repeat": 100, "final": false, "ideal_writes": 0},
+  {"name": "on_off", "actions": ["on", "off"], "repeat": 1, "final": false, "ideal_writes": 0},
+  {"name": "on_toggle", "actions": ["on", "toggle"], "repeat": 1, "final": false, "ideal_writes": 0},
+  {"name": "toggle_on", "actions": ["toggle", "on"], "repeat": 1, "final": true, "ideal_writes": 1},
+  {"name": "mixed", "actions": ["on", "off", "toggle", "toggle", "on"], "repeat": 1, "final": true, "ideal_writes": 1}
+]

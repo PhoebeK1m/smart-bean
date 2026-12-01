@@ -1,0 +1,60 @@
+main { max-width: 1100px; padding-top: 16px; }
+h1 { font-size: clamp(25px, 4vw, 34px); letter-spacing: -1px; margin: 6px 0 10px; }
+.eyebrow { margin: 0 0 6px; font-size: 10px; }
+.intro { font-size: 14px; margin: 8px 0 14px; }
+.live-heading, .live-toolbar, .history-heading, .device-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.window-label { min-width: 130px; font-size: 13px; }
+.live-toolbar { justify-content: flex-start; flex-wrap: wrap; }
+.live-toolbar a { font-weight: 650; }
+#connection { font-size: 13px; color: var(--green); }
+#connection.failed, .outcome.failed { color: #914021; }
+#assistant-form { border: 1px solid var(--line); padding: 14px; border-radius: 14px; margin: 16px 0; }
+#assistant-form > label { font-weight: 650; }
+.command-input { display: flex; gap: 8px; margin-top: 10px; }
+.command-input input { min-width: 0; width: 100%; padding: 12px; font: inherit; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); }
+#send { background: var(--green); color: white; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.suggestions button { font-size: 12px; padding: 6px 9px; }
+#reply { white-space: pre-line; font-size: 14px; margin-bottom: 0; }
+.room-controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.room-control { flex: 1; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.room-control strong { display: block; }
+.power-actions { display: flex; gap: 6px; margin-top: 10px; }
+.power-actions button { padding: 7px 12px; font-size: 14px; }
+.simulator-devices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.simulator-device { padding: 16px; background: #eee8dd; border: 1px solid transparent; border-radius: 12px; }
+.simulator-device.on { border-color: var(--green); }
+.device-heading { align-items: flex-start; }
+.device-heading strong { font-size: 19px; }
+.device-power { font-size: 12px; padding: 4px 8px; border-radius: 20px; background: var(--paper); white-space: nowrap; }
+.on .device-power { background: var(--green); color: white; }
+.offline .device-power { color: #914021; }
+.device-room, .device-pending { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.device-pending { min-height: 18px; }
+.simulation-settings { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; font-size: 12px; }
+.simulation-settings label { display: block; }
+.simulation-settings select { padding: 6px; font-size: 13px; }
+.online-label { margin-bottom: 8px; }
+.history { margin-top: 20px; }
+#room-conflict { padding: 14px; border: 1px solid var(--green); border-radius: 14px; margin: 16px 0; }
+#room-conflict h2 { margin: 0 0 6px; }
+#room-conflict p { font-size: 13px; margin: 8px 0; }
+.conflict-controls { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.conflict-controls label { flex: 1; min-width: 140px; font-size: 13px; }
+.conflict-controls select { padding: 8px; }
+#send-conflict { background: var(--green); color: white; }
+#conflict-result { font-weight: 650; }
+.history-heading h2 { margin: 0; }
+#activity { font-size: 12px; color: var(--muted); }
+#history { padding: 0; list-style: none; max-height: 480px; overflow-y: auto; border-top: 1px solid var(--line); }
+#history li { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.receipt-title { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.receipt-meta, .receipt-outcomes { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.receipt-status { font-weight: 650; }
+.running { color: var(--green); }
+.queued { color: #8a612e; }
+.receipt-id { font-family: monospace; font-size: 11px; overflow-wrap: anywhere; }
+.rehearsal { border-top: 1px solid var(--line); margin-top: 24px; font-size: 14px; }
+.rehearsal li { margin: 10px 0; }
+@media (max-width: 750px) { .simulator-devices { grid-template-columns: 1fr; } .simulator-device { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; } .simulation-settings { grid-column: 2; grid-row: 1 / 5; border: 0; margin: 0; padding: 0; } }
+@media (max-width: 420px) { .live-heading { align-items: flex-start; } .window-label { min-width: 105px; } h1 { font-size: 32px; } .receipt-title { flex-wrap: wrap; } }

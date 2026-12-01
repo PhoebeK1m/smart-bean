@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bean · Live shared home</title>
+  <link rel="stylesheet" href="/css/demo.css">
+  <link rel="stylesheet" href="/css/live.css">
+</head>
+<body>
+  <header><a href="/">← Dashboard</a><a href="/experiments.html">Compare toggle strategies</a><a href="/demo.html">Run the repeatable check</a></header>
+  <main>
+    <div class="live-heading">
+      <div><p class="eyebrow">BEAN / SHARED SIMULATED HOME</p><h1>Two windows. One home.</h1></div>
+      <label class="window-label">You are<select id="client"><option>Window A</option><option>Window B</option></select></label>
+    </div>
+    <p class="intro">Choose your own commands. Both windows control the same devices and see the same command history.</p>
+    <div class="live-toolbar"><a id="open-peer" href="/live.html?client=B" target="_blank" rel="noopener">Open Window B ↗</a><button id="reset" disabled>Reset devices</button></div>
+    <p class="note">Reset sets every simulated device OFF, online, with a 200 ms delay. It keeps command history and waits for you to finish pending work.</p>
+    <p id="connection" role="status" aria-live="polite">Connecting to the isolated simulator…</p>
+    <section id="room-conflict" aria-label="Competing room commands">
+      <h2>Two requests. The same room.</h2>
+      <p>Submit ON and a conflicting command without waiting for either receipt. The server decides their acceptance order.</p>
+      <div class="conflict-controls">
+        <label>Room<select id="conflict-room"></select></label>
+        <label>Competing commands<select id="conflict-action"><option value="toggle">ON + TOGGLE</option><option value="off">ON + OFF</option></select></label>
+        <button id="send-conflict" disabled>Submit both requests</button>
+      </div>
+      <p id="conflict-result" role="status" aria-live="polite">If ON is accepted first, the pair ends OFF. If ON is accepted second, it ends ON. Watch the actual order below.</p>
+      <p class="note">Both requests come from this window. The other window sees their shared results and can also submit room commands. A longer write delay makes the queued conflict easier to see.</p>
+    </section>
+    <form id="assistant-form">
+      <label for="message">Tell Bean what to do</label>
+      <div class="command-input"><input id="message" maxlength="500" required placeholder="Turn off everything except Porch" autocomplete="off"><button id="send" disabled>Send</button></div>
+      <div class="suggestions" aria-label="Command examples"><button type="button" data-message="Toggle bedroom lights">Toggle bedroom lights</button><button type="button" data-message="Which devices are offline?">Which devices are offline?</button><button type="button" data-message="Turn off everything except Porch">Everything off except Porch</button></div>
+      <p id="reply" role="status" aria-live="polite">Type a command or choose an example to edit.</p>
+    </form>
+    <section aria-label="Rooms"><div id="rooms" class="room-controls"></div></section>
+    <section aria-label="Simulated devices"><div id="live-devices" class="simulator-devices"></div></section>
+    <section class="history">
+      <div class="history-heading"><h2>Shared command history</h2><span id="activity">No commands yet</span></div>
+      <p class="note">Ordered by server acceptance. Wait and execution times come from the backend; execution includes device-lock waiting and confirmation. Window labels identify this demo’s clients, not user accounts.</p>
+      <ol id="history"><li class="empty">Send a command in either window to see it here.</li></ol>
+    </section>
+    <details class="rehearsal"><summary>Try these live</summary><ol>
+      <li><strong>Same-room conflict:</strong> choose Bedroom and ON + TOGGLE or ON + OFF, then submit both requests. Both are sent before either receipt is awaited. The later accepted command determines the final state.</li>
+      <li><strong>Independent devices:</strong> set Desk’s delay to 3 seconds. Send Desk ON here, then Porch ON in the other window. Porch can finish first.</li>
+      <li><strong>Conflicting targets:</strong> send Bedroom ON, then Desk OFF while the room is pending. If accepted in that order, Desk ends OFF and Bedside ON.</li>
+      <li><strong>Two room toggles:</strong> reset, set Desk’s delay to 3 seconds, then toggle Bedroom from each window. Starting uniformly OFF, both devices finish OFF.</li>
+      <li><strong>A partial failure:</strong> take Bedside offline, then send Bedroom ON. Desk succeeds and Bedside reports a failure.</li>
+    </ol><p class="note">A mixed room toggles to all ON, then all OFF. Two room toggles do not restore a mixed starting pattern. Simulated timing does not establish physical-device reliability.</p></details>
+  </main>
+  <script src="/js/room-conflict.js"></script>
+  <script src="/js/live-page.js"></script>
+</body>
+</html>

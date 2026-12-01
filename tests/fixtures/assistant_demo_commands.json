@@ -1,0 +1,60 @@
+[
+  {
+    "message": "Toggle bedroom lights",
+    "initial": {"desk": false, "bedside": false, "porch": false},
+    "expected": {"desk": true, "bedside": true, "porch": false},
+    "written": ["bedside", "desk"],
+    "status": "ok"
+  },
+  {
+    "message": "Please toggle room Bedroom",
+    "initial": {"desk": true, "bedside": false, "porch": true},
+    "expected": {"desk": true, "bedside": true, "porch": true},
+    "written": ["bedside", "desk"],
+    "status": "ok"
+  },
+  {
+    "message": "Toggle bedroom lights",
+    "initial": {"desk": true, "bedside": true, "porch": false},
+    "expected": {"desk": false, "bedside": false, "porch": false},
+    "written": ["bedside", "desk"],
+    "status": "ok"
+  },
+  {
+    "message": "Turn off everything except Porch",
+    "initial": {"desk": true, "bedside": true, "porch": true},
+    "expected": {"desk": false, "bedside": false, "porch": true},
+    "written": ["bedside", "desk"],
+    "status": "ok"
+  },
+  {
+    "message": "Turn off all devices except Porch",
+    "initial": {"desk": true, "bedside": true, "porch": false},
+    "expected": {"desk": false, "bedside": false, "porch": false},
+    "written": ["bedside", "desk"],
+    "status": "ok"
+  },
+  {
+    "message": "Turn off everything except Missing",
+    "initial": {"desk": true, "bedside": true, "porch": true},
+    "expected": {"desk": true, "bedside": true, "porch": true},
+    "written": [],
+    "status": "clarification"
+  },
+  {
+    "message": "Turn off everything except Porch tomorrow",
+    "initial": {"desk": true, "bedside": true, "porch": true},
+    "expected": {"desk": true, "bedside": true, "porch": true},
+    "written": [],
+    "status": "clarification"
+  },
+  {
+    "message": "Which devices are offline?",
+    "initial": {"desk": true, "bedside": false, "porch": true},
+    "offline": ["bedside"],
+    "expected": {"desk": true, "bedside": false, "porch": true},
+    "written": [],
+    "reported": ["bedside"],
+    "status": "ok"
+  }
+]

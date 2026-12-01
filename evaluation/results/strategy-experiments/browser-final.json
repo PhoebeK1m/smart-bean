@@ -1,0 +1,54 @@
+{
+  "two_independent_contexts": true,
+  "variants": [
+    {
+      "strategy": "baseline",
+      "window_ms": 0,
+      "metrics": {
+        "reads": 4,
+        "confirmation_reads": 2,
+        "write_attempts": 2,
+        "applied_writes": 2,
+        "confirmed_convergence_ms": 606.8455419735983
+      }
+    },
+    {
+      "strategy": "fresh",
+      "window_ms": 0,
+      "metrics": {
+        "reads": 4,
+        "confirmation_reads": 2,
+        "write_attempts": 2,
+        "applied_writes": 2,
+        "confirmed_convergence_ms": 608.7294159224257
+      }
+    },
+    {
+      "strategy": "desired",
+      "window_ms": 0,
+      "metrics": {
+        "reads": 2,
+        "confirmation_reads": 2,
+        "write_attempts": 2,
+        "applied_writes": 2,
+        "confirmed_convergence_ms": 504.9614169402048
+      }
+    },
+    {
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "metrics": {
+        "reads": 2,
+        "confirmation_reads": 1,
+        "write_attempts": 0,
+        "applied_writes": 0,
+        "confirmed_convergence_ms": 202.28883298113942
+      }
+    }
+  ],
+  "external_change_difference": true,
+  "room_device_order": true,
+  "independent_device_concurrency": true,
+  "reset_while_busy_rejected": true,
+  "javascript_errors": []
+}

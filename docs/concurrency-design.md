@@ -138,6 +138,32 @@ its ID in normal results. It no longer rejects independent device requests merel
 because another assistant device command is running. Non-device assistant work
 retains its existing busy handling. Voice microphone/session behavior is unchanged.
 
+## Live demonstration follow-up
+
+The interactive simulator uses the same manager, scheduler, structured commands,
+and assistant service as the application. Its separate page refreshes every
+200 ms and shows observed command records from both windows. Simulator controls
+change adapter availability and delay under device ownership; reset rejects active
+work. They are only mounted by `evaluation.demo`, never the physical backend.
+
+The alternative was to rely on the existing fixed macro and its final PASS labels.
+The live check instead sends a slow Desk command from Window A and a fast Porch
+command from Window B, then compares backend start/end times and state in both
+browser contexts. Porch finished while Desk was still executing. A Bedroom ON
+followed by Desk OFF also finished in acceptance order with Desk OFF and Bedside
+ON. Accepted: interactive controls plus observable shared history. Retained: the
+macro for repeatable checks. Rejected: treating simulated delays as a measurement
+of physical-device latency. Reproduction is in `scripts/check_live_demo.py`.
+
+The assistant extension uses three explicit forms: room toggle, offline query,
+and global OFF with exactly one excluded device. Exclusions resolve by the same
+ID/name rules as individual commands before any work is submitted. Unknown and
+ambiguous exclusions return clarification without a write. Room toggles submit
+one protected room decision. Offline queries report cached observations and make
+no writes. Compound, delayed, conditional, and multi-exclusion requests remain
+outside the grammar. The manual fixture file and mutation check distinguish exact
+target selection from merely plausible final state.
+
 ## Limits of the evidence
 
 Single process/event loop only; no cross-worker or distributed synchronization.

@@ -3,7 +3,9 @@
 import asyncio
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable, Iterable
+from contextvars import ContextVar
 from dataclasses import dataclass, field
+from time import monotonic
 from typing import Literal
 from uuid import uuid4
 
@@ -12,6 +14,9 @@ from pydantic import BaseModel, Field
 from app.schemas import DeviceState
 
 Status = Literal["queued", "running", "completed", "failed", "cancelled"]
+command_source: ContextVar[str] = ContextVar(
+    "command_source", default="API / dashboard"
+)
 
 
 class DeviceOutcome(BaseModel):
@@ -28,6 +33,11 @@ class CommandRecord(BaseModel):
     sequence: int
     action: str
     device_ids: list[str]
+    source: str = "API / dashboard"
+    # Monotonic seconds within this backend process, never browser timestamps.
+    accepted_at: float = Field(default_factory=monotonic)
+    started_at: float | None = None
+    finished_at: float | None = None
     status: Status = "queued"
     error: str | None = None
     cancellation_requested: bool = False
@@ -98,6 +108,7 @@ class CommandScheduler:
             sequence=self._sequence,
             action=action,
             device_ids=targets,
+            source=command_source.get(),
             results=[DeviceOutcome(device_id=id) for id in targets],
         )
         handle = CommandHandle(record, asyncio.get_running_loop().create_future())
@@ -116,6 +127,18 @@ class CommandScheduler:
             return handle.snapshot()
         record = self._history.get(command_id)
         return record.model_copy(deep=True) if record is not None else None
+
+    def records(self, limit: int = 100) -> list[CommandRecord]:
+        """Bounded snapshots of recent history and every active command."""
+        records = [*self._history.values(), *(h._record for h in self._active.values())]
+        records.sort(key=lambda record: record.sequence)
+        active = set(self._active)
+        recent = {record.id for record in records[-limit:]} if limit > 0 else set()
+        return [
+            record.model_copy(deep=True)
+            for record in records
+            if record.id in active | recent
+        ]
 
     def cancel(self, command_id: str) -> bool:
         handle = self._active.get(command_id)
@@ -147,6 +170,7 @@ class CommandScheduler:
                 self._unfinished(record, "cancelled", "cancelled")
                 return
             record.status = "running"
+            record.started_at = monotonic()
             work = asyncio.create_task(operation(record))
             cancel_waiter = asyncio.create_task(handle._cancel.wait())
             done, _ = await asyncio.wait(
@@ -184,6 +208,7 @@ class CommandScheduler:
             if cancel_waiter is not None:
                 cancel_waiter.cancel()
                 await asyncio.gather(cancel_waiter, return_exceptions=True)
+            record.finished_at = monotonic()
             self._active.pop(handle.id, None)
             for id in record.device_ids:
                 if self._tails.get(id) is handle._done:

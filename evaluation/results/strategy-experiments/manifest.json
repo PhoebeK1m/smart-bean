@@ -1,0 +1,30 @@
+{
+  "hardware-first.json": {
+    "sha256": "f77eb8f1b27ce5071c6a09f3548263cef8589f9c593998f999f6bc9b993c8bce"
+  },
+  "hardware-repeat.json": {
+    "sha256": "9ed3ec7148ce2ebc1ed8ab1b7f0747fd1eae7463bcafd25b5e62f6f9ec2a98a5"
+  },
+  "browser-first.json": {
+    "sha256": "6d03cfb0ce415d47ee642408595c603be4886c0d480fafc8e38bf9e15dc7ece6"
+  },
+  "browser-final.json": {
+    "sha256": "b354980d3f488f349d1fb989ca14fe9284e20318f99fc6110106ab5e5cf18c2b"
+  },
+  "simulation-fast.json.gz": {
+    "sha256": "5016559f2690243f869975874afe608a9e4faa8433c2fe786c60da4015ce06c2",
+    "uncompressed_sha256": "d3da22c6e2178614217cec7ab185609dfeeddf8ff5ba6fff48ef0854ec238a73",
+    "trials": 210
+  },
+  "simulation-fast.json": {
+    "sha256": "1b32e7a23d775f5dc6cb128897893292f7243cc784223f72527c3a76c71c9d75"
+  },
+  "simulation-demo.json.gz": {
+    "sha256": "559c2fa2230a369e29bb1d61842b6699ad29a2534a149b7e0410906a4ab0b2b4",
+    "uncompressed_sha256": "010ddf24764e0c9f0ef60bb82db51314bb97efda04e91753742d8780f12eb6fc",
+    "trials": 21
+  },
+  "simulation-demo.json": {
+    "sha256": "ffe382eabf826b972f4b574a43ba02db993195da2e5420568fe4313eee64da08"
+  }
+}
