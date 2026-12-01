@@ -188,6 +188,10 @@ windows agreed, and reset during a command was rejected. No JavaScript errors.
 
 ## Actual device observations
 
+These initial baseline-only observations are followed by a
+[matched ordered/coalesced Tuya experiment](tuya-strategy-experiment.md),
+with repeated 2/3/4/5-toggle hardware and simulation workloads.
+
 With permission, the existing local Bean backend controlled the supplied Tuya
 `light`. Starting ON, it executed OFF, ON, then two concurrently submitted
 TOGGLE requests, and verified the original ON state afterward.

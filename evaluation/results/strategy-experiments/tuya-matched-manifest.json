@@ -1,0 +1,31 @@
+{
+  "implementation_commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+  "baseline_commit": "c363b8c83da85affa4e8170f1f73ba5dfda46634",
+  "source_sha256": {
+    "evaluation/compare_hardware_strategies.py": "e42b4275f435724ce8a65063960a7cb231eaf0f8b48f2b6a7aaa2eadade66cb9",
+    "evaluation/strategies.py": "e0b8c77644ff6384080f28d25d3edc05e25d69fe7a2d03f83faefb3fee2012fb",
+    "evaluation/experiment_device.py": "c83fbedf3bbff2e70b4f650ac11c8bb5250e1e36cbe7f2914e1bbf9bff9002e8",
+    "evaluation/experiment_api.py": "9ec3d0f11e92bcff7e3b277541d34712c72abd1f8b682ebda17aa956d3a23cb0",
+    "app/devices/manager.py": "d4af2975beab6f9898a1d7a66ca15795f47d96b1dc83c1f48b221fdda9f8a8b3",
+    "app/devices/scheduler.py": "9c112df3d84b4f45a8e5189c92c5240051a7317c643d303837750c8dd3f12ece",
+    "app/devices/tuya.py": "b1d580ea9108d2defc3ae7a256e7abe3618fad52c9502914b7d17410658f6459"
+  },
+  "files": {
+    "tuya-matched.json": {
+      "sha256": "fcf0993c232c540f635d597819010e1dba9eb27ee5d998d097202384e4503bb9",
+      "bytes": 2297829
+    },
+    "tuya-matched-summary.json": {
+      "sha256": "ee9f17b404d20b4adfce5f0d480da698af0fea0d42e807dcadb21cd8de1b63ee",
+      "bytes": 34718
+    },
+    "tuya-matched-events.jsonl": {
+      "sha256": "073d15652a14c095826a0aa39d561d2c2ac6ca5377f51a078137531f6420ba53",
+      "bytes": 221122
+    }
+  },
+  "hardware_trials": 100,
+  "simulation_trials": 100,
+  "restored": true,
+  "reproduction": "docs/tuya-strategy-experiment.md"
+}

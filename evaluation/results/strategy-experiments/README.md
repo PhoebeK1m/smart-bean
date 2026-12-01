@@ -42,3 +42,13 @@ Both browser reports describe the simulator. They are not evidence of physical
 hardware behavior. The final report's comparison-row check is enforced by
 `scripts/check_strategy_demo.py`; the report itself records the broader browser
 outcomes. All 231 simulation trials reported the expected final state.
+
+## Matched Tuya follow-up
+
+See [the hardware comparison](../../../docs/tuya-strategy-experiment.md) for
+100 hardware and 100 matched simulation trials, reproduction commands, and
+measurement definitions. `tuya-matched.json` contains full command, batch, and
+I/O traces; `tuya-matched-summary.json` contains graph-ready aggregate rows;
+`tuya-matched-events.jsonl` contains raw timed I/O events keyed by trial.
+These follow-up artifacts have their own `tuya-matched-manifest.json`; the
+original bundle manifest remains a record of the earlier experiment.
