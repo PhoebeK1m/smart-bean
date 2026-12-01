@@ -4,9 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=800, initial-scale=1, user-scalable=no">
   <title>Bean</title>
-  <link rel="stylesheet" href="/css/style.css?v=connection-demo-1">
+  <link rel="stylesheet" href="/css/style.css?v=bean-night-1">
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+    <defs>
+      <filter id="bean-night-color" color-interpolation-filters="sRGB">
+        <feFlood flood-color="var(--fg)" />
+        <feComposite in2="SourceAlpha" operator="in" />
+      </filter>
+    </defs>
+  </svg>
   <div id="viewport">
     <div id="screen">
       <header class="top-row">

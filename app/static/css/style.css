@@ -423,6 +423,10 @@ body {
   pointer-events: none;
 }
 
+:root[data-theme="dark"] .footer-mascot {
+  filter: url("#bean-night-color");
+}
+
 #assistant-wake-indicator {
   margin-left: auto;
   margin-right: 110px;
