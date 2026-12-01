@@ -3,10 +3,68 @@
 import os
 
 from fastapi import APIRouter, HTTPException, Request, Response
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.devices.onboarding import CATALOG_PATH, load_catalog
 
 router = APIRouter(prefix="/api/device-setup", tags=["device setup"])
+
+
+class DiscoveryRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    user_code: str = Field(min_length=1, max_length=128)
+    age: str | None = Field(default=None, max_length=256)
+
+
+def setup_service(request: Request):
+    service = getattr(request.app.state, "device_setup", None)
+    if (
+        service is None
+        or getattr(request.app.state, "discovery_catalog_path", CATALOG_PATH) is None
+    ):
+        raise HTTPException(403, "Physical-device setup is unavailable in this app")
+    return service
+
+
+@router.post("/discovery", status_code=202)
+async def start_discovery(payload: DiscoveryRequest, request: Request):
+    service = setup_service(request)
+    try:
+        service.start(payload.user_code, payload.age or None)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from None
+    return dict(service.status)
+
+
+@router.get("/discovery")
+async def discovery_status(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return dict(setup_service(request).status)
+
+
+@router.delete("/discovery")
+async def cancel_discovery(request: Request):
+    service = setup_service(request)
+    await service.close()
+    return dict(service.status)
+
+
+@router.post("/import")
+async def import_results(request: Request):
+    service = setup_service(request)
+    if service.busy:
+        raise HTTPException(
+            409, "Wait for discovery to finish before reloading results"
+        )
+    try:
+        count = await service.import_results()
+    except Exception:
+        raise HTTPException(
+            503,
+            "Could not load discovered devices. Check SOPS/age and with-secrets setup, then retry.",
+        ) from None
+    return {"count": count}
 
 
 @router.get("/discovered")

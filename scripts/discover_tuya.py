@@ -1,12 +1,13 @@
-"""Discover with Tuya Local Bridge; save only encrypted keys and print Bean config.
+"""Discover with Tuya Local Bridge; save encrypted keys and merge Bean devices.
 
 Run from the project directory:
     uv run --extra discovery python scripts/discover_tuya.py --age AGE_RECIPIENT
 No Home Assistant or Tuya developer credentials are needed. This command does
-not add devices to Bean or send switch commands.
+not send switch commands. Existing names, rooms, and power datapoints are kept.
 """
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -15,7 +16,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from app.devices.onboarding import CATALOG_PATH, save_catalog
+from app.config import DEVICES_CONFIG_PATH, DEVICES_EXAMPLE_CONFIG_PATH
+from app.devices.manager import load_device_configs, save_device_configs
+from app.devices.onboarding import CATALOG_PATH, merge_discovered_configs, save_catalog
 from app.devices.tuya_broadcast import (
     BroadcastTarget,  # noqa: F401 - preserve the discovery helper interface
     active_broadcast_targets,  # noqa: F401
@@ -43,6 +46,7 @@ def sops(args: list[str], data: str | None = None) -> str:
             capture_output=True,
             env=env,
             check=True,
+            timeout=20,
         )
     except FileNotFoundError:
         raise RuntimeError(
@@ -66,6 +70,14 @@ def encrypt(keys: dict[str, str], recipient: str | None) -> str:
         "--filename-override",
         str(KEYS_FILE),
     ]
+    # Reuse the recipients on the encrypted file for subsequent UI/CLI runs.
+    if not recipient and KEYS_FILE.exists():
+        recipients = [
+            line.split("=", 1)[1].strip()
+            for line in KEYS_FILE.read_text().splitlines()
+            if line.startswith("sops_age__list_") and "__map_recipient=" in line
+        ]
+        recipient = ",".join(recipients) or None
     if recipient:
         args.extend(["--age", recipient])
     return sops(args, json.dumps(keys))
@@ -127,7 +139,11 @@ def main() -> None:
     parser.add_argument(
         "--seconds", type=int, default=18, help="LAN scan duration, 1–60 seconds"
     )
+    parser.add_argument("--ui", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.ui:
+        options = json.loads(sys.stdin.readline())
+        args.age = options.get("age")
     if not 1 <= args.seconds <= 60:
         parser.error("--seconds must be between 1 and 60")
 
@@ -154,6 +170,18 @@ def main() -> None:
     encrypt(old_keys, args.age)
 
     def show_qr(challenge):
+        if args.ui:
+            from qrcode.image.svg import SvgPathImage
+
+            qr = qrcode.make(challenge.payload, image_factory=SvgPathImage)
+            emit(
+                {
+                    "status": "waiting",
+                    "qr": "data:image/svg+xml;base64,"
+                    + base64.b64encode(qr.to_string()).decode("ascii"),
+                }
+            )
+            return
         print(
             "Scan this QR with the Smart Life app and approve the login.",
             file=sys.stderr,
@@ -163,12 +191,16 @@ def main() -> None:
         qr.make(fit=True)
         qr.print_ascii(out=sys.stderr, invert=True)
 
-    user_code = input(
-        "Smart Life → Me → Settings → Account and Security → User Code: "
+    user_code = (
+        options["user_code"]
+        if args.ui
+        else input("Smart Life → Me → Settings → Account and Security → User Code: ")
     ).strip()
     if not user_code:
         parser.error("User Code is required")
     token = login_interactive(user_code, show_qr)
+    if args.ui:
+        emit({"status": "scanning"})
     # No path: the bridge keeps login tokens in memory and does not save them.
     session = TuyaCloudSession(token)
     cloud = session.devices()
@@ -181,20 +213,35 @@ def main() -> None:
     )
     entries, keys = bean_entries(result.matched)
     if not entries:
+        if args.ui:
+            emit({"status": "empty"})
+            return
         print(
             "No usable matches. Check the Smart Life account and local network; no files changed."
         )
         return
     save_keys(encrypt({**old_keys, **keys}, args.age))
     save_catalog(entries, CATALOG_PATH)
+    if args.ui:
+        # The running server owns devices.json and its live adapters. It imports
+        # these results under the same locks as device commands and UI edits.
+        emit({"status": "complete"})
+        return
+    configs = load_device_configs(
+        DEVICES_CONFIG_PATH
+        if DEVICES_CONFIG_PATH.exists()
+        else DEVICES_EXAMPLE_CONFIG_PATH
+    )
+    updated, _ = merge_discovered_configs(configs, entries)
+    save_device_configs(updated, DEVICES_CONFIG_PATH)
     print(
         "Keys saved encrypted in secrets/tuya.env. Existing keys were preserved.",
         file=sys.stderr,
     )
     print(
-        "Restart Bean with with-secrets secrets/tuya.env -- uv run uvicorn app.main:app. "
-        "Then open BEAN → DEVICES → + ADD DEVICE and choose a discovered device. "
-        "A private local catalog was saved; keys are never included in it.",
+        "Devices saved in config/devices.json. Open BEAN → DEVICES → + ADD DEVICE "
+        "and tap RELOAD DISCOVERY RESULTS to load them into the running dashboard "
+        "without restarting. Choose a discovered device to edit its name and room.",
         file=sys.stderr,
     )
     print(
@@ -202,6 +249,10 @@ def main() -> None:
         file=sys.stderr,
     )
     print(json.dumps(entries, indent=2))
+
+
+def emit(event: dict) -> None:
+    print(json.dumps(event), flush=True)
 
 
 if __name__ == "__main__":

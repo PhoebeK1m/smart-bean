@@ -824,6 +824,8 @@ body {
 .connection-help code { overflow-wrap: anywhere; }
 .connection-help ol { padding-left: 18px; }
 .connection-help summary { cursor: pointer; }
+#discovery-qr { display: block; width: 220px; max-width: 100%; height: auto; margin: 10px auto; background: white; }
+#discovery-qr[hidden] { display: none; }
 .manage-device-connection { font-size: 11px; color: var(--muted); }
 
 .tuya-fields {

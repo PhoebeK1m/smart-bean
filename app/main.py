@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.devices.manager import DeviceManager
+from app.devices.setup_service import DeviceSetupService
 from app.integrations.calendar import CalendarClient
 from app.integrations.weather import WeatherClient
 from app.routers import (
@@ -30,6 +31,7 @@ PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.device_manager = DeviceManager()
+    app.state.device_setup = DeviceSetupService(app.state.device_manager)
     app.state.weather_client = WeatherClient(
         latitude=settings.bean_latitude,
         longitude=settings.bean_longitude,
@@ -62,6 +64,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        await app.state.device_setup.close()
         await app.state.device_manager.stop_polling()
 
 

@@ -142,7 +142,23 @@
           <form id="add-device-form" hidden>
             <div id="device-form-title" class="section-label">Add Device</div>
             <div id="device-discovery-picker" class="connection-help">
-              <p>Pair the light in Smart Life first. After running Bean's discovery setup, choose it here to fill in its connection details.</p>
+              <p>Pair the light in Smart Life and keep Bean on the same Wi-Fi. Discover devices here, or reload results from terminal setup.</p>
+              <div class="form-row">
+                <label for="discovery-user-code">Smart Life User Code</label>
+                <input id="discovery-user-code" type="text" autocomplete="off" placeholder="Me → Settings → Account and Security">
+              </div>
+              <details>
+                <summary>First-time encryption setup</summary>
+                <p>The Bean computer needs discovery support, SOPS/age, and with-secrets installed. Enter your existing public age recipient if encryption is not configured yet. Later scans reuse the saved recipient.</p>
+                <div class="form-row">
+                  <label for="discovery-age">Public age recipient (optional)</label>
+                  <input id="discovery-age" type="text" autocomplete="off" placeholder="age1…">
+                </div>
+              </details>
+              <button id="discovery-start" class="manage-edit-btn" type="button">DISCOVER DEVICES</button>
+              <button id="discovery-cancel" class="manage-edit-btn" type="button" hidden>CANCEL DISCOVERY</button>
+              <img id="discovery-qr" alt="Scan with Smart Life and approve login" hidden>
+              <p id="discovery-progress" role="status" aria-live="polite"></p>
               <div class="form-row">
                 <label for="discovered-device">Discovered device</label>
                 <select id="discovered-device"><option value="">Enter details manually</option></select>
@@ -153,9 +169,9 @@
                 <summary>First-time connection setup</summary>
                 <ol>
                   <li>Connect the light to Wi-Fi with Smart Life. Keep Bean on the same local network.</li>
-                  <li>On the computer running Bean, run <code>uv run --extra discovery python scripts/discover_tuya.py</code> and approve the Smart Life QR login. This needs your existing SOPS/age setup; see the README if it is not installed.</li>
-                  <li>Restart Bean with <code>with-secrets secrets/tuya.env -- uv run uvicorn app.main:app --port 8000</code>, then reload the results above.</li>
-                  <li>Choose the device, give it a name and room, then save. Saving checks its connection without switching its power.</li>
+                  <li>Enter your Smart Life User Code above, tap DISCOVER DEVICES, then scan and approve the QR code in Smart Life.</li>
+                  <li>Discovered devices are saved automatically. Choose one below to set its name, room, and power datapoint, then save and check.</li>
+                  <li>Terminal discovery still works: <code>uv run --extra discovery python scripts/discover_tuya.py</code>. Afterwards tap RELOAD DISCOVERY RESULTS here; no restart is needed.</li>
                 </ol>
               </details>
             </div>

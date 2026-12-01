@@ -167,3 +167,83 @@ test("an older discovery response cannot replace newer connection suggestions", 
   context.selectDiscoveredDevice();
   assert.equal(get("field-address").value, "192.0.2.20");
 });
+
+test("browser discovery submits login then loads automatically saved devices", async () => {
+  const { context, get, requests } = setup(plug);
+  get("discovery-user-code").value = " user-code ";
+  get("discovery-age").value = "age1public";
+  context.fetch = async (url, options) => {
+    requests.push({ url, options });
+    const result = url.endsWith("/discovered")
+      ? { available: true, devices: [{ ...plug, configured_id: plug.id, key_available: true }] }
+      : options?.method === "POST" ? { status: "starting" } : { status: "complete", count: 1 };
+    return { ok: true, json: async () => result };
+  };
+  await context.startDiscovery();
+  assert.deepEqual(JSON.parse(requests[0].options.body), { user_code: "user-code", age: "age1public" });
+  assert.equal(requests[0].url, "/api/device-setup/discovery");
+  assert.equal(get("discovery-user-code").value, "");
+  assert.equal(get("discovery-qr").hidden, true);
+  assert.equal(get("discovery-start").disabled, false);
+  assert.match(get("discovery-progress").textContent, /1 device\(s\) saved/);
+  assert.match(get("discovered-device").children.at(-1).textContent, /saved — edit/);
+});
+
+test("selecting an automatically saved device edits its preserved settings", async () => {
+  const { context, get, requests } = setup(plug);
+  context.fetch = async (url, options) => {
+    requests.push({ url, options });
+    const result = url.endsWith("/discovered")
+      ? { available: true, devices: [{ ...plug, name: "Factory name", switch_dps: 1, configured_id: plug.id }] }
+      : url.endsWith("/discovery") ? { status: "idle" } : plug;
+    return { ok: true, json: async () => result };
+  };
+  await context.showAddForm();
+  get("discovered-device").value = "0";
+  await context.selectDiscoveredDevice();
+  assert.equal(get("device-form-title").textContent, "Edit Device");
+  assert.equal(get("field-name").value, plug.name);
+  assert.equal(get("field-room").value, plug.room);
+  assert.equal(get("field-switch-dps").value, 20);
+  assert.equal(requests.at(-1).url, "/api/devices/plug/config");
+});
+
+test("reload imports terminal results and restores controls after failure", async () => {
+  const { context, get, requests } = setup(plug);
+  context.fetch = async (url, options) => {
+    requests.push({ url, options });
+    return { ok: false, json: async () => ({ detail: "Could not load encrypted keys" }) };
+  };
+  await context.reloadDiscoveredDevices();
+  assert.equal(requests[0].url, "/api/device-setup/import");
+  assert.equal(requests[0].options.method, "POST");
+  assert.match(get("discovery-message").textContent, /encrypted keys/);
+  assert.equal(get("discovery-reload").disabled, false);
+});
+
+test("closing the form prevents a late QR response from reappearing", async () => {
+  const { context, get } = setup(plug);
+  let release;
+  context.fetch = () => new Promise((resolve) => { release = resolve; });
+  const pending = context.pollDiscovery();
+  context.hideAddForm();
+  release({ ok: true, json: async () => ({ status: "waiting", qr: "data:image/svg+xml;base64,QR" }) });
+  await pending;
+  assert.equal(get("discovery-qr").hidden, true);
+  assert.equal(get("discovery-qr").src, "");
+});
+
+test("cancel removes the QR code and allows another scan", async () => {
+  const { context, get, requests } = setup(plug);
+  context.showDiscoveryStatus({ status: "waiting", qr: "data:image/svg+xml;base64,QR" });
+  assert.equal(get("discovery-qr").hidden, false);
+  context.fetch = async (url, options) => {
+    requests.push({ url, options });
+    return { ok: true, json: async () => ({ status: "cancelled" }) };
+  };
+  await context.cancelDiscovery();
+  assert.equal(requests[0].options.method, "DELETE");
+  assert.equal(get("discovery-qr").hidden, true);
+  assert.equal(get("discovery-qr").src, "");
+  assert.equal(get("discovery-start").disabled, false);
+});

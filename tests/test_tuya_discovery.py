@@ -1,3 +1,4 @@
+import io
 import json
 import shutil
 import socket
@@ -78,6 +79,9 @@ def encryption(tmp_path, monkeypatch):
     monkeypatch.setattr(
         discover_tuya, "CATALOG_PATH", tmp_path / "config" / "discovered.json"
     )
+    monkeypatch.setattr(
+        discover_tuya, "DEVICES_CONFIG_PATH", tmp_path / "config" / "devices.json"
+    )
     return recipient
 
 
@@ -153,6 +157,95 @@ def test_discovery_merges_keys_without_persisting_session(
     catalog = json.loads(discover_tuya.CATALOG_PATH.read_text())
     assert catalog["devices"][0]["dev_id"] == "test123"
     assert "new-secret-key" not in discover_tuya.CATALOG_PATH.read_text()
+    configs = json.loads(discover_tuya.DEVICES_CONFIG_PATH.read_text())
+    assert any(entry.get("dev_id") == "test123" for entry in configs)
+    assert "new-secret-key" not in discover_tuya.DEVICES_CONFIG_PATH.read_text()
+
+    # Rerunning discovery refreshes connection details without discarding edits.
+    saved = next(entry for entry in configs if entry.get("dev_id") == "test123")
+    saved.update(name="Reading lamp", room="Study", switch_dps=20)
+    discover_tuya.DEVICES_CONFIG_PATH.write_text(json.dumps(configs))
+    scan.return_value = [
+        models.LanDevice(id="test123", ip="192.168.1.51", version="3.5")
+    ]
+    discover_tuya.main()
+    again = json.loads(discover_tuya.DEVICES_CONFIG_PATH.read_text())
+    assert len(again) == len(configs)
+    assert next(entry for entry in again if entry.get("dev_id") == "test123") == {
+        **saved,
+        "address": "192.168.1.51",
+    }
+
+
+def test_subsequent_encryption_reuses_saved_age_recipient(encryption):
+    discover_tuya.save_keys(
+        discover_tuya.encrypt({"BEAN_TUYA_KEY_TEST": "old-key"}, encryption)
+    )
+    discover_tuya.save_keys(
+        discover_tuya.encrypt({"BEAN_TUYA_KEY_TEST": "new-key"}, None)
+    )
+    assert decrypt_keys() == {"BEAN_TUYA_KEY_TEST": "new-key"}
+
+
+async def test_backend_loads_keys_through_with_secrets_without_plaintext_files(
+    encryption,
+):
+    from app.devices.setup_service import load_encrypted_keys
+
+    if not shutil.which("with-secrets"):
+        pytest.skip("with-secrets is needed for the consumer round-trip")
+    keys = {"BEAN_TUYA_KEY_TEST": "fake$#=test_key12"}
+    discover_tuya.save_keys(discover_tuya.encrypt(keys, encryption))
+    assert await load_encrypted_keys(discover_tuya.KEYS_FILE, set(keys)) == keys
+    assert list(discover_tuya.KEYS_FILE.parent.iterdir()) == [discover_tuya.KEYS_FILE]
+
+
+def test_ui_worker_emits_qr_and_saves_catalog_without_writing_live_config(
+    encryption, monkeypatch, capsys
+):
+    cloud = pytest.importorskip("tuya_local_bridge.cloud")
+    discovery = pytest.importorskip("tuya_local_bridge.discovery")
+    models = pytest.importorskip("tuya_local_bridge.models")
+    session = Mock()
+    session.devices.return_value = [
+        models.CloudDevice(id="test123", name="Lamp", local_key="new-secret-key")
+    ]
+    monkeypatch.setattr(cloud, "TuyaCloudSession", Mock(return_value=session))
+
+    def login(user_code, show_qr):
+        assert user_code == "test-user-code"
+        show_qr(SimpleNamespace(payload="test-qr-payload"))
+        return {"access_token": "fake-token"}
+
+    monkeypatch.setattr(cloud, "login_interactive", login)
+    monkeypatch.setattr(
+        discovery,
+        "scan",
+        lambda seconds: [
+            models.LanDevice(id="test123", ip="192.168.1.50", version="3.5")
+        ],
+    )
+    monkeypatch.setattr(sys, "argv", ["discover_tuya", "--ui"])
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(
+            json.dumps(
+                {
+                    "user_code": "test-user-code",
+                    "age": encryption,
+                }
+            )
+        ),
+    )
+    discover_tuya.main()
+    output = capsys.readouterr()
+    events = [json.loads(line) for line in output.out.splitlines()]
+    assert [event["status"] for event in events] == ["waiting", "scanning", "complete"]
+    assert events[0]["qr"].startswith("data:image/svg+xml;base64,")
+    assert "new-secret-key" not in output.out + output.err
+    assert discover_tuya.CATALOG_PATH.exists()
+    assert not discover_tuya.DEVICES_CONFIG_PATH.exists()
 
 
 def test_failed_encryption_does_not_overwrite_existing_keys(encryption):

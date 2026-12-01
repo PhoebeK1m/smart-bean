@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 from contextlib import AsyncExitStack
 from pathlib import Path
 from uuid import uuid4
@@ -8,6 +9,7 @@ from uuid import uuid4
 from app.config import DEVICES_CONFIG_PATH, DEVICES_EXAMPLE_CONFIG_PATH, settings
 from app.devices.base import SmartDevice
 from app.devices.mock import MockDevice
+from app.devices.onboarding import merge_discovered_configs
 from app.devices.scheduler import (
     CommandHandle,
     CommandRecord,
@@ -258,6 +260,71 @@ class DeviceManager:
             raise ValueError(
                 "This Tuya device is already configured. Edit its existing entry."
             )
+
+    async def import_discovered(
+        self, entries: list[dict], *, keys: dict[str, str]
+    ) -> None:
+        """Save discovery and replace adapters under their existing command locks."""
+        physical_ids = {entry["dev_id"] for entry in entries}
+        targets = {
+            entry["id"]: self._locks[entry["id"]]
+            for entry in self._configs
+            if entry.get("type") == "tuya"
+            and entry.get("dev_id") in physical_ids
+            and entry["id"] in self._locks
+        }
+        async with AsyncExitStack() as stack:
+            for device_id in sorted(targets):
+                await stack.enter_async_context(targets[device_id])
+            async with self._config_lock:
+                # An add/remove/edit during lock acquisition must not bypass the
+                # ownership of a newly installed adapter.
+                current = {
+                    entry["id"]: self._locks[entry["id"]]
+                    for entry in self._configs
+                    if entry.get("type") == "tuya"
+                    and entry.get("dev_id") in physical_ids
+                    and entry["id"] in self._locks
+                }
+                if current != targets:
+                    raise ValueError("Devices changed during discovery; reload results")
+                path = self._config_path or DEVICES_CONFIG_PATH
+                configs = load_device_configs(path) if path.exists() else self._configs
+                updated, imported = merge_discovered_configs(configs, entries)
+                replacements = {}
+                previous_keys = {name: os.environ.get(name) for name in keys}
+                try:
+                    # No suspension between key replacement, adapter creation and
+                    # commit. On failure the old adapters keep their old keys.
+                    os.environ.update(keys)
+                    for entry in imported:
+                        device_id = entry["id"]
+                        if device_id in self._devices and device_id not in targets:
+                            raise ValueError(
+                                "Device configuration changed; reload Bean"
+                            )
+                        device = self._make_device(entry, register=False)
+                        if device is not None:
+                            replacements[device_id] = device
+                    save_device_configs(updated, self._config_path)
+                except BaseException:
+                    for name, value in previous_keys.items():
+                        if value is None:
+                            os.environ.pop(name, None)
+                        else:
+                            os.environ[name] = value
+                    raise
+                self._configs = updated
+                for device_id, device in replacements.items():
+                    old_resolver = self._resolvers.pop(device_id, None)
+                    if old_resolver is not None:
+                        old_resolver.close()
+                    self._resolvers[device_id] = device._resolver
+                    self._devices[device_id] = device
+                    self._locks.setdefault(device_id, asyncio.Lock())
+                    self._publish(device, self._unknown(device, "Checking connection…"))
+        # A slow/unreachable device must not hold up saving the other matches.
+        # Normal polling and the UI's CHECK action observe the new adapters.
 
     async def update_device(self, device_id: str, changes: dict) -> DeviceState:
         lock = self._locks[device_id]

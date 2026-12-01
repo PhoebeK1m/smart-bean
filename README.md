@@ -327,14 +327,19 @@ Tuya connection details in a prefilled form. Saving preserves its Bean ID,
 updates the configuration, and refreshes its status without switching power.
 Existing mock devices allow name and room edits only.
 
-The add-device form configures real **Tuya** devices. Run the discovery
-command below, restart Bean with its encrypted keys, then choose the device from
-the **Discovered device** picker. It fills in the name, device ID, LAN IP, key
-variable, protocol, and default power datapoint. Manual entry remains available.
-The form includes first-time setup steps, the last discovery time, and a warning
-when the current backend has not loaded the selected key. Already-added devices
-are labeled in the picker; a second entry for the same Tuya ID is rejected so
-commands cannot bypass per-device ordering through duplicate Bean IDs.
+The add-device form configures real **Tuya** devices. Enter your Smart Life
+**User Code**, tap **DISCOVER DEVICES**, then scan and approve the QR code in
+Smart Life. Bean shows login/scan progress and saves usable matches automatically
+to `config/devices.json`, loading their encrypted keys into the running backend.
+Choose a saved device in the **Discovered device** picker to edit its name, room,
+and power datapoint. Existing names, rooms, power datapoints, and devices absent
+from a scan are preserved. Discovery never switches power.
+
+Terminal discovery remains available. After running the command below, tap
+**RELOAD DISCOVERY RESULTS** to import its results and keys into the running
+dashboard without restarting. Manual entry remains available. The picker shows
+the last discovery time; saved devices open their existing editor instead of
+creating another entry for the same physical device.
 
 **SAVE & CHECK** saves the configuration and reads the device without switching
 it. Every saved device also has a **CHECK** action: retry its current connection
@@ -692,16 +697,28 @@ dashboard shows a flat, ungrouped grid, same as before this field existed.
 The optional `discovery` extra pins
 [`Vortitron/tuya-local-bridge`](https://github.com/Vortitron/tuya-local-bridge)
 to a tested source revision. Its QR login retrieves local keys and its LAN
-scanner matches addresses by device ID. Discovery runs once during setup;
+scanner matches addresses by device ID. Discovery runs when requested;
 the running dashboard uses TinyTuya without cloud calls. The separate
 `make-all/tuya-local` Home Assistant integration is not used.
 
 1. Pair the plug/lamp in Smart Life first. Run discovery on the same LAN as
    the devices, without guest-network isolation. In Smart Life, find **Me →
    Settings → Account and Security → User Code**.
-2. Have `sops`, your existing age key, and `with-secrets` available. From the
-   Bean project directory run (replace the placeholder with your **public**
-   age recipient):
+2. Have `sops`, your existing age key, and `with-secrets` available. For discovery
+   in the UI, start Bean with the optional discovery dependencies:
+
+   ```bash
+   uv run --extra discovery uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
+
+   Open **BEAN → DEVICES → + ADD DEVICE**, enter the User Code, and tap
+   **DISCOVER DEVICES**. If encryption is not configured, expand **First-time
+   encryption setup** and enter your existing public age recipient. Scan the QR
+   in Smart Life and approve. Keep the page open to follow progress, or reopen
+   the form to resume; **CANCEL DISCOVERY** stops the worker.
+
+   The original terminal command also works (replace the placeholder with your
+   **public** age recipient):
 
    ```bash
    uv run --extra discovery python scripts/discover_tuya.py --age YOUR_AGE_PUBLIC_RECIPIENT
@@ -711,34 +728,38 @@ the running dashboard uses TinyTuya without cloud calls. The separate
    with `age-keygen`, you can also read it with
    `age-keygen -y ~/.config/sops/age/keys.txt`. Do not generate a replacement
    private key. If this project's `.sops.yaml` or `SOPS_AGE_RECIPIENTS` already
-   specifies the recipient, omit `--age`.
+   specifies the recipient, omit `--age`. Subsequent scans can also reuse the
+   recipient from the existing encrypted Tuya key file.
 3. Enter the User Code, scan the terminal QR using Smart Life, and approve.
    The bridge listens for broadcasts for 18 seconds. It reports matched,
    cloud-only, and LAN-only counts. Only matches with a key and a recognized
    protocol are usable; cloud-only devices may be offline or on another
    subnet, while LAN-only devices may belong to another account or lack a
    usable cloud key.
-4. The helper saves keys encrypted in `secrets/tuya.env` and prints non-secret
-   Bean entries with `dev_id`, `address`, `local_key_env`, and `version`. It also
+4. Discovery saves keys encrypted in `secrets/tuya.env`; the terminal helper also
+   prints non-secret Bean entries. Both flows merge usable matches into
+   `config/devices.json` by physical device ID, updating addresses, protocol
+   versions, and key references while keeping existing IDs, names, rooms,
+   power datapoints, and unmatched devices. Discovery also
    writes the picker catalog to ignored `config/discovered_devices.json`, with
    a discovery timestamp and allowlisted connection fields, never raw keys. The
    login session stays in memory. Re-running merges refreshed keys with
-   existing keys, so devices absent from a scan are not lost. It neither
-   edits `config/devices.json` nor switches any device.
-5. Restart Bean with the keys injected into its environment:
+   existing keys, so devices absent from a scan are not lost. No switch commands
+   are sent. A scan with no usable matches leaves previous files unchanged.
+5. UI discovery imports the saved devices and keys immediately. After terminal
+   discovery, tap **RELOAD DISCOVERY RESULTS** in the form to do the same without
+   restarting Bean. Keys are loaded through `with-secrets` into process memory;
+   neither the API nor the catalog returns plaintext keys. On later server
+   starts, inject the keys as usual so saved devices connect immediately:
 
    ```bash
    with-secrets secrets/tuya.env -- \
-     uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+     uv run --extra discovery uvicorn app.main:app --host 0.0.0.0 --port 8000
    ```
 
-6. Open **BEAN → DEVICES → + ADD DEVICE**. Choose the discovered device,
-   verify its name/room and power datapoint, then **SAVE & CHECK**. Use
-   **RELOAD DISCOVERY RESULTS** if setup finished while the form was open.
-   The **Key variable** is the printed
-   `BEAN_TUYA_KEY_…` name, not the secret. Alternatively, append selected
-   printed entries to the existing config list and restart Bean; do not
-   replace the entire list if you want to keep existing devices.
+6. Choose a saved device in the picker, verify its name/room and power datapoint,
+   then **SAVE & CHECK**. The **Key variable** is the printed `BEAN_TUYA_KEY_…`
+   name, not the secret. Already-saved devices open their existing editor.
 
 Start with one plug and test on/off. Bean supports one boolean power
 datapoint per configured device: the default is `1`, but some lamps use
@@ -746,8 +767,9 @@ datapoint per configured device: the default is `1`, but some lamps use
 documented mapping and set **Power datapoint** accordingly. Brightness,
 color, battery sensors, and hub sub-devices are not implemented here.
 
-If a device is re-paired, run discovery again to refresh the key and restart
-Bean. If its address changes, Bean attempts local rediscovery automatically.
+If a device is re-paired, run discovery again in the UI, or run the terminal
+command and reload its results in the UI to refresh the key without a restart.
+If its address changes, Bean attempts local rediscovery automatically.
 Missing injected keys leave devices visible but offline.
 Old Home Assistant entity entries must be replaced with the new Tuya fields;
 there is no automatic mapping from an entity ID to a physical device ID.

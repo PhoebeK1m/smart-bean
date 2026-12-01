@@ -1,5 +1,6 @@
 """Allowlisted discovery suggestions; local keys never enter this catalog."""
 
+import hashlib
 import json
 import os
 import tempfile
@@ -16,6 +17,7 @@ CATALOG_PATH = CONFIG_DIR / "discovered_devices.json"
 
 
 class DiscoveredDevice(DeviceCreateRequest):
+    id: str | None = None
     type: Literal["tuya"] = "tuya"
     dev_id: str = Field(min_length=1)
     address: str = Field(min_length=1)
@@ -25,6 +27,53 @@ class DiscoveredDevice(DeviceCreateRequest):
 class DiscoveryCatalog(BaseModel):
     discovered_at: datetime
     devices: list[DiscoveredDevice] = Field(max_length=256)
+
+
+def merge_discovered_configs(
+    configs: list[dict], entries: list[dict]
+) -> tuple[list[dict], list[dict]]:
+    """Merge by physical ID, preserving customization and devices absent in a scan."""
+    updated = [dict(config) for config in configs]
+    imported = []
+    for raw in entries:
+        device = DiscoveredDevice.model_validate(raw)
+        matches = [
+            config
+            for config in updated
+            if config.get("type") == "tuya" and config.get("dev_id") == device.dev_id
+        ]
+        if len(matches) > 1:
+            raise ValueError("A discovered Tuya device has duplicate configurations")
+        if matches:
+            entry = matches[0]
+            for field in ("address", "local_key_env", "version"):
+                entry[field] = getattr(device, field)
+        else:
+            base = "tuya-" + hashlib.sha256(device.dev_id.encode()).hexdigest()[:16]
+            device_id = base
+            used = {config.get("id") for config in updated}
+            suffix = 2
+            while device_id in used:
+                device_id = f"{base}-{suffix}"
+                suffix += 1
+            entry = device.model_dump(
+                include={
+                    "name",
+                    "type",
+                    "capabilities",
+                    "room",
+                    "dev_id",
+                    "address",
+                    "local_key_env",
+                    "version",
+                    "switch_dps",
+                }
+            )
+            entry["id"] = device_id
+            updated.append(entry)
+        if entry not in imported:
+            imported.append(entry)
+    return updated, imported
 
 
 def save_catalog(entries: list[dict], path: Path) -> None:

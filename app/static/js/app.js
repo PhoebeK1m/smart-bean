@@ -589,6 +589,9 @@
   let formSaving = false;
   let discoveredDevices = [];
   let discoveryRequestId = 0;
+  let discoveryPollTimer = null;
+  let discoveryPollId = 0;
+  let discoveryBusy = false;
   const connectionChecks = new Set();
 
   function setManageMessage(text, isError) {
@@ -619,7 +622,8 @@
     resetAddForm();
     document.getElementById("manage-add-toggle").hidden = true;
     document.getElementById("add-device-form").hidden = false;
-    await loadDiscoveredDevices();
+    const loaded = await loadDiscoveredDevices();
+    if (loaded && editingDeviceId === null && !document.getElementById("add-device-form").hidden) await pollDiscovery();
   }
 
   async function loadDiscoveredDevices() {
@@ -634,6 +638,8 @@
       const data = await response.json();
       if (requestId !== formRequestId || discoveryId !== discoveryRequestId || editingDeviceId !== null) return;
       discoveredDevices = data.devices;
+      document.getElementById("discovery-start").disabled = !data.available || discoveryBusy;
+      document.getElementById("discovery-reload").disabled = !data.available || discoveryBusy;
       select.innerHTML = "";
       const manual = document.createElement("option");
       manual.value = "";
@@ -642,32 +648,143 @@
       for (const [index, device] of discoveredDevices.entries()) {
         const option = document.createElement("option");
         option.value = String(index);
-        option.textContent = `${device.name} · ${device.address}${device.configured_id ? " · already added" : ""}`;
-        option.disabled = !!device.configured_id;
+        option.textContent = `${device.name} · ${device.address}${device.configured_id ? " · saved — edit" : ""}`;
         select.appendChild(option);
       }
       const scanned = data.discovered_at ? new Date(data.discovered_at).toLocaleString() : "";
       message.textContent = !data.available ? "Physical-device setup is unavailable in the simulated demo." :
         discoveredDevices.length ? `Last discovery: ${scanned}. Choose a device, then verify its name and room.` :
         "No discovery results yet. Follow the first-time setup steps below, or enter details manually.";
+      return true;
     } catch (error) {
       if (requestId === formRequestId && discoveryId === discoveryRequestId) message.textContent = "Could not load discovery results. Retry, or enter the connection details manually.";
     }
   }
 
-  function selectDiscoveredDevice() {
+  async function selectDiscoveredDevice() {
     const value = document.getElementById("discovered-device").value;
     if (value === "" || formSaving) return;
     const device = discoveredDevices[Number(value)];
-    if (!device || device.configured_id) return;
+    if (!device) return;
+    if (device.configured_id) {
+      await showEditForm(device.configured_id);
+      return;
+    }
     document.getElementById("field-name").value = device.name;
     for (const [field, key] of [["dev-id", "dev_id"], ["address", "address"], ["key-env", "local_key_env"], ["version", "version"], ["switch-dps", "switch_dps"]]) {
       document.getElementById(`field-${field}`).value = device[key];
     }
     document.getElementById("discovery-message").textContent = device.key_available ?
       "Connection details filled in. Verify the power datapoint for your model (often 1 or 20), then save and check." :
-      "Bean has not loaded this device's key. Restart it with the encrypted-key command in the setup steps before saving.";
+      "Bean has not loaded this device's key. Tap RELOAD DISCOVERY RESULTS to load saved devices and keys without restarting.";
     document.getElementById("field-room").focus();
+  }
+
+  async function reloadDiscoveredDevices() {
+    if (discoveryBusy || formSaving) return;
+    const requestId = formRequestId;
+    const button = document.getElementById("discovery-reload");
+    button.disabled = true;
+    document.getElementById("discovery-message").textContent = "Loading saved devices and encrypted keys…";
+    try {
+      const response = await fetch("/api/device-setup/import", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Could not load saved devices.");
+      state.deviceMutation = (state.deviceMutation || 0) + 1;
+      await refreshDevices();
+      if (requestId === formRequestId) await loadDiscoveredDevices();
+    } catch (error) {
+      if (requestId === formRequestId) document.getElementById("discovery-message").textContent = error.message;
+    } finally {
+      button.disabled = discoveryBusy;
+    }
+  }
+
+  function showDiscoveryStatus(result) {
+    discoveryBusy = ["starting", "waiting", "scanning", "saving"].includes(result.status);
+    document.getElementById("discovery-start").disabled = discoveryBusy;
+    document.getElementById("discovery-reload").disabled = discoveryBusy;
+    document.getElementById("discovery-cancel").hidden = !discoveryBusy;
+    const qr = document.getElementById("discovery-qr");
+    qr.hidden = result.status !== "waiting";
+    qr.src = result.status === "waiting" ? result.qr : "";
+    const messages = {
+      idle: "", starting: "Preparing Smart Life login…",
+      waiting: "Scan this QR code with Smart Life and approve the login.",
+      scanning: "Login approved. Scanning the local network…",
+      saving: "Saving discovered devices and loading encrypted keys…",
+      complete: `${result.count || 0} device(s) saved. Choose a device below to set its name and room.`,
+      empty: "No usable devices found. Check the Smart Life account, device power, and Wi-Fi, then try again. Previous results have been kept.",
+      cancelled: "Discovery cancelled.", error: result.message || "Discovery failed. Please try again.",
+    };
+    document.getElementById("discovery-progress").textContent = messages[result.status] || "";
+  }
+
+  async function pollDiscovery() {
+    clearTimeout(discoveryPollTimer);
+    const pollId = ++discoveryPollId;
+    const requestId = formRequestId;
+    try {
+      const response = await fetch("/api/device-setup/discovery", { cache: "no-store" });
+      if (response.status === 403) return;
+      if (!response.ok) throw new Error("Could not read discovery status");
+      const result = await response.json();
+      if (pollId !== discoveryPollId || requestId !== formRequestId) return;
+      showDiscoveryStatus(result);
+      if (discoveryBusy) discoveryPollTimer = setTimeout(pollDiscovery, 1500);
+      else if (result.status === "complete") {
+        state.deviceMutation = (state.deviceMutation || 0) + 1;
+        await refreshDevices();
+        if (requestId === formRequestId) await loadDiscoveredDevices();
+      }
+    } catch (error) {
+      if (pollId !== discoveryPollId || requestId !== formRequestId) return;
+      document.getElementById("discovery-progress").textContent = "Connection interrupted; retrying discovery status…";
+      discoveryPollTimer = setTimeout(pollDiscovery, 3000);
+    }
+  }
+
+  async function startDiscovery() {
+    if (discoveryBusy || formSaving) return;
+    const userCode = document.getElementById("discovery-user-code").value.trim();
+    if (!userCode) {
+      document.getElementById("discovery-progress").textContent = "Enter the User Code from Smart Life → Me → Settings → Account and Security.";
+      return;
+    }
+    const requestId = formRequestId;
+    clearTimeout(discoveryPollTimer);
+    discoveryPollId += 1;
+    showDiscoveryStatus({ status: "starting" });
+    try {
+      const response = await fetch("/api/device-setup/discovery", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_code: userCode, age: document.getElementById("discovery-age").value.trim() || null }),
+      });
+      const result = await response.json();
+      if (requestId !== formRequestId) return;
+      if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Could not start discovery.");
+      document.getElementById("discovery-user-code").value = "";
+      await pollDiscovery();
+    } catch (error) {
+      if (requestId === formRequestId) showDiscoveryStatus({ status: "error", message: error.message });
+    }
+  }
+
+  async function cancelDiscovery() {
+    clearTimeout(discoveryPollTimer);
+    discoveryPollId += 1;
+    const requestId = formRequestId;
+    try {
+      const response = await fetch("/api/device-setup/discovery", { method: "DELETE" });
+      if (!response.ok) throw new Error("Could not cancel discovery. Reload its status and try again.");
+      const result = await response.json();
+      if (requestId === formRequestId) showDiscoveryStatus(result);
+    } catch (error) {
+      if (requestId === formRequestId) {
+        document.getElementById("discovery-progress").textContent = error.message;
+        discoveryPollTimer = setTimeout(pollDiscovery, 1500);
+      }
+    }
   }
 
   async function checkDeviceConnection(id) {
@@ -696,6 +813,10 @@
   }
 
   function hideAddForm() {
+    clearTimeout(discoveryPollTimer);
+    discoveryPollId += 1;
+    document.getElementById("discovery-qr").hidden = true;
+    document.getElementById("discovery-qr").src = "";
     formRequestId += 1;
     editingDeviceId = null;
     document.getElementById("add-device-form").hidden = true;
@@ -936,7 +1057,9 @@
     document.getElementById("manage-add-toggle").addEventListener("click", showAddForm);
     document.getElementById("form-cancel").addEventListener("click", hideAddForm);
     document.getElementById("add-device-form").addEventListener("submit", onAddDeviceSubmit);
-    document.getElementById("discovery-reload").addEventListener("click", loadDiscoveredDevices);
+    document.getElementById("discovery-reload").addEventListener("click", reloadDiscoveredDevices);
+    document.getElementById("discovery-start").addEventListener("click", startDiscovery);
+    document.getElementById("discovery-cancel").addEventListener("click", cancelDiscovery);
     document.getElementById("discovered-device").addEventListener("change", selectDiscoveredDevice);
   }
 
