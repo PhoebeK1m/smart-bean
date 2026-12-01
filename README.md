@@ -8,51 +8,69 @@ Smart Life QR login. No Home Assistant or Tuya developer account is required.
 
 Ships with mock devices by default, so the full UI works with zero hardware.
 
-## University final project: concurrent commands and consistent state
+## Project origin and scope
+
+I built Bean from scratch with assistance across separate agent sessions. It is
+not a fork of another assistant application. The repository's first commit is
+`fabebf8` on November 6, 2026. Earlier versions of Bean in this repository are
+stages of this same project, not a separate application that defines the limit
+of my contribution.
 
 My original final project proposal was an Interactive GPU Particle Physics
-Sandbox. I transitioned to Bean, an existing smart home assistant I had been
-developing, because it is more personally relevant and practically applicable.
+Sandbox. I changed to Bean because a personal touchscreen assistant is more
+personally relevant and gives me software I want to use and demonstrate. The
+project combines a dashboard, device discovery and LAN control, local command
+interpretation, and synchronized command execution. The demonstration focuses
+on typed light commands, exclusions, overlapping requests, and confirmed state;
+calendar, weather and speech are supporting integrations.
 
-The final project focuses on concurrent command execution and consistent mutable
-shared device state. The existing assistant is documented as the starting
-implementation; the new contributions are synchronization, command scheduling,
-independent correctness checks, and performance evaluation. This revised scope
-addresses the original proposal feedback through explicit technology choices,
-measurable acceptance criteria, and regression requirements for agent changes.
+### What we built and reused
 
-The approved starting point is local tag **`bean-concurrency-baseline`**, commit
-`875bc98`. It includes the pre-existing dashboard, deterministic text assistant,
-voice integration, device adapters, per-device locks, and independent-device
-concurrency. The tag was created after committing the existing working changes.
-Nothing from this project work has been pushed remotely.
+Bean's application code connects and coordinates these components:
+
+1. **Dashboard and interaction:** touchscreen views, device and room controls,
+   text commands, and local voice interaction.
+2. **Device integration:** discovery/setup workflows and device configuration,
+   adapters, state observations, and failure reporting. TinyTuya supplies the
+   Tuya LAN protocol; Tuya Local Bridge supplies pairing/local-key discovery.
+3. **Command interpretation:** deterministic rules for actions, room and device
+   scopes, exclusions, ordered plans, and confirmation-only fuzzy suggestions.
+   This does not require an LLM or paid interpretation API.
+4. **Execution and shared state:** command receipts, conflict-aware scheduling,
+   per-device ownership, confirmed cache updates, browser state synchronization,
+   cancellation, and timeouts.
+5. **Evaluation:** synthetic fixtures, a separate sequential reference,
+   controlled race regressions, parser comparisons, and recorded simulation and
+   real-device experiments.
+
+We reuse libraries for serving HTTP, device protocols, Google Calendar access,
+weather data, speech recognition and speech synthesis; we did not implement
+those underlying services or models. Versions and source links appear below.
+
+### Internal experiment baselines
+
+**`bean-concurrency-baseline` (`875bc98`) is the checkpoint before the later
+concurrency changes, not the beginning of Bean development.** It already contains
+the dashboard, deterministic text assistant, voice integration, device adapters,
+per-device locks, and independent-device overlap built in earlier sessions.
+Historical notes and commit messages that call this "pre-project" refer to that
+later concurrency work; they should not be read as the origin of the whole app.
+
+The concurrency comparison is `f824d2b` (failing regressions), `e710e0a`
+(scheduling/state fixes), and `098511c` (evaluation and demo). These comparisons
+show what changed within Bean. Independent-device overlap already worked at the
+baseline, so the serial/concurrent benchmark is not a newly introduced speedup.
 
 [Decision 1: offline command interpretation](docs/command-interpretation-decision.md)
-extends the existing deterministic assistant with category-safe scopes, exclusions,
-ordered compounds and confirmation-only typo suggestions. It includes frozen
-labels, baseline comparisons, first-iteration failures and revised MacBook
-measurements. A bounded plan adapter connects interpretation to the scheduler.
+compares an earlier Bean interpreter, a keyword baseline, and the expanded
+grammar. The grammar adds category-safe scopes, exclusions, ordered compounds,
+and confirmation-only typo suggestions; it does not replace an LLM.
 
-New, testable contributions:
-
-1. **Consistent state ownership:** polls publish under the same per-device locks
-   as complete read/write/confirmation operations; room toggles make one protected
-   decision; replacement devices cannot inherit old commands; browser snapshots
-   reject older responses.
-2. **Central command scheduler:** unique IDs and acceptance sequences, ordered
-   conflicting groups, parallel independent devices, bounded capacity, status,
-   partial outcomes, cancellation, timeout cleanup, and disconnect survival.
-3. **Independent evaluation:** a sequential boolean reference with no production
-   imports, controlled race regressions, seeded stress workloads, a serial timing
-   baseline, and a fully isolated offline dashboard demo.
-
-The real debugging history is `f824d2b` (six failing backend regressions and one
-failing browser regression), `e710e0a` (fix), and `098511c` (evaluation and demo).
-See [baseline evidence](docs/concurrency-baseline.md),
-[two design/evaluation decisions](docs/concurrency-design.md),
-[measured results](docs/concurrency-results.md),
-[demo instructions](docs/concurrency-demo.md), and the
-[six-slide writeup](docs/final-writeup.pdf).
+See [concurrency baseline evidence](docs/concurrency-baseline.md),
+[concurrency design](docs/concurrency-design.md),
+[historical concurrency results](docs/concurrency-results.md), and
+[demo instructions](docs/concurrency-demo.md). The submitted PDF is the project
+writeup; historical repository reports provide supporting evidence.
 
 The optional [toggle strategy experiments](docs/strategy-experiments.md) compare
 fresh reads, desired-state toggles and coalescing against the existing manager.
@@ -88,18 +106,18 @@ The toggle-coalescing experiment remains separate from this production policy.
 
 Versions below are the evaluated environment/lockfile, not claims about the
 latest release. `uv.lock` is the reproducible dependency record; the project
-requires Python >=3.11. No production framework was replaced.
+requires Python >=3.11. The libraries support Bean's application logic; their implementations are reused.
 
 | Technology | Evaluated version | Purpose |
 | --- | --- | --- |
 | [Python](https://www.python.org/) / [asyncio](https://docs.python.org/3/library/asyncio.html) | 3.12.4 / standard library | Tasks, dependencies, locks, cancellation |
-| [FastAPI](https://fastapi.tiangolo.com/) | 0.162.0 | Existing HTTP API |
+| [FastAPI](https://fastapi.tiangolo.com/) | 0.162.0 | HTTP API |
 | [Uvicorn](https://www.uvicorn.org/) | 0.54.0 | One backend process |
-| [TinyTuya](https://github.com/jasonacox/tinytuya) | 1.20.0 | Existing LAN device adapter |
-| [Vosk](https://alphacephei.com/vosk/) | 0.3.42 macOS; 0.3.45 other platforms | Optional existing wake recognition |
-| [Faster Whisper](https://github.com/SYSTRAN/faster-whisper) | 1.2.1 | Optional existing transcription |
-| [Piper](https://github.com/OHF-Voice/piper1-gpl) | 1.8.0 (`piper-tts`) | Optional existing speech |
-| HTML / CSS / JavaScript | No frontend framework | Existing dashboard; Node 22.17.1 for tests |
+| [TinyTuya](https://github.com/jasonacox/tinytuya) | 1.20.0 | LAN device protocol |
+| [Vosk](https://alphacephei.com/vosk/) | 0.3.42 macOS; 0.3.45 other platforms | Optional wake recognition |
+| [Faster Whisper](https://github.com/SYSTRAN/faster-whisper) | 1.2.1 | Optional transcription |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) | 1.8.0 (`piper-tts`) | Optional speech synthesis |
+| HTML / CSS / JavaScript | No frontend framework | Dashboard; Node 22.17.1 for tests |
 | [pytest](https://docs.pytest.org/) / [pytest-asyncio](https://pytest-asyncio.readthedocs.io/) | 9.2.0 / 1.4.1.post1 | Regression and lifecycle tests |
 
 Other locked runtime dependencies include Pydantic 2.14.2,
@@ -167,11 +185,14 @@ demonstrates retained concurrency against a deliberately serial baseline.
 
 ### Contributions and known limitations
 
-Phoebe developed the existing Bean application and owns the project scope and
-architectural decisions. Codex assisted with investigation, implementation,
-regression tests, the independent reference, measured evaluation, and these
-documents. The approval record and commits distinguish these contributions;
-generated work is checked against tests and explicit acceptance criteria.
+Phoebe defined the product, user experience, intended command semantics and
+architectural policies, directed development across separate agent sessions,
+identified integration and concurrency problems, and selected the experiments
+and hardware demonstrations. Agents assisted with implementation, investigation,
+test fixtures, regression tests, evaluation tooling and documentation across the
+application—not only the later concurrency changes. Generated code is checked
+against tests and explicit requirements. Parser labels were agent-authored under
+user-approved policies; they are not an independent blind human evaluation.
 
 The guarantees cover one backend process and one event loop. Queues/history are
 in memory; restarts lose them. External wall switches, vendor apps, other workers,
@@ -179,8 +200,9 @@ and maintenance scripts bypass this ownership. A stuck native device call can
 delay cleanup of its own reservation. The boolean simulator does not establish
 real-network timing, hardware reliability, or microphone accuracy. Optional
 voice-session redesign is deferred; real speech and a human presentation rehearsal
-remain unverified. The later strategy experiment includes a small baseline trial
-on one physical light, with its limits documented separately.
+remain unverified. The matched strategy experiment records 100 hardware trials on one physical
+light and 100 simulation trials. These support the measured workloads, not
+reliability claims about all devices or networks.
 
 Before publication, perform a full content/history credential and personal-data
 audit. The targeted initial path audit found no tracked credential paths, but is
@@ -947,8 +969,20 @@ or returning a 500.
 
 ## Verification scope
 
-Current, reproducible results and their commit references are recorded in
-[the evaluation report](docs/concurrency-results.md). Calendar tests use synthetic
-data; this evaluation did not access a real Google account or control real lights.
-Historical setup notes are not evidence of current hardware validation. Rehearse
-the isolated demo first, then separately validate the intended hardware setup.
+Results must be read with their evaluated revision:
+
+- [Concurrency results](docs/concurrency-results.md) and
+  [saved output](evaluation/results/concurrency.json) describe the historical
+  simulated stress run and serial/concurrent timing comparison.
+- [Parser results](evaluation/interpretation/results.json) preserve predictions,
+  operation checks and timing samples for the recorded parser implementation;
+  they are not a timing measurement of every later revision.
+- [Matched hardware results](docs/tuya-strategy-experiment.md) preserve the
+  real-light observations and matching simulation, including source hashes and
+  reproduction instructions.
+
+The default isolated demo needs no private credentials, paid services or personal
+calendar data. Keep live calendar/weather flags unset for that demo. Rehearse
+from a fresh server start and use the committed synthetic device registry. A new
+test run or benchmark produces new evidence; do not overwrite historical records
+or present their counts as validation of a different revision.
