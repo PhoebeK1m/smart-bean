@@ -1,0 +1,32 @@
+--- a/app/assistant/interpretation.py
++++ b/app/assistant/interpretation.py
+@@ -315,6 +315,8 @@
+     text = unarticle(text)
+     if not text:
+         raise Unresolved("incomplete_clause", kind="reject")
++    if quantified and text in CATEGORIES and text not in {"device", "devices"}:
++        return (category_selector(text, quantified=True),)
+     exact = registry.exact(text)
+     if exact:
+         # Explicit IDs retain priority. A display name that also denotes a room
+@@ -461,16 +463,16 @@
+     if not message.strip() or len(message) > 500:
+         return Result("reject", reason="invalid_input")
+     text = prepare(message)
+-    if message.rstrip().endswith("?") and not re.match(
+-        rf"(?:{ACTION_START}|is\b|check\b|status of\b)", text
+-    ):
+-        return Result("clarification", reason="ambiguous_question")
+     if re.search(r"\b(?:if|unless|when|until)\b", text):
+         return Result("reject", reason="unsupported_condition")
+     if re.search(r"\b(?:tomorrow|later|tonight)\b|\bin .+ (?:minutes?|hours?)\b", text):
+         return Result("reject", reason="unsupported_delay")
+     if re.match(r"(?:don't|do not|not|never|i (?:don't|do not) want)\b", text):
+         return Result("reject", reason="negated_request")
++    if message.rstrip().endswith("?") and not re.match(
++        rf"(?:{ACTION_START}|is\b|check\b|status of\b)", text
++    ):
++        return Result("clarification", reason="ambiguous_question")
+     if re.match(r"(?:it's|it is|i wish|i can't|i cannot)\b", text):
+         return Result("reject", reason="implicit_request")
+     if re.search(r"\bon and off\b|\boff and on\b", text):

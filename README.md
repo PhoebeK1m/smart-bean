@@ -27,6 +27,12 @@ voice integration, device adapters, per-device locks, and independent-device
 concurrency. The tag was created after committing the existing working changes.
 Nothing from this project work has been pushed remotely.
 
+[Decision 1: offline command interpretation](docs/command-interpretation-decision.md)
+extends the existing deterministic assistant with category-safe scopes, exclusions,
+ordered compounds and confirmation-only typo suggestions. It includes frozen
+labels, baseline comparisons, first-iteration failures and revised MacBook
+measurements. A bounded plan adapter connects interpretation to the scheduler.
+
 New, testable contributions:
 
 1. **Consistent state ownership:** polls publish under the same per-device locks
@@ -375,19 +381,22 @@ speech dependencies required. It supports these forms:
 - `Turn off bedroom lights` / `Turn bedroom lights on`
 - `Turn off all devices in Bedroom` / `Turn on room Bedroom`
 
-Use exact configured device names, IDs, or `Room Device Name`. Duplicate
-names prompt a choice before acting. Commands set ON/OFF or explicitly toggle a room, reuse
+Use configured device names, IDs, or `Room Device Name`; likely typos request
+confirmation. Duplicate names prompt a choice before acting. Commands set ON/OFF or toggle devices/groups, reuse
 V1's device service and rediscovery, and read back status before reporting
-success. Unknown wording, chained commands, and arbitrary tool names are not
+success. Fully resolved compound commands execute in written order, with all
+clauses validated first. Unknown wording and arbitrary tool names are not
 executed. Closing the panel clears its text but does not undo a submitted
 device command. A timeout means the action may have executed; check status
 before repeating it. There is no conversational memory or transcript storage.
 
 Room commands match the entire room tag, ignoring capitalization and excess
-whitespace. The `lights` and `devices` room forms both control **every tagged
-switch-capable device**, including plugs/fans, not a lamp-only subset. These
-group forms take precedence over device names; use a device's ID to target a
-single device whose name ends in `lights` or `devices`. Each device is read back
+whitespace. `Bedroom lights` selects classified lights; `everything in Bedroom`
+includes supported devices in that room. Set **Device category** and optional
+**Light type** in the device editor. Unclassified devices remain controllable by
+name/ID, but relevant category commands request classification. Names do not
+determine category. Ambiguous device/room/category references request clarification;
+an explicit ID selects the device. Each device is read back
 individually, with independent members allowed to overlap. Partial failures and unsupported
 devices are reported, never silently counted as successful. No automatic retries.
 
@@ -400,12 +409,14 @@ More command phrases (spoken or typed):
 - “Show my schedule this week”, “next week”, “this weekend”, or “day after tomorrow”.
 - “What's next?”, “when is my next appointment?”, “when am I free tomorrow?”, “find an hour free on Monday”.
 
-Global `lights` / `devices` / `everything` commands control **all configured
-switch-capable devices**, including untagged plugs and fans. Bean has no separate
-light category; even “turn off the lights” means this global group. Room forms
-still restrict the action to the exact room tag. Single-device exceptions are
-supported for global OFF commands (`turn off everything except Porch`). Delayed
-actions, conditional actions, and chained commands are not supported.
+Global `lights` selects classified lights; `devices` / `everything` selects all
+switch-capable devices. Exclusions work with ON/OFF and can name devices, rooms,
+or categories. “Turn on all lights except the desk lamp” leaves it unchanged;
+“turn on all lights, but turn off the desk lamp” explicitly turns it OFF afterward.
+Unknown/ambiguous exclusions change nothing. Fully excluded selections are
+reported no-ops. Repeated targets within a step are deduplicated; “toggle the desk
+lamp twice” remains two actions. `Only` requires clarification. Brightness,
+delayed/conditional actions and cross-message context are unsupported.
 
 Schedules default to today. Weekdays mean the next occurrence, including today;
 calendar weeks run Monday–Sunday and weekends Saturday–Sunday (including the
@@ -429,7 +440,9 @@ The additive API is `GET /api/assistant/v1/status` and
 are validated and adapters are allowlisted. Device requests share the central
 scheduler; non-device requests retain a single-request busy guard.
 `BEAN_ASSISTANT_TIMEOUT` defaults to 30 seconds; an accepted device command
-continues if its assistant caller times out. No history, raw device
+continues if its assistant caller times out. Responses include a `plan_id` for
+`GET` / `DELETE /api/commands/plans/{plan_id}` status and cancellation; later
+stages stop after a failed or cancelled stage. No history, raw device
 configuration, decrypted keys, or calendar descriptions are sent to an AI
 service or stored in assistant logs. Existing calendar/weather internet calls
 remain unchanged. This introduces no authentication system; keep Bean on its
@@ -884,6 +897,8 @@ POST /api/rooms/{room}/on|off|toggle   bulk-command every device in a room
 POST   /api/commands                 accept structured device/room command (202)
 GET    /api/commands/{id}            status and per-device outcomes
 DELETE /api/commands/{id}            request cancellation (202)
+GET    /api/commands/plans/{id}      ordered assistant plan and child commands
+DELETE /api/commands/plans/{id}      cancel remaining plan stages (202)
 
 GET  /api/weather
 
