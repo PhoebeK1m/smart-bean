@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "approval": "User approved S1\u2013S9: yes these look good",
+  "baseline_commit": "37e552f35794cb9e3f05e1e573f34f33f0d46f2e",
+  "labels": "Agent-authored before implementation; semantic policies approved by user; no claim of blind human annotation",
+  "files": {
+    "development.jsonl": "c561c64ffc7386cf7eada25b11b8895574f781679bfe46cddd2ba43995bd08e7",
+    "heldout.jsonl": "c722b0e807c0adb11f4724645a7e8a5aa783726cea980dde10a5e9782136730c",
+    "policy.jsonl": "f64ccc50b0a5a97bee5502d348a5d22d92be9e3e2af5ca52ad731aeb18dde610",
+    "registry.json": "047d28c11338b5f3b3d4f7f8fa7c4a3975db3f0572e5096a168480117750c941",
+    "heldout_v2.jsonl": "e3be080d4c3222cda1b4e4f21f31d78e36a5d4550026d794557bee03e82352ab"
+  },
+  "revision": "Added 20 new reserved inputs after initial heldout H008 and H013 failed safely; original labels and first results preserved. New labels authored before revising parser."
+}

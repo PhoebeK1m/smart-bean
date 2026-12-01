@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "registry_id": "home-v1",
+  "synthetic": true,
+  "devices": [
+    {
+      "id": "desk_lamp",
+      "name": "Desk Lamp",
+      "room": "bedroom",
+      "category": "light",
+      "subtype": "lamp",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "living_ceiling",
+      "name": "Ceiling Light",
+      "room": "living room",
+      "category": "light",
+      "subtype": "ceiling",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "bedside_lamp",
+      "name": "Bedside Lamp",
+      "room": "bedroom",
+      "category": "light",
+      "subtype": "lamp",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "bedroom_ceiling",
+      "name": "Ceiling Light",
+      "room": "bedroom",
+      "category": "light",
+      "subtype": "ceiling",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "bedroom_fan",
+      "name": "Bedroom Fan",
+      "room": "bedroom",
+      "category": "fan",
+      "subtype": null,
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "floor_lamp",
+      "name": "Floor Lamp",
+      "room": "living room",
+      "category": "light",
+      "subtype": "lamp",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "kitchen_ceiling",
+      "name": "Ceiling Light",
+      "room": "kitchen",
+      "category": "light",
+      "subtype": "ceiling",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "counter_light",
+      "name": "Counter Light",
+      "room": "kitchen",
+      "category": "light",
+      "subtype": "strip",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "smart_plug",
+      "name": "Smart Plug",
+      "room": "kitchen",
+      "category": "plug",
+      "subtype": null,
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "porch_light",
+      "name": "Porch Light",
+      "room": "porch",
+      "category": "light",
+      "subtype": "wall",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    },
+    {
+      "id": "tv_backlight",
+      "name": "TV Backlight",
+      "room": "living room",
+      "category": "light",
+      "subtype": "strip",
+      "capabilities": [
+        "switch"
+      ],
+      "online": true
+    }
+  ],
+  "initial_states": {
+    "mixed": {
+      "desk_lamp": true,
+      "living_ceiling": false,
+      "bedside_lamp": false,
+      "bedroom_ceiling": true,
+      "bedroom_fan": true,
+      "floor_lamp": false,
+      "kitchen_ceiling": false,
+      "counter_light": true,
+      "smart_plug": false,
+      "porch_light": true,
+      "tv_backlight": true
+    },
+    "all_on": {
+      "desk_lamp": true,
+      "living_ceiling": true,
+      "bedside_lamp": true,
+      "bedroom_ceiling": true,
+      "bedroom_fan": true,
+      "floor_lamp": true,
+      "kitchen_ceiling": true,
+      "counter_light": true,
+      "smart_plug": true,
+      "porch_light": true,
+      "tv_backlight": true
+    },
+    "all_off": {
+      "desk_lamp": false,
+      "living_ceiling": false,
+      "bedside_lamp": false,
+      "bedroom_ceiling": false,
+      "bedroom_fan": false,
+      "floor_lamp": false,
+      "kitchen_ceiling": false,
+      "counter_light": false,
+      "smart_plug": false,
+      "porch_light": false,
+      "tv_backlight": false
+    }
+  }
+}
