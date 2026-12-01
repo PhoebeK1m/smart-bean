@@ -1,0 +1,2952 @@
+{
+  "checked_at_utc": "2026-12-01T03:53:59.065286+00:00",
+  "checkout_commit": "71fc658f543197b8ade559b24cf6a6e98c3bde91",
+  "python": "3.12.4",
+  "platform": "macOS-15.6.1-arm64-arm-64bit",
+  "kind": "New verification of historical snapshots and current regressions; no hardware or benchmark rerun",
+  "frozen_test_sha256": "892d289cf24eb6e39df31f97dd2050b8e4abe75d36c9289f189315a4f17e7c0c",
+  "historical": [
+    {
+      "commit": "f824d2b06635dd0f963c8b177c74ca31c004e6b1",
+      "counts": {
+        "passed": 4,
+        "failed": 6,
+        "error": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "test": "tests.test_concurrency::test_individual_toggle_parity[2-False]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_individual_toggle_parity[100-False]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_individual_toggle_parity[101-True]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_concurrent_room_toggles[2]",
+          "status": "failed"
+        },
+        {
+          "test": "tests.test_concurrency::test_concurrent_room_toggles[100]",
+          "status": "failed"
+        },
+        {
+          "test": "tests.test_concurrency::test_poll_batch_cannot_overwrite_completed_command",
+          "status": "failed"
+        },
+        {
+          "test": "tests.test_concurrency::test_assistant_confirmation_cannot_be_overtaken",
+          "status": "failed"
+        },
+        {
+          "test": "tests.test_concurrency::test_initial_add_observation_owns_device_until_published",
+          "status": "failed"
+        },
+        {
+          "test": "tests.test_concurrency::test_queued_command_cannot_control_replacement",
+          "status": "failed"
+        },
+        {
+          "test": "tests.test_concurrency::test_independent_commands_overlap",
+          "status": "passed"
+        }
+      ],
+      "exit_code": 1,
+      "poll_probe": [
+        {
+          "ordinal": 0,
+          "event": "initial",
+          "device_a_on": false,
+          "cache_a_on": false
+        },
+        {
+          "ordinal": 1,
+          "event": "A captured OFF; B held before poll completion",
+          "device_a_on": false,
+          "cache_a_on": false
+        },
+        {
+          "ordinal": 2,
+          "event": "ON command returned confirmed ON",
+          "device_a_on": true,
+          "cache_a_on": true
+        },
+        {
+          "ordinal": 3,
+          "event": "B released; poll completed",
+          "device_a_on": true,
+          "cache_a_on": false
+        }
+      ]
+    },
+    {
+      "commit": "e710e0a5701df9fb39c7db143b4e4e29f968514d",
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "test": "tests.test_concurrency::test_individual_toggle_parity[2-False]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_individual_toggle_parity[100-False]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_individual_toggle_parity[101-True]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_concurrent_room_toggles[2]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_concurrent_room_toggles[100]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_poll_batch_cannot_overwrite_completed_command",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_assistant_confirmation_cannot_be_overtaken",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_initial_add_observation_owns_device_until_published",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_queued_command_cannot_control_replacement",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_concurrency::test_independent_commands_overlap",
+          "status": "passed"
+        }
+      ],
+      "exit_code": 0,
+      "poll_probe": [
+        {
+          "ordinal": 0,
+          "event": "initial",
+          "device_a_on": false,
+          "cache_a_on": false
+        },
+        {
+          "ordinal": 1,
+          "event": "A captured OFF; B held before poll completion",
+          "device_a_on": false,
+          "cache_a_on": false
+        },
+        {
+          "ordinal": 2,
+          "event": "ON command returned confirmed ON",
+          "device_a_on": true,
+          "cache_a_on": true
+        },
+        {
+          "ordinal": 3,
+          "event": "B released; poll completed",
+          "device_a_on": true,
+          "cache_a_on": true
+        }
+      ]
+    }
+  ],
+  "current_python": {
+    "counts": {
+      "passed": 691,
+      "failed": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "cases": [
+      {
+        "test": "tests.test_api::test_create_mock_device_persists_to_disk",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_api::test_create_device_id_collision_gets_suffixed",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_api::test_create_tuya_device_requires_connection_details",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_api::test_delete_device_removes_it_and_persists",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_api::test_delete_unknown_device_is_404",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_api::test_room_toggle_flips_every_device_in_room",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_api::test_room_command_unknown_room_is_404",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_api::test_room_command_invalid_action_is_404",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[What time is it?-time]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[Where am I?-location]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[What's the weather like?-weather]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[Forecast today-weather]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[What do I have tomorrow?-schedule]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[My schedule this afternoon-schedule]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[Find two hours free today-free_time]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[Do I have 30 minutes free tomorrow?-free_time]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[Next event-next_event]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[When is my next class?-next_event]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[How much time do I have before my next meeting?-next_event]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[List devices-devices]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[Is Desk Lamp on?-device_state]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[Please turn off Desk Lamp-set_device]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_supported_commands[Turn Desk Lamp on-set_device]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_unsupported_text_never_changes_devices[run shell rm -rf /]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_unsupported_text_never_changes_devices[forecast next month]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_unsupported_text_never_changes_devices[tell me a joke]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_unsupported_text_never_changes_devices[find 999 hours free today]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_tools_and_arguments_are_allowlisted[data0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_tools_and_arguments_are_allowlisted[data1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_tools_and_arguments_are_allowlisted[data2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_tools_and_arguments_are_allowlisted[data3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_tools_and_arguments_are_allowlisted[data4]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_explicit_device_command_uses_manager_and_confirms_state",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_command_forms[Turn off bedroom lights]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_command_forms[Turn bedroom lights off]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_command_forms[Turn off all devices in the bedroom]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_command_forms[Switch off lights in bedroom]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_command_forms[Turn off room bedroom]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_command_forms[Turn off the bedroom devices]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_arguments_require_target_and_explicit_state[payload0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_arguments_require_target_and_explicit_state[payload1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_arguments_require_target_and_explicit_state[payload2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_targets_exact_tags_and_confirms_each_device",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_partial_failure_reports_each_result_without_retry",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_unknown_room_does_not_change_devices",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_room_offline_readback_is_not_success",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_ambiguous_names_require_explicit_choice",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_unknown_or_chained_devices_do_not_execute",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_unconfirmed_device_state_never_claims_success",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_stale_calendar_and_weather_are_reported_unavailable",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_calendar_content_is_data_not_commands",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_next_event_uses_timezone_and_counts_minutes",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_common_replies_are_concise[Time-It's 10:00 AM.]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_common_replies_are_concise[Where am I?-Configured location: Austin.]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_common_replies_are_concise[Weather-Clear, 70.0\\xb0F. High 75.0\\xb0, low 50.0\\xb0.]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_common_replies_are_concise[Next event-No upcoming events.]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_common_replies_are_concise[My schedule tomorrow-No events tomorrow.]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_common_replies_are_concise[Tell me a joke-Try time, weather, schedule, free time, or device control.]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_short_free_time_reply_keeps_scope_and_windows",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_busy_rejects_concurrent_request_and_timeout_is_uncertain",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_optional_api_rejects_bad_input_and_cross_origin",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_assistant_default_disabled",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Turn off all lights-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Turn on all devices-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Switch everything off-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Power on all the lights-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Set all my devices to off-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Lights on-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Could you please turn the lights off?-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Hey Bean, can you please activate all devices, please?-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Disable all lights-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_power_phrases[Turn devices on-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_power_aliases_preserve_target_scope[Set bedroom lights to on-set_room-bedroom-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_power_aliases_preserve_target_scope[Could you switch off all lights in the bedroom?-set_room-bedroom-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_power_aliases_preserve_target_scope[Power Desk Lamp off-set_device-desk lamp-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_power_aliases_preserve_target_scope[Please enable Desk Lamp-set_device-desk lamp-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_expanded_tools_reject_mismatched_arguments[payload0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_expanded_tools_reject_mismatched_arguments[payload1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_expanded_tools_reject_mismatched_arguments[payload2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_expanded_tools_reject_mismatched_arguments[payload3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_expanded_tools_reject_mismatched_arguments[payload4]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_all_devices_include_untagged_switches_and_read_back",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_all_devices_skip_non_switches_and_report_partial_failures",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_all_devices_empty_is_not_success",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_qualifiers_and_chained_commands_never_execute[Don't turn off all devices]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_qualifiers_and_chained_commands_never_execute[Could you not turn on the lights]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_qualifiers_and_chained_commands_never_execute[Turn off all devices except Missing Lamp]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_qualifiers_and_chained_commands_never_execute[Turn off all lights tomorrow]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_global_qualifiers_and_chained_commands_never_execute[Turn everything off if I leave]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[Show my calendar-schedule-today]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[What's on my calendar tonight?-schedule-tonight]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[Do I have anything this weekend?-schedule-this weekend]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[What am I doing next week?-schedule-next week]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[Show my events this week-schedule-this week]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[Monday's schedule-schedule-monday]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[Am I busy on Tuesday?-schedule-tuesday]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[Schedule for day after tomorrow-schedule-day after tomorrow]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[When am I free tomorrow?-free_time-tomorrow]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[Find an hour free on Monday-free_time-monday]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_aliases[When do I have free time tonight?-free_time-tonight]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_periods_use_local_boundaries[tonight-2026-11-06T18:00:00-06:00-2026-11-07T00:00:00-06:00]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_periods_use_local_boundaries[day after tomorrow-2026-11-08T00:00:00-06:00-2026-11-09T00:00:00-06:00]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_periods_use_local_boundaries[monday-2026-11-09T00:00:00-06:00-2026-11-10T00:00:00-06:00]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_periods_use_local_boundaries[friday-2026-11-06T00:00:00-06:00-2026-11-07T00:00:00-06:00]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_periods_use_local_boundaries[this week-2026-11-02T00:00:00-06:00-2026-11-09T00:00:00-06:00]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_periods_use_local_boundaries[next week-2026-11-09T00:00:00-06:00-2026-11-16T00:00:00-06:00]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_schedule_periods_use_local_boundaries[this weekend-2026-11-07T00:00:00-06:00-2026-11-09T00:00:00-06:00]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_week_schedule_labels_dates_and_all_day_events",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant::test_weekend_includes_current_sunday_and_dst_boundary",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant_schedule::test_free_time_merges_overlaps_and_ignores_free_events",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant_schedule::test_all_day_busy_event_blocks_day_and_outside_events_do_not",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant_schedule::test_elapsed_duration_across_daylight_saving_uses_utc",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant_schedule::test_range_reads_all_pages_and_preserves_exclusive_all_day_end",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_assistant_schedule::test_incomplete_or_invalid_range_is_unavailable",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_not_configured_when_credentials_missing",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_returns_first_timed_event",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_all_day_event_detected",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_no_events_returns_null_event",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_fails_open_and_serves_cached_event_on_later_failure",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_earlier_event_wins_over_higher_priority_calendar",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_event_priority_override_breaks_same_time_tie",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_list_calendars_merges_saved_prefs",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_set_calendar_prefs_persists",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_set_event_priority_set_and_clear",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_get_upcoming_events_sorted_with_priority",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_upcoming_events_uses_todays_window",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_reminders_checked_state_and_pruning_of_stale_ids",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_reminders_not_configured_when_no_reminder_calendars",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_today_window_spans_exactly_one_day_in_configured_timezone",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar::test_reminders_fetch_uses_todays_window",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_calendar_two_still_wins_when_calendar_one_has_nothing_today[higher0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_calendar_two_still_wins_when_calendar_one_has_nothing_today[higher1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_time_then_priority_order_for_next_and_daily_list[first_start0-second_start0-overrides0-expected0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_time_then_priority_order_for_next_and_daily_list[first_start1-second_start1-overrides1-expected1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_time_then_priority_order_for_next_and_daily_list[first_start2-second_start2-overrides2-expected2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_time_then_priority_order_for_next_and_daily_list[first_start3-second_start3-overrides3-expected3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_time_then_priority_order_for_next_and_daily_list[first_start4-second_start4-overrides4-expected4]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_time_then_priority_order_for_next_and_daily_list[first_start5-second_start5-overrides5-expected5]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_calendar_priority::test_daily_list_includes_calendar_two_when_calendar_one_empty",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_disjoint_stages_wait_for_prior_completion",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_first_stage_accepted_before_a_following_client_command",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_failed_stage_prevents_later_writes",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_request_timeout_does_not_abandon_later_stages",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_cancel_drains_active_stage_and_skips_next",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_registry_change_between_stages_is_not_reinterpreted",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_queued_plan_rejects_changed_registry_before_any_writes",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_full_command_validation_precedes_scheduler_acceptance",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_category_edit_round_trip_preserves_power_and_blocks_invalid_subtypes",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_plan_status_and_cancellation_api",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_correction_choice_preserves_room_scope_and_never_runs_before_confirmation",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_shutdown_cancels_owned_plans_and_drains_tasks",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_plan_capacity_is_bounded",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_command_plans::test_unclassified_scope_does_not_offer_power_shortcuts",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_individual_toggle_parity[2-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_individual_toggle_parity[100-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_individual_toggle_parity[101-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_concurrent_room_toggles[2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_concurrent_room_toggles[100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_poll_batch_cannot_overwrite_completed_command",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_assistant_confirmation_cannot_be_overtaken",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_initial_add_observation_owns_device_until_published",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_queued_command_cannot_control_replacement",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_concurrency::test_independent_commands_overlap",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_config_prefills_only_safe_fields",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_edit_preserves_id_custom_fields_and_other_devices",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload4]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload5]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload6]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload7]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload8]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload9]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_invalid_edits_do_not_mutate_config[payload10]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_unknown_device_returns_404",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_existing_mock_can_be_renamed_without_resetting_power",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_failed_save_preserves_runtime_and_resolver",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_edit::test_old_recovery_cannot_overwrite_edited_address",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_setup::test_discovery_catalog_allowlists_fields_and_reports_key_availability",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_setup::test_missing_broken_and_disabled_discovery_catalog",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_setup::test_duplicate_physical_connection_is_rejected_on_create_and_edit",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_setup::test_simultaneous_adds_cannot_duplicate_physical_device",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_setup::test_connection_check_only_reads_and_sanitizes_failures",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_setup::test_connection_check_waits_for_command_ownership",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_setup::test_failed_create_save_is_sanitized",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_device_setup::test_failed_tuya_save_does_not_register_or_replace_resolver",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_mock_device_toggle_cycles_on_off",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_mock_device_offline_has_no_on_state",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_manager_loads_and_lists_devices",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_manager_command_toggles_and_updates_cache",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_manager_serializes_concurrent_commands_per_device",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_load_device_configs_skips_disabled_and_keeps_known_entries",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_add_device_persists_and_reports_state",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_add_device_dedupes_colliding_id",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_remove_device_clears_state_and_persists",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_remove_unknown_device_raises_keyerror",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_command_room_toggle_turns_all_on_when_all_off",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_command_room_toggle_turns_all_off_when_all_on",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_command_room_toggle_from_mixed_state_turns_all_on",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_devices::test_command_room_unknown_room_raises_keyerror",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_merge_preserves_customizations_and_absent_devices_and_deduplicates",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_merge_avoids_id_collisions_and_never_adds_raw_credentials",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_reload_imports_into_file_and_running_app_without_restart",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_failed_import_preserves_file_runtime_and_previous_key",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_demo_rejects_discovery_and_import_before_any_secret_access",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_import_waits_for_existing_device_ownership",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_browser_worker_imports_once_and_clears_qr",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_empty_or_failed_worker_never_imports_old_catalog",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_discovery_setup::test_browser_discovery_is_single_flight_and_cancellable",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_commands[Weather tomorrow-tomorrow]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_commands[What's tomorrow's weather?-tomorrow]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_commands[What will the weather be like tomorrow?-tomorrow]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_commands[Forecast for the whole week-week]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_commands[What's the weather this week?-week]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_commands[Forecast next seven days-week]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_fetch_cache_and_units",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_fails_closed[missing]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_fails_closed[null]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_fails_closed[old]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_forecast_fails_closed[short]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_assistant_selects_local_tomorrow_and_week",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_forecast::test_additive_forecast_route",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_hardware_measurement::test_hardware_harness_restores_with_old_schema[False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_hardware_measurement::test_hardware_harness_restores_with_old_schema[True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D001]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D002]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D003]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D004]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D005]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D006]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D007]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D008]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D009]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D010]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D011]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D012]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D013]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D014]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D015]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D016]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D017]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D018]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D019]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D020]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D021]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D022]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D023]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D024]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D025]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D026]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D027]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D028]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D029]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D030]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D031]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D032]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D033]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D034]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D035]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D036]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D037]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D038]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D039]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D040]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D041]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D042]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D043]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D044]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D045]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D046]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D047]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D048]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D049]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D050]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D051]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[D052]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P001]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P002]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P003]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P004]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P005]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P006]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P007]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P008]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P009]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P010]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P011]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[P012]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H001]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H002]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H003]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H004]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H005]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H006]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H007]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H008]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H009]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H010]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H011]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H012]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H013]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H014]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H015]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H016]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H017]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H018]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H019]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_development_and_policy_cases[H020]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include0-exclude0-execute-ids0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include1-exclude1-execute-ids1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include2-exclude2-execute-ids2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include3-exclude3-execute-ids3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include4-exclude4-execute-ids4]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include5-exclude5-clarification-ids5]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include6-exclude6-clarification-ids6]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include7-exclude7-clarification-ids7]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include8-exclude8-noop-ids8]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_independently_specified_scope_resolution[include9-exclude9-execute-ids9]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unclassified_devices_cannot_be_assumed_to_be_lights",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unspecified_light_type_cannot_be_silently_omitted_from_a_subtype_scope",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_bare_state_questions_never_become_imperative_commands[Desk lamp on?]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_bare_state_questions_never_become_imperative_commands[All lights off?]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_bare_state_questions_never_become_imperative_commands[Lights on everywhere?]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Don't turn off the desk lamp]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on desk lamp unless I say stop]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on desk lamp and don't turn off the fan]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Why are the bedroom lights on?]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on desk lamp; unlock doors]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on the desk lamp and also delete everything]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on the desk lamp when I'm home]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on the desk lamp, then jump]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on the desk lamp except missing and bedside lamp]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Toggle desk lamp 999 times]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Could you please not turn off desk lamp?]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on desk lamp, then dim desk lamp to 20%]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on lights except kitchen tomorrow]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_unconsumed_or_unsafe_qualifiers_cannot_execute[Turn on desk lamp except it]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_exact_names_containing_and_do_not_split_into_devices",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_device_name_colliding_with_a_room_scope_requires_clarification",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D001]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D002]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D003]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D004]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D005]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D006]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D007]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D008]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D009]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D010]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D011]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D012]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D013]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D014]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D015]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D016]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D017]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D018]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D019]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D020]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D021]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D022]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D023]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D024]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D025]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D026]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D027]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D028]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D029]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D030]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D031]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D032]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D033]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D034]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D035]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D036]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D037]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D038]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D039]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D040]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D041]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D042]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D043]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D044]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D045]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D046]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D047]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D048]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D049]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D050]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D051]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[D052]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P001]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P002]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P003]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P004]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P005]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P006]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P007]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P008]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P009]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P010]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P011]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[P012]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H001]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H002]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H003]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H004]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H005]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H006]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H007]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H008]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H009]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H010]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H011]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H012]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H013]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H014]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H015]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H016]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H017]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H018]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H019]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_interpretation::test_labeled_commands_through_simulated_service[H020]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_competing_room_commands_follow_acceptance_order[actions0-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_competing_room_commands_follow_acceptance_order[actions1-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_competing_room_commands_follow_acceptance_order[actions2-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_competing_room_commands_follow_acceptance_order[actions3-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_labeled_commands[Toggle bedroom lights0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_labeled_commands[Please toggle room Bedroom]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_labeled_commands[Toggle bedroom lights1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_labeled_commands[Turn off everything except Porch]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_labeled_commands[Turn off all devices except Porch]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_labeled_commands[Turn off everything except Missing]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_labeled_commands[Turn off everything except Porch tomorrow]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_labeled_commands[Which devices are offline?]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_two_clients_share_room_order_and_real_timestamps",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_simulator_failure_reset_and_busy_guard",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_simulator_rejects_invalid_configuration_and_cross_origin",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_ambiguous_exception_never_changes_devices",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_live_history_observes_independent_execution_and_returns_copies",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_live_demo::test_assistant_room_toggles_use_room_semantics_and_preserve_client_source",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_plug_script::test_cycle_reads_back_both_states",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_plug_script::test_status_only_never_switches",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_plug_script::test_connection_error_is_sanitized_and_never_switches",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_plug_script::test_failed_off_readback_still_attempts_on",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_reference::test_reference_hand_calculated_mixed_room_and_group",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_reference::test_overlapping_workloads_match_independent_reference[0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_reference::test_overlapping_workloads_match_independent_reference[1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_reference::test_overlapping_workloads_match_independent_reference[17]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_reference::test_overlapping_workloads_match_independent_reference[20261130]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_group_reserves_every_member_before_later_individual",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_readback_mismatch_is_failed_and_cache_contains_observed_state",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_group_does_not_send_power_to_non_switch_device",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_unknown_toggle_never_writes_and_room_reports_offline_member",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_cache_snapshots_cannot_be_mutated_by_consumers",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_http_request_cancellation_does_not_cancel_device_execution",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_demo_uses_temporary_config_and_rejects_physical_devices",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_acceptance_order_and_independent_progress",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_cancelled_group_keeps_dependency_on_earlier_device",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_cancel_waiter_does_not_cancel_accepted_command",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_running_cancellation_drains_before_releasing_ownership",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_timeout_does_not_block_other_devices_and_successor_recovers",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_partial_failure_preserves_success_and_never_retries",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_capacity_history_exception_and_shutdown",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_shutdown_cancels_pending_work",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_scheduler::test_api_submission_status_capacity_and_cancel",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[single_toggle-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[single_toggle-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[single_toggle-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[single_toggle-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[single_toggle-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[single_toggle-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[single_toggle-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[two_toggles-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[two_toggles-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[two_toggles-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[two_toggles-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[two_toggles-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[two_toggles-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[two_toggles-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[three_toggles-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[three_toggles-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[three_toggles-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[three_toggles-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[three_toggles-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[three_toggles-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[three_toggles-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[ten_toggles-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[ten_toggles-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[ten_toggles-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[ten_toggles-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[ten_toggles-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[ten_toggles-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[ten_toggles-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[hundred_toggles-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[hundred_toggles-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[hundred_toggles-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[hundred_toggles-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[hundred_toggles-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[hundred_toggles-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[hundred_toggles-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_off-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_off-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_off-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_off-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_off-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_off-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_off-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_toggle-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_toggle-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_toggle-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_toggle-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_toggle-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_toggle-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[on_toggle-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[toggle_on-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[toggle_on-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[toggle_on-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[toggle_on-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[toggle_on-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[toggle_on-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[toggle_on-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[mixed-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[mixed-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[mixed-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[mixed-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[mixed-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[mixed-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_shared_sequences[mixed-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[False-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[False-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[False-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[False-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[False-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[False-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[False-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[True-baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[True-fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[True-desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[True-coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[True-coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[True-coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unobserved_external_change[True-coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_arrival_during_dispatch_never_cancels_inflight_write[baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_arrival_during_dispatch_never_cancels_inflight_write[fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_arrival_during_dispatch_never_cancels_inflight_write[desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_arrival_during_dispatch_never_cancels_inflight_write[coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_arrival_during_dispatch_never_cancels_inflight_write[coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_arrival_during_dispatch_never_cancels_inflight_write[coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_arrival_during_dispatch_never_cancels_inflight_write[coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_overlapping_room_and_individual_reserve_whole_group[baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_overlapping_room_and_individual_reserve_whole_group[fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_overlapping_room_and_individual_reserve_whole_group[desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_overlapping_room_and_individual_reserve_whole_group[coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_overlapping_room_and_individual_reserve_whole_group[coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_overlapping_room_and_individual_reserve_whole_group[coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_overlapping_room_and_individual_reserve_whole_group[coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unavailable_room_toggle_has_explicit_policy[baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unavailable_room_toggle_has_explicit_policy[fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unavailable_room_toggle_has_explicit_policy[desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unavailable_room_toggle_has_explicit_policy[coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unavailable_room_toggle_has_explicit_policy[coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unavailable_room_toggle_has_explicit_policy[coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_unavailable_room_toggle_has_explicit_policy[coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_failed_write_then_toggle_exposes_desired_state_tradeoff[baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_failed_write_then_toggle_exposes_desired_state_tradeoff[fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_failed_write_then_toggle_exposes_desired_state_tradeoff[desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_failed_write_then_toggle_exposes_desired_state_tradeoff[coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_failed_write_then_toggle_exposes_desired_state_tradeoff[coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_failed_write_then_toggle_exposes_desired_state_tradeoff[coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_failed_write_then_toggle_exposes_desired_state_tradeoff[coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_delayed_and_stale_confirmation_is_not_success[baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_delayed_and_stale_confirmation_is_not_success[fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_delayed_and_stale_confirmation_is_not_success[desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_delayed_and_stale_confirmation_is_not_success[coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_delayed_and_stale_confirmation_is_not_success[coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_delayed_and_stale_confirmation_is_not_success[coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_delayed_and_stale_confirmation_is_not_success[coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_desired_adopts_idle_external_state_but_preserves_failed_intent",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_http_acceptance_does_not_wait_for_device_io[baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_http_acceptance_does_not_wait_for_device_io[fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_http_acceptance_does_not_wait_for_device_io[desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_http_acceptance_does_not_wait_for_device_io[coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_http_acceptance_does_not_wait_for_device_io[coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_http_acceptance_does_not_wait_for_device_io[coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_http_acceptance_does_not_wait_for_device_io[coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_coalescing_overlapping_groups_applies_all_logical_transitions",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_lost_acknowledgement_never_replays_toggle[baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_lost_acknowledgement_never_replays_toggle[fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_lost_acknowledgement_never_replays_toggle[desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_lost_acknowledgement_never_replays_toggle[coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_lost_acknowledgement_never_replays_toggle[coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_lost_acknowledgement_never_replays_toggle[coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_lost_acknowledgement_never_replays_toggle[coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_reset_cannot_replace_a_device_during_observation",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_invalid_settings_do_not_partially_change_device",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_external_change_during_confirmation_is_outside_the_lock_guarantee[baseline-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_external_change_during_confirmation_is_outside_the_lock_guarantee[fresh-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_external_change_during_confirmation_is_outside_the_lock_guarantee[desired-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_external_change_during_confirmation_is_outside_the_lock_guarantee[coalesce-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_external_change_during_confirmation_is_outside_the_lock_guarantee[coalesce-25]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_external_change_during_confirmation_is_outside_the_lock_guarantee[coalesce-50]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_strategies::test_external_change_during_confirmation_is_outside_the_lock_guarantee[coalesce-100]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_tuya_control_uses_key_and_configured_datapoint",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_bad_status_is_offline_and_toggle_does_not_send_command[None]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_bad_status_is_offline_and_toggle_does_not_send_command[payload1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_bad_status_is_offline_and_toggle_does_not_send_command[payload2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_bad_status_is_offline_and_toggle_does_not_send_command[payload3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_bad_status_is_offline_and_toggle_does_not_send_command[payload4]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_protocol_exception_and_command_error_are_offline",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_wrong_power_datapoint_suggests_only_boolean_ids",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_missing_key_keeps_device_visible_but_offline",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_tuya_create_persists_only_key_reference_and_controls",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya::test_discovery_output_uses_lan_ip_and_never_contains_keys",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_discovery::test_active_broadcast_targets_use_each_up_lan_subnet",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_discovery::test_scan_lan_overrides_tinytuya_only_during_discovery",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_discovery::test_sops_encrypts_keys_and_exec_env_injects_them",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_discovery::test_discovery_merges_keys_without_persisting_session",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_discovery::test_subsequent_encryption_reuses_saved_age_recipient",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_discovery::test_backend_loads_keys_through_with_secrets_without_plaintext_files",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_discovery::test_ui_worker_emits_qr_and_saves_catalog_without_writing_live_config",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_discovery::test_failed_encryption_does_not_overwrite_existing_keys",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_hardware::test_real_plug_recovers_stale_address_and_survives_restart",
+        "status": "skipped"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_recovery_persists_then_restart_uses_verified_address",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_working_address_never_scans_or_writes",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_untrusted_or_ambiguous_results_preserve_config[results0-reachable0-not_found]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_untrusted_or_ambiguous_results_preserve_config[results1-reachable1-not_found]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_untrusted_or_ambiguous_results_preserve_config[results2-reachable2-verification_failed]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_untrusted_or_ambiguous_results_preserve_config[results3-reachable3-ambiguous_identity]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_only_authenticated_candidate_is_accepted",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_unchanged_verified_address_does_not_write",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_non_network_errors_never_scan[914]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_non_network_errors_never_scan[904]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_non_network_errors_never_scan[903]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_non_network_errors_never_scan[907]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_non_network_errors_never_scan[unknown]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_permission_denial_is_actionable_without_scan",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_failed_recovery_cooldown_and_concurrent_requests",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_successful_concurrent_requests_share_verification",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_lost_command_ack_reconciles_without_replaying",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_explicit_state_retried_once_after_recovery",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_recovery_does_not_replay_unknown_operations",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_remove_during_recovery_does_not_resurrect_device",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_add_can_recover_without_config_lock_deadlock",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_manual_address_edit_is_not_overwritten",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_persistence_failure_does_not_accept_candidate",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_shared_scan_and_expiring_cooldown",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_worker_timeout_kills_process",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_cancellation_stops_worker",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_tuya_recovery::test_scanner_uses_no_keys_or_files_and_preserves_duplicate_ids",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.0--3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.0-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.0-3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.2--3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.2-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.2-3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.5--3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.5-0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_and_pace_compensation[1.5-3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_rejects_unbounded_values[-7]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_rejects_unbounded_values[7]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_rejects_unbounded_values[nan]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_pitch_rejects_unbounded_values[inf]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_speed_rejects_unbounded_values[0]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_speed_rejects_unbounded_values[3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_speed_rejects_unbounded_values[nan]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_speed_rejects_unbounded_values[inf]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_audio_rejects_malformed_or_unbounded[garbage]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_audio_rejects_malformed_or_unbounded[data1]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_audio_rejects_malformed_or_unbounded[data2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_audio_rejects_malformed_or_unbounded[data3]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_audio_rejects_malformed_or_unbounded[data4]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_audio_rejects_malformed_or_unbounded[data5]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_audio_accepts_bounded_pcm",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_optional_missing_dependencies_and_models",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_empty_or_invalid_transcript_never_becomes_command",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_worker_timeout_or_cancel_kills_child_and_releases_lock[False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_worker_timeout_or_cancel_kills_child_and_releases_lock[True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_routes_disabled_origin_bounds_and_auto_submission",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_voice::test_voice_errors_sanitized_and_text_survives",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_wake::test_wake_requires_origin_and_enabled_local_service[None-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_wake::test_wake_requires_origin_and_enabled_local_service[https://evil.example-True]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_wake::test_wake_requires_origin_and_enabled_local_service[http://testserver-False]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_wake::test_wake_stream_returns_activation_not_transcript_and_releases_worker",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_wake::test_wake_rejects_invalid_audio_and_kills_worker[]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_wake::test_wake_rejects_invalid_audio_and_kills_worker[x]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_wake::test_wake_rejects_invalid_audio_and_kills_worker[data2]",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_wake::test_wake_disconnect_cleans_up_and_second_session_is_rejected",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_weather::test_condition_for_code_known_and_unknown",
+        "status": "passed"
+      },
+      {
+        "test": "tests.test_weather::test_weather_client_fails_closed_on_error",
+        "status": "passed"
+      }
+    ],
+    "exit_code": 0
+  },
+  "current_javascript": {
+    "tests": 66,
+    "pass": 66,
+    "fail": 0,
+    "skipped": 0
+  },
+  "node_version": "v22.17.1"
+}
