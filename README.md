@@ -58,9 +58,31 @@ The optional [toggle strategy experiments](docs/strategy-experiments.md) compare
 fresh reads, desired-state toggles and coalescing against the existing manager.
 Run the offline demo and open `/experiments.html` in two windows to choose a
 strategy, inject device latency or external changes, and inspect actual receipt
-order, logical transitions and physical I/O counts. Production behavior is
-unchanged. The findings include simulated comparisons and a separately labeled
-baseline measurement on a real Tuya light, restored to its starting state.
+order, logical transitions and physical I/O counts. The
+[matched Tuya measurements](docs/tuya-strategy-experiment.md) compare ordered and
+coalesced toggle bursts on the real light and in simulation.
+
+Production `POST /api/commands` now uses a narrower policy for explicit ON/OFF
+requests: the latest pending request supersedes an earlier pending request for
+exactly the same device set. There is no added batching delay. Running commands
+are never replaced. TOGGLE requests, partially overlapping groups, and ordered
+plan/legacy operations form boundaries that coalescing cannot cross. Independent
+devices still run concurrently. For example, pending ON → OFF on the same light
+executes only OFF; ON → TOGGLE → OFF executes all three actions.
+
+A discarded command has terminal status `superseded`, `superseded_by` pointing
+to its replacement receipt, no execution-start timestamp, and no attempted device
+write. Follow the replacement receipt (including further replacements) for the
+actual outcome: superseded does not mean completed or physically confirmed.
+History displays this distinction. A superseded command retains its ordering
+dependency until predecessors settle. If the replacement fails or is cancelled,
+the discarded request is not revived. Capacity still bounds all unsettled
+receipts; a rejected request never supersedes accepted work.
+
+The synchronous device/room endpoints and assistant plan steps stay ordered
+because they promise individual results or a sequence of actions. The experiment
+baseline also stays ordered, so existing measurements remain reproducible.
+The toggle-coalescing experiment remains separate from this production policy.
 
 ### Technology choices
 

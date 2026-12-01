@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas import DeviceState
 
-Status = Literal["queued", "running", "completed", "failed", "cancelled"]
+Status = Literal["queued", "running", "completed", "failed", "cancelled", "superseded"]
 command_source: ContextVar[str] = ContextVar(
     "command_source", default="API / dashboard"
 )
@@ -41,6 +41,7 @@ class CommandRecord(BaseModel):
     status: Status = "queued"
     error: str | None = None
     cancellation_requested: bool = False
+    superseded_by: str | None = None
     results: list[DeviceOutcome] = Field(default_factory=list)
 
 
@@ -59,6 +60,7 @@ class CommandHandle:
     _record: CommandRecord
     _done: asyncio.Future
     _cancel: asyncio.Event = field(default_factory=asyncio.Event)
+    _coalesce_pending: bool = False
 
     @property
     def id(self) -> str:
@@ -92,7 +94,12 @@ class CommandScheduler:
         self._tasks: set[asyncio.Task] = set()
 
     def submit(
-        self, device_ids: Iterable[str], action: str, operation: Operation
+        self,
+        device_ids: Iterable[str],
+        action: str,
+        operation: Operation,
+        *,
+        coalesce_pending: bool = False,
     ) -> CommandHandle:
         """Acceptance has no await: capacity, sequence, and all dependencies commit together."""
         targets = sorted(set(device_ids))
@@ -112,7 +119,23 @@ class CommandScheduler:
             results=[DeviceOutcome(device_id=id) for id in targets],
         )
         handle = CommandHandle(record, asyncio.get_running_loop().create_future())
+        handle._coalesce_pending = coalesce_pending and action in {"on", "off"}
         dependencies = tuple({self._tails[id] for id in targets if id in self._tails})
+        if handle._coalesce_pending and len(dependencies) == 1:
+            # Replace only the immediate predecessor on every target. Partial
+            # group overlaps and intervening toggles/plan steps are barriers.
+            predecessor = next(
+                (h for h in self._active.values() if h._done is dependencies[0]),
+                None,
+            )
+            if (
+                predecessor is not None
+                and predecessor._coalesce_pending
+                and predecessor._record.device_ids == targets
+                and predecessor._record.status == "queued"
+                and not predecessor._cancel.is_set()
+            ):
+                predecessor._record.superseded_by = handle.id
         for id in targets:
             self._tails[id] = handle._done
         self._active[handle.id] = handle
@@ -165,6 +188,12 @@ class CommandScheduler:
         work = cancel_waiter = None
         try:
             await asyncio.gather(*(asyncio.shield(done) for done in dependencies))
+            if record.superseded_by is not None:
+                # Keep the dependency until predecessors drain; settling early
+                # would let the replacement overtake an in-flight operation.
+                record.status = "superseded"
+                self._unfinished(record, "superseded", "superseded")
+                return
             if handle._cancel.is_set():
                 record.status, record.error = "cancelled", "cancelled"
                 self._unfinished(record, "cancelled", "cancelled")

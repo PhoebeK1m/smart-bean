@@ -170,6 +170,7 @@
       const timing = node("span", `Accepted +${(record.accepted_at - snapshot.started_at).toFixed(3)}s${start}${finish} · ${Math.round(wait)} ms wait · ${elapsed}`, "receipt-meta");
       const outcomes = node("span", record.results.map((result) => `${result.device_id}: ${result.status === "completed" ? result.state?.on ? "ON" : "OFF" : result.status}${result.error ? ` (${result.error})` : ""}`).join(" · "), `receipt-outcomes ${record.status === "failed" ? "outcome failed" : ""}`);
       row.append(title, timing, outcomes, node("span", record.id, "receipt-id"));
+      if (record.superseded_by) row.append(node("span", `Not executed; superseded by ${record.superseded_by}. Inspect that receipt for the final outcome.`, "receipt-meta"));
       rows.push(row);
     }
     $("history").replaceChildren(...(rows.length ? rows : [node("li", "Send a command in either window to see it here.", "empty")]));

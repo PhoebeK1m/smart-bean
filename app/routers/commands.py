@@ -24,11 +24,13 @@ class SubmitRequest(BaseModel):
         return self
 
 
-def accept_command(manager, ids, action, *, room_toggle=False):
+def accept_command(manager, ids, action, *, room_toggle=False, coalesce_pending=False):
     if not ids:
         raise HTTPException(404, "No devices in target")
     try:
-        return manager.submit_command(ids, action, room_toggle=room_toggle)
+        return manager.submit_command(
+            ids, action, room_toggle=room_toggle, coalesce_pending=coalesce_pending
+        )
     except KeyError:
         raise HTTPException(404, "Device not found") from None
     except QueueFull:
@@ -48,7 +50,11 @@ async def submit(payload: SubmitRequest, request: Request):
         else payload.device_ids
     )
     return accept_command(
-        manager, ids, payload.action, room_toggle=payload.room is not None
+        manager,
+        ids,
+        payload.action,
+        room_toggle=payload.room is not None,
+        coalesce_pending=True,
     ).snapshot()
 
 

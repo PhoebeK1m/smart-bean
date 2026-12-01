@@ -419,6 +419,7 @@ class DeviceManager:
         *,
         room_toggle: bool = False,
         registry_token=None,
+        coalesce_pending: bool = False,
     ) -> CommandHandle:
         if action not in {"on", "off", "toggle"}:
             raise ValueError("Unknown power action")
@@ -490,7 +491,9 @@ class DeviceManager:
                         outcome.status, outcome.error = "cancelled", "cancelled"
                         outcome.uncertain = outcome.attempted
 
-        return self.scheduler.submit(targets, action, execute)
+        return self.scheduler.submit(
+            targets, action, execute, coalesce_pending=coalesce_pending
+        )
 
     async def _apply(
         self, device: SmartDevice, action: str, outcome: DeviceOutcome
