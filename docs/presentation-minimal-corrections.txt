@@ -1,0 +1,321 @@
+BEAN  /  01 • PROJECT
+Bean: A Personal Smart-Home Assistant
+1
+What We Built
+A locally running assistant for my calendar, weather and smart plug. Touchscreen, typed and spoken controls.
+Why We Wanted to Make It
+Privacy concerns about commercial assistants made me want my own. I plan to use a Dell mini PC and 5-inch touchscreen in a custom 3D-printed or ceramic case.
+The Demo
+Control a light, interpret an exclusion, then show overlapping commands and confirmed state.
+Name: Phoebe Kim  •  EID: ek23486  •  Final submission SHA: 
+https://github.com/PhoebeK1m/smart-bean
+My motivation is privacy and a useful physical assistant. The demo workflow is proposed; verify it before presenting.
+
+BEAN  /  02 • WHAT WE CONTRIBUTED
+Starting Point and Reused Capabilities
+2
+Starting Point
+I started Bean from scratch, not from another application repository. Earlier Bean iterations are project contributions; later experiments use tagged internal baselines.
+What We Reused
+Web serving, Tuya LAN communication, discovery, Google Calendar and local speech recognition/synthesis libraries.
+Source URLs and Versions
+Python 3.12.4 • FastAPI 0.162.0 • TinyTuya 1.20.0. 
+uv.lock  •  dependency versions
+FastAPI source
+TinyTuya source
+
+BEAN  /  02 • WHAT WE CONTRIBUTED
+Our Changes: From Dashboard to Device control
+3
+User Experience
+Touchscreen dashboard; weather, calendar and device controls; local speech and typed commands.
+Device Integration
+LAN discovery, Smart Life pairing and local-key setup; direct device control.
+Command Interpretation
+Names, rooms, categories, exclusions, compound commands and clarification.
+Execution and State
+Conflict-aware scheduling, polling synchronization, confirmation and browser updates.
+Command Lifecycle
+Receipts, history, cancellation, timeouts and failure reporting.
+Evaluation
+Reproducible simulation and real-device experiments; regression tests.
+Application source: app/
+Evaluation source: evaluation/
+
+BEAN  /  02 • WHAT WE CONTRIBUTED
+Major Components: Setup and Runtime
+4
+Bean
+External
+Evaluation
+SETUP
+Discovery + pairing
+LAN discovery / Smart Life
+Device config + encrypted credentials
+→
+→
+↓ Runtime adapter
+EVERYDAY OPERATION
+Dashboard / text / voice
+Interpreter + registry / API
+Plan runner + scheduler
+Device manager + state cache
+TinyTuya → LAN → Devices/Lights
+→
+→
+→
+→
+Weather / calendar / speech libraries
+Identical workloads → strategy experiments
+Simulated or real adapter → JSON traces
+app/  •  evaluation/
+Blue = Bean, gray = external, purple = evaluation. Setup is separate from ordinary command execution.
+
+BEAN  /  02 • WHAT WE CONTRIBUTED
+Major components: Scheduler and Shared State
+5
+Command Scheduler
+IDs, acceptance order, bounded capacity, dependencies, cancellation and timeouts. Room commands reserve all targets.
+Device A:  ON → TOGGLE → OFF
+Device B:  OFF → ON   (parallel)
+Pending Explicit States
+ON → OFF may collapse to OFF; earlier receipt is superseded. Running commands and toggle boundaries are preserved.
+Device Ownership
+Commands and polling share per-device locks. Confirmed observations update a versioned cache.
+Acquire locks
+Read / decide (for TOGGLE) → write
+Confirm → publish
+State cache → dashboard
+app/devices/scheduler.py
+app/devices/manager.py
+
+BEAN  /  02 • WHAT WE CONTRIBUTED
+Who Did What
+6
+What I Did
+Defined the product, requirements and intended command behavior. Drove initial discovery and redirected integration after repeated AI-suggested Tuya Cloud API instructions failed.
+
+Identified overlapping commands and background updates as risks; directed development, authorized hardware experiments and selected policies.
+What the Agent Did
+Implemented chosen integration, synchronization and scheduling; investigated bugs, wrote regression tests, ran experiments and documented results.
+What We Checked
+Discovery and control, ordering, shared state, cancellation and failure handling. Latest verified: 723 Python + 66 JavaScript tests passed (1 hardware test skipped; 2 network tests excluded).
+Tests: tests/  •  fresh automated verification
+Matched hardware results: evaluation/results/strategy-experiments/tuya-matched.json
+
+BEAN  /  03 • DECISION 1
+Understanding Commands without an LLM
+7
+Choice and Alternative
+I chose explicit language rules: identify actions, targets and exclusions. Keyword matching detects words; the existing interpreter handled a narrower set of patterns.
+Change
+The agent expanded room/category scopes, exclusions and ordered plans. Fuzzy matches suggest a target but require confirmation.
+Our Response
+Keep the grammar; test independently written commands and Windows performance next.
+evaluation/interpretation/results.json
+Parser implementation: 2fac4e8
+Exact structured-result matches
+0
+20
+40
+60
+80
+100
+120
+Exact matches (count)
+Keyword
+9
+Existing
+14
+Grammar
+104
+Interpreter approach
+104 labeled cases; grammar: 0 unintended writes; median 0.042 ms.
+
+BEAN  /  03 • DECISION 1
+Evidence and Result: Correcting Safe Failures
+8
+Initial Reserved Cases
+18/20 exact matches. Two safe failures: quantified ceiling-light exclusion and a negated porch-light request.
+Change
+The agent corrected category resolution and negation precedence. The original reserved set became regression coverage.
+Our Response
+New reserved set: 20/20. Labels were agent-authored under my approved policies, not an independent blind holdout.
+evaluation/interpretation/v1-to-v2.patch
+Reserved-case accuracy
+0
+5
+10
+15
+20
+Exact matches (count)
+Initial
+18
+Corrected
+20
+New set
+20
+Evaluation stage
+20 cases per set; corrected = original set retested.
+
+BEAN  /  04 • DECISION 2
+Preserving Actions vs. Optimizing Final State
+9
+Choice and Alternative
+I chose ordered conflicting actions and parallel independent devices. Coalescing instead combines pending requests into one final state.
+Change
+The agent implemented conflict-aware scheduling and isolated ordered/coalesced experiments.
+Our Response
+Keep TOGGLE ordered. Latest reported implementation coalesces eligible pending ON/OFF requests; validate that narrower policy separately.
+evaluation/results/strategy-experiments/tuya-matched.json
+Experiment implementation: fae8f29
+Confirmed state transitions
+Ordered
+Coalesced
+0
+1
+2
+3
+4
+5
+6
+Transitions (count)
+2
+2
+0
+3
+3
+1
+4
+4
+0
+5
+5
+1
+Concurrent toggle requests
+100 hardware + 100 simulation trials; identical counts; all final states correct.
+
+BEAN  /  04 • DECISION 2
+Evidence and Result: Hardware Timing
+10
+9–28× faster
+Coalescing skips intermediate transitions. Same final state does not mean equivalent work.
+Limitation
+One light; broad timing ranges. No optimal window established.
+evaluation/results/strategy-experiments/tuya-matched-summary.json
+Tuya workload completion time
+Ordered
+Coalesced (0 ms)
+0
+1
+2
+3
+4
+5
+Median time (seconds)
+2
+1.715
+0.165
+3
+3.759
+0.416
+4
+3.692
+0.132
+5
+4.234
+0.408
+Concurrent toggle requests
+One Tuya light; five repetitions per configuration; 0 ms batching window.
+
+BEAN  /  04 • DECISION 2
+Evidence and Result: Independent Execution
+11
+Reference-Checked Stress Test
+100,000 simulated commands matched an independent sequential reference for final state, outcomes and per-device write order.
+Parallelism
+Two independent simulated devices, 200 ms configured write delay, nine repetitions per mode.
+Boundary
+Original Bean already overlapped independent devices. This compares deliberate serial execution with retained parallelism, not an original-to-new speedup.
+evaluation/results/concurrency.json
+Two independent simulated devices
+0
+100
+200
+300
+400
+500
+Median time (ms)
+Serial
+407.8
+Concurrent
+205.2
+Execution mode
+Nine repetitions per mode; configured write delay: 200 ms.
+
+BEAN  /  05 • DEBUGGING STORY
+A Stale Device State After a Successful Command
+12
+Symptom
+Simulated light A was ON, but its cached state returned to OFF.
+Finding the Cause
+The agent held poll B open after capturing A=OFF. A command confirmed ON, then the old batch overwrote the cache.
+Fix or Next Diagnostic Check
+The agent published each poll observation under the same per-device lock as commands.
+Before Fix
+Poll A reads OFF; B held
+Command A confirms ON
+B released; old A=OFF published
+Device ON / cache OFF
+After Fix
+Poll A reads + publishes OFF
+Command A confirms ON
+B released; no stale A publish
+Device ON / cache ON
+Failing test: f824d2b
+Fix: e710e0a
+
+BEAN  /  05 • DEBUGGING STORY
+Check and Result: Regression Before and After
+13
+Check and Result
+Same event-controlled test: failed before, passed after. The simulated device and its cached state both remained ON.
+Broader Regression Suite
+Same ten tests: 4 passed before, 10 passed after multiple concurrency fixes. Not attributable to the polling fix alone.
+evaluation/results/submission-verification.json
+Regression test passes
+Before
+After
+0
+2
+4
+6
+8
+10
+12
+Passing tests (count)
+Poll test (1)
+0
+1
+Suite (10)
+4
+10
+Test group
+Same tests before and after; suite includes multiple fixes.
+
+BEAN  /  06 • WHAT REMAINS
+Repeated Wake words During Execution
+14
+Unhandled Case
+A second “Hey Bean” cannot start another voice interaction while the first is recording, transcribing or awaiting results.
+What Our Checks Do Not Establish
+Scheduler correctness does not prove safe microphone ownership, duplicate-free voice submissions or resistance to speaker self-triggering.
+Next Test or Change
+Separate microphone ownership from accepted work. Test repeated wakes, delays, failures and cancellation; then real audio.
+Current lifecycle
+Listen → record → transcribe → await result
+Wake detection paused while busy
+Proposed lifecycle (future work)
+Mic session → accepted command → scheduler
+Re-arm listening when audio permits
+app/static/js/app.js • canListen guard

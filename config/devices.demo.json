@@ -6,6 +6,7 @@
     "capabilities": ["switch"],
     "room": "Bedroom",
     "category": "light",
+    "subtype": "lamp",
     "initial_on": false
   },
   {
@@ -15,6 +16,7 @@
     "capabilities": ["switch"],
     "room": "Bedroom",
     "category": "light",
+    "subtype": "lamp",
     "initial_on": false
   },
   {
@@ -24,6 +26,37 @@
     "capabilities": ["switch"],
     "room": "Outside",
     "category": "light",
+    "subtype": "wall",
+    "initial_on": false
+  },
+  {
+    "id": "bedroom_ceiling",
+    "name": "Ceiling Light",
+    "type": "mock",
+    "capabilities": ["switch"],
+    "room": "Bedroom",
+    "category": "light",
+    "subtype": "ceiling",
+    "initial_on": false
+  },
+  {
+    "id": "living_ceiling",
+    "name": "Ceiling Light",
+    "type": "mock",
+    "capabilities": ["switch"],
+    "room": "Living Room",
+    "category": "light",
+    "subtype": "ceiling",
+    "initial_on": false
+  },
+  {
+    "id": "kitchen_ceiling",
+    "name": "Ceiling Light",
+    "type": "mock",
+    "capabilities": ["switch"],
+    "room": "Kitchen",
+    "category": "light",
+    "subtype": "ceiling",
     "initial_on": false
   }
 ]

@@ -1,0 +1,192 @@
+CLAIM CHECK — ORIGINAL 14-SLIDE TEXT
+Checked December 1, 2026 at code commit 9c349a9de00778597d81b65d96bb2f037bfd9be8.
+Corrected copy: docs/presentation-minimal-corrections.txt.
+Only six text substitutions were made. All other wording, numbers, chart labels,
+personal statements and planned work were preserved exactly.
+
+Corrections
+1. Slide 5: Read / decide (for TOGGLE) → write. Explicit ON/OFF writes do not
+   require the initial decision read; the confirming read follows the write.
+2. Slide 6: Updated the current test count from 716 to 723 Python passes, retained
+   66 JavaScript passes, and stated the one hardware skip and two network exclusions.
+3. Slide 6: Updated the test-count attribution to fresh automated verification.
+4. Slide 7: Exact command-plan matches → Exact structured-result matches. The
+   104 results include 61 executions, 18 rejections, 20 clarifications, 3 queries
+   and 2 no-ops; they are not 104 executable command plans.
+5. Slide 12: Removed physically from the simulated-light symptom.
+6. Slide 13: Identified the device state as simulated, rather than physical.
+
+Slide 1 — Project
+SUPPORTED: A local application with calendar/weather/Tuya control and touch,
+typed and optional spoken interfaces exists. Local hosting does not imply that
+calendar/weather services are offline; the original does not claim they are.
+SUPPORTED DEMO: Light control, exclusions, ordered overlapping targets and
+confirmation are implemented; the presentation workflow is documented.
+PERSONAL / PLANNED: Motivation, Dell/screen/enclosure plans, name and EID are
+the presenter's account, not facts the repository can authenticate. Retained.
+INCOMPLETE FIELD: Final submission SHA is blank. No final submission was inferred
+from the current checkout. The repository link's public accessibility was not checked.
+Sources: app/main.py; app/static/; app/assistant/service.py; app/assistant/voice_worker.py;
+app/integrations/; app/devices/tuya.py; docs/presentation-demo.md.
+
+Slide 2 — Starting point and reuse
+PERSONAL ACCOUNT: From scratch and not from another application repository cannot
+be independently established from a Git history beginning with substantial code.
+There is no inspected evidence contradicting that account, so it was retained.
+SUPPORTED: Earlier Bean revisions are internal project baselines; listed reused
+web, LAN, discovery, calendar and speech libraries are dependencies/imports.
+VERIFIED: Installed Python 3.12.4, FastAPI 0.162.0 and TinyTuya 1.20.0. Both package
+versions match uv.lock; Python itself is verified from the running environment.
+Official source repositories checked: [FastAPI](https://github.com/fastapi/fastapi)
+and [TinyTuya](https://github.com/jasonacox/tinytuya). The pasted text does not expose
+the actual destinations of its FastAPI source / TinyTuya source hyperlinks.
+Sources: pyproject.toml; uv.lock; installed package metadata; git history;
+docs/concurrency-baseline.md; evaluation manifests.
+
+Slide 3 — Contributions
+SUPPORTED: Dashboard/weather/calendar/devices, local speech/text, discovery and
+key setup, direct LAN control, names/rooms/categories/exclusions/compound commands,
+clarification, conflict scheduling, synchronized polling, confirmation, browser
+updates, receipts/history/cancellation/timeouts/failures, experiments and tests.
+Smart Life supplies pairing, as the existing wording and setup diagram indicate.
+History is bounded and in memory; cancellation is a request, not rollback.
+These limitations do not contradict the features as listed, so no edits were made.
+Sources: app/static/; app/devices/setup_service.py; scripts/discover_tuya.py;
+app/assistant/interpretation.py; app/devices/plans.py; scheduler.py; manager.py;
+app/routers/commands.py; evaluation/; tests/.
+
+Slide 4 — Components
+SUPPORTED AS A COMPONENT OVERVIEW: Setup/discovery/configuration and runtime are
+separate; device control uses TinyTuya over LAN; strategy experiments run matching
+workloads with simulated/real adapters and save JSON traces.
+The combined interpreter/API and plan-runner/scheduler boxes contain alternative
+paths: touch controls use the API and scheduler directly; interpreted device
+requests use plans. Calendar/weather queries use their respective services.
+Encrypted credentials in the device-setup branch is supported for Tuya keys;
+this is not evidence that every kind of credential is encrypted.
+NOT CHECKABLE FROM PASTED TEXT: Actual arrow placement and blue/gray/purple colors.
+The diagram should not imply that every API request traverses the interpreter.
+Sources: app/routers/devices.py; rooms.py; app/assistant/service.py;
+scripts/discover_tuya.py; app/devices/setup_service.py;
+evaluation/compare_hardware_strategies.py.
+
+Slide 5 — Scheduler and state
+SUPPORTED: IDs, acceptance order, capacity bounds, target dependencies, group
+reservations, cancellation, timeouts, independent-device overlap, shared device
+locks, confirmation and versioned cache publication.
+SUPPORTED: Eligible queued ON/OFF requests may be superseded. This requires the
+same target set and an eligible immediate predecessor; running commands, toggles
+and plan boundaries are preserved. The original says may, not always.
+CORRECTED: The initial read/decision is for toggles; ON/OFF still confirm afterward.
+Sources: app/devices/scheduler.py; manager.py; app/routers/commands.py;
+tests/test_pending_power.py; tests/test_scheduler.py; tests/test_device_state_ui.cjs.
+
+Slide 6 — Responsibilities and checks
+PERSONAL ACCOUNT: User/agent division, initial failed Cloud API guidance, approvals
+and motivations cannot be independently reconstructed from code. Retained rather
+than treating absence of an audit trail as a contradiction.
+SUPPORTED: Integration, synchronization, scheduling, regression coverage and
+recorded hardware experiments exist. The cited matched-results file is present.
+CORRECTED: Fresh suite result is 723 Python passes, 1 hardware skip, 2 network
+tests excluded; all 66 JavaScript tests pass. This is not a hardware/audio rerun.
+Evidence: scripts/verify_submission_evidence.py;
+/tmp/bean-slide-claim-verification.json; tests/;
+evaluation/results/strategy-experiments/tuya-matched.json.
+
+Slide 7 — Interpretation
+SUPPORTED: Deterministic rules, narrower legacy interpreter, keyword alternative,
+expanded scopes/exclusions/plans, and confirmation-only fuzzy suggestions.
+VERIFIED: Keyword 9/104, existing 14/104, grammar 104/104; zero unintended,
+excluded or protected-device writes in the grammar's simulated evaluation.
+VERIFIED: 0.041875 ms median from 3,120 saved parser-call samples rounds to
+0.042 ms. This measures interpretation on the development Mac, not full requests.
+CORRECTED: The chart measures structured-result matches, including non-executions.
+FUTURE WORK: Independent commands and Windows performance are proposed, not claimed.
+Sources: evaluation/interpretation/results.json; baselines.py; run.py;
+app/assistant/interpretation.py. All seven recorded source hashes match 2fac4e8.
+
+Slide 8 — Reserved cases
+VERIFIED: Initial 18/20; corrected original set 20/20; new set 20/20.
+VERIFIED: H008 is the quantified ceiling-light exclusion; H013 is the negated
+porch-light request. Both initially returned clarification and no operations.
+SUPPORTED: The preserved patch fixes category selection and negation precedence.
+The original set became regression data; labels are agent-authored under approved
+policies, not an independent blind holdout. No changes needed.
+Sources: evaluation/interpretation/results-v1.json; results.json;
+v1-to-v2.patch; manifest.json; README.md. All 104 fixture records/hashes validated.
+
+Slide 9 — Ordered versus coalesced actions
+SUPPORTED: Experimental coalescing trades intermediate actions for a final state.
+VERIFIED: Ordered transition counts 2/3/4/5 versus coalesced 0/1/0/1 across all
+100 hardware and 100 simulation trials; every trial reached its expected state.
+Identical counts refers to transitions, not timing. Counts come from status reads.
+SUPPORTED: Current production preserves toggles and coalesces eligible pending
+explicit states; that policy differs from the experimental toggle batching.
+Targeted production tests already exist. The proposed separate validation remains
+a valid next step, especially hardware/performance validation; it is not evidence
+that no tests exist. No change to the recommendation was necessary.
+Sources: tuya-matched.json; app/devices/scheduler.py; tests/test_pending_power.py.
+All seven experiment source hashes match fae8f29; production policy is 840e30e.
+
+Slide 10 — Hardware timing
+VERIFIED: Ordered/coalesced medians in seconds round exactly as shown:
+2 requests: 1.715 / 0.165; 3: 3.759 / 0.416;
+4 requests: 3.692 / 0.132; 5: 4.234 / 0.408.
+Ratios are 10.388, 9.030, 27.950 and 10.382. Thus 9–28× faster is supported
+as the comparison of recorded medians in this chart; retained unchanged.
+SUPPORTED: One light, five repetitions per configuration, zero-ms comparison,
+different intermediate work, broad ranges, and no established optimal window.
+Sources: tuya-matched.json; tuya-matched-summary.json; measurement_contract;
+evaluation/compare_hardware_strategies.py. Recomputed all 40 configuration medians
+from raw trials and verified all three matched-experiment artifact hashes.
+
+Slide 11 — Stress and parallelism
+VERIFIED SAVED RESULT: 100,000 accepted simulated commands, exact sequential
+reference agreement, 266,865 writes, and checks of outcomes, final device/cache
+state and per-device write sequences. The reference imports no production code.
+VERIFIED: Nine samples each; medians 407.809208 and 205.237958 ms round to
+407.8 and 205.2. Both modes use two devices with 200 ms write delays.
+SUPPORTED: Serial awaits the first completion before submitting the second;
+concurrent submits both before waiting. Baseline Bean already supported overlap.
+No original-to-new speedup or general proof is claimed. No changes needed.
+Sources: evaluation/results/concurrency.json; evaluation/run.py; reference.py;
+docs/concurrency-baseline.md. All 38 source hashes match 098511c.
+
+Slide 12 — Stale-poll bug
+REPRODUCED: At f824d2b, polling captures A=OFF while B is held; command A confirms
+ON; releasing B publishes the stale OFF cache. At e710e0a the same interleaving
+ends device ON / cache ON because reads publish under shared per-device locks.
+The stated cause, fix, ordering and commit IDs are supported.
+CORRECTED: This is simulated device state, not a physical-light observation.
+Sources: scripts/verify_submission_evidence.py; historical manager.py;
+tests/test_concurrency.py::test_poll_batch_cannot_overwrite_completed_command;
+/tmp/bean-slide-claim-verification.json.
+
+Slide 13 — Regression results
+REPRODUCED: Identical ten-test file at both commits: 4 pass / 6 fail before,
+10 pass afterward. The poll case changes from fail to pass. Same test-file hash.
+SUPPORTED: The fix commit contains multiple concurrency changes; the whole-suite
+improvement cannot be assigned solely to the polling change.
+CORRECTED: Device/cache wording now explicitly identifies the simulator.
+All graph values remain unchanged. Fresh reproduction agrees with the committed
+evaluation/results/submission-verification.json.
+
+Slide 14 — Repeated wake words
+SUPPORTED: In the same browser, canListen/canRecord guards pause listening while
+recording, transcribing or awaiting an assistant result. Reply playback can be
+interrupted once listening re-arms. The slide's proposed lifecycle is future work.
+SUPPORTED LIMITATION: Scheduler correctness does not prove microphone ownership,
+duplicate-free voice submission or real-audio self-trigger resistance. Mocked
+voice/wake tests cover selected cases, but do not establish real-audio reliability.
+The original wording does not claim that no voice tests exist. No changes needed.
+Sources: app/static/js/app.js; voice.js; wake.js;
+tests/test_voice_ui.cjs; tests/test_wake_ui.cjs.
+
+Verification boundaries
+Historical latency, 100,000-command stress and hardware measurements were checked
+against saved raw data, code and hashes; they were not rerun. Historical failing
+tests/device-state probes and the current regression suites were rerun. Personal
+accounts, physical deployment plans, final submission identity and the rendered
+slide design remain outside what the provided text and repository can establish.
+Fresh measurement arithmetic: /tmp/bean-slide-claim-measurements.json.
+Exact six-substitution diff: /tmp/bean-presentation-minimal-corrections.diff.

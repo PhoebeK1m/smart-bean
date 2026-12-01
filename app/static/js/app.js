@@ -1418,6 +1418,12 @@
     });
     document.getElementById("assistant-close").addEventListener("click", closeAssistant);
     document.getElementById("settings-trigger").addEventListener("click", closeAssistant);
+    document.addEventListener("click", (event) => {
+      const panel = document.getElementById("assistant-panel");
+      if (!panel.hidden && !panel.contains(event.target) && !mascot.contains(event.target)) {
+        closeAssistant();
+      }
+    }, true); // Capture also sees taps on controls that stop event propagation.
     document.getElementById("assistant-panel").addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeAssistant();
     });

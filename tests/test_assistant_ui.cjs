@@ -30,6 +30,7 @@ function setup(enabled = true) {
       get classList() { return { add: (name) => this.classes.add(name) }; },
       replaceChildren() { this.children = []; },
       appendChild(child) { this.children.push(child); },
+      contains(target) { return this === target || this.children.some(child => child.contains(target)); },
       addEventListener(name, callback) { this.listeners[name] = callback; },
       setAttribute(name, value) { this.attributes[name] = value; },
       focus() {},
@@ -44,7 +45,11 @@ function setup(enabled = true) {
   const requests = [];
   let refreshes = 0;
   const context = vm.createContext({
-    document: { getElementById: get, createElement: element, querySelectorAll: () => [], querySelector: () => null },
+    document: {
+      getElementById: get, createElement: element, querySelectorAll: () => [], querySelector: () => null,
+      listeners: {},
+      addEventListener(name, callback) { this.listeners[name] = callback; },
+    },
     fetch: async (url, options) => {
       requests.push({ url, options });
       return { ok: true, json: async () => url.endsWith("/status") ? { enabled } : { status: "ok", text: "Done", choices: [] } };
@@ -72,6 +77,27 @@ test("mascot opens panel with keyboard support, settings binding remains", async
   assert.match(source, /getElementById\("settings-trigger"\)\.addEventListener\("click", openSettings\)/);
 });
 
+test("outside taps dismiss the assistant while panel and mascot taps remain usable", async () => {
+  const { context, get } = setup();
+  await context.initAssistant();
+  const panel = get("assistant-panel");
+  const mascot = get("bean-mascot");
+  panel.appendChild(get("assistant-form"));
+  get("assistant-form").appendChild(get("assistant-input"));
+  context.document.listeners.click({ target: mascot });
+  mascot.listeners.click();
+  assert.equal(panel.hidden, false);
+  for (const target of [panel, get("assistant-input"), mascot]) {
+    context.document.listeners.click({ target });
+    assert.equal(panel.hidden, false);
+  }
+  get("assistant-input").value = "Unsent message";
+  context.document.listeners.click({ target: get("page-home") });
+  assert.equal(panel.hidden, true);
+  assert.equal(mascot.attributes["aria-expanded"], "false");
+  assert.equal(get("assistant-input").value, "");
+});
+
 test("response is text, ambiguity buttons resend the selected command", async () => {
   const { context, get, requests } = setup();
   await context.initAssistant();
@@ -89,11 +115,13 @@ test("response is text, ambiguity buttons resend the selected command", async ()
 
 test("closing during a request clears text and ignores the late reply", async () => {
   const { context, get, refreshes } = setup();
+  await context.initAssistant();
+  context.openAssistant();
   let resolve;
   context.fetch = () => new Promise((done) => { resolve = done; });
   const request = context.sendAssistantMessage("turn off desk");
   await context.sendAssistantMessage("turn on desk");
-  context.closeAssistant();
+  context.document.listeners.click({ target: get("page-home") });
   resolve({ ok: true, json: async () => ({ status: "ok", text: "Private calendar event" }) });
   await request;
   assert.equal(get("assistant-panel").hidden, true);
@@ -146,7 +174,7 @@ test("closing the panel keeps wake enabled and a wake reopens it without togglin
   };
   await context.initAssistant();
   context.openAssistant();
-  context.closeAssistant();
+  context.document.listeners.click({ target: get("page-home") });
   assert.equal(disables, 0);
   assert.equal(get("assistant-panel").hidden, true);
   assert.equal(wakeCallbacks.canListen(), true);

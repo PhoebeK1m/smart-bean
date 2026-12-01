@@ -1,0 +1,110 @@
+BEAN — CLAIM CHECK FOR THE 14-SLIDE PRESENTATION
+Checked December 1, 2026. Code checkout: 9c349a9de00778597d81b65d96bb2f037bfd9be8.
+Revised copy: docs/presentation-verified.txt.
+
+Evidence used
+- Inspected current implementation, tests, Git history, installed versions and uv.lock.
+- Recomputed chart medians from saved samples and all 40 matched hardware/simulation summary configurations from their 200 raw trials.
+- Verified the three matched-experiment artifact hashes and all seven experiment source hashes against fae8f29; verified seven parser source hashes at 2fac4e8 and 38 concurrency source hashes at 098511c.
+- Ran the frozen interpretation-fixture validator: all 104 labels and hashes valid.
+- Ran scripts/verify_submission_evidence.py: historical ten-test suites and event-controlled device/cache probes reproduced; current Python 723 passed / 1 hardware skip, JavaScript 66 passed / 0 failed. Network-marked tests excluded.
+- Fresh machine-readable test/probe output: /tmp/bean-presentation-claim-verification.json.
+- Checked official FastAPI and TinyTuya source repository links. Package versions are established by the local installation and lockfile, not inferred from current web releases.
+- Did not rerun hardware experiments, the 100,000-command benchmark or parser latency measurements. Those remain verified saved measurements at their named revisions.
+
+SLIDE 1
+SUPPORTED: A local backend, calendar/weather integration, Tuya control and touch/text/optional voice interfaces exist. Sources: app/main.py; app/static/index.html; app/assistant/; app/integrations/; app/devices/tuya.py.
+QUALIFIED: “Locally running” does not mean all services are offline. Weather uses Open-Meteo, calendar uses Google, and discovery uses a Smart Life account session. Local speech requires configured packages/model files. Sources: app/integrations/weather.py; app/integrations/calendar.py; scripts/discover_tuya.py; app/assistant/voice_worker.py.
+PERSONAL / PLANNED: Privacy motivation, ownership of a Dell, the intended 5-inch screen, enclosure materials, name and EID are the presenter's statements; code cannot authenticate them. Retained as motivation/plans, not completed deployment evidence.
+QUALIFIED: Demo sequence is supported by docs/presentation-demo.md, demo-macro.js and shared demo devices. It is a simulated-device presentation, not proof of a live hardware/voice rehearsal.
+CHANGED: Blank “Final submission SHA” became the actual verified code SHA. The eventual submission commit cannot be inferred.
+
+SLIDE 2
+UNVERIFIABLE AS WRITTEN: “From scratch, not from another application repository” cannot be established from Git history alone. The first commit already contains substantial code. Replaced with the owner's project description and a concrete internal concurrency baseline.
+SUPPORTED: Baseline 875bc98 already contains the dashboard, device integration, parser and voice. Later experiment baselines are internal revisions. Sources: Git history; README.md; preserved source at 875bc98.
+SUPPORTED: Listed reused web, LAN, discovery, calendar and speech dependencies are present in pyproject.toml/uv.lock and corresponding imports.
+VERIFIED: Running Python 3.12.4; FastAPI 0.162.0; TinyTuya 1.20.0. The latter two also match uv.lock. Python itself is not pinned by that package lockfile.
+COMPLETED: Replaced “FastAPI source” / “TinyTuya source” placeholders with https://github.com/fastapi/fastapi and https://github.com/jasonacox/tinytuya.
+
+SLIDE 3
+SUPPORTED: Dashboard, speech/text, names/rooms/categories/exclusions, ordered plans and clarification. Sources: app/static/; app/assistant/interpretation.py; app/assistant/service.py; app/devices/plans.py; tests/test_interpretation.py; tests/test_command_plans.py.
+QUALIFIED: Initial device pairing is performed in Smart Life. Bean integrates account-assisted key acquisition and LAN discovery/control; it does not independently replace the vendor pairing process. Source: scripts/discover_tuya.py; app/devices/setup_service.py.
+SUPPORTED WITH BOUNDS: Scheduler, shared locks, confirmation and versioned browser state. Receipt/history/cancellation/timeout/failure features exist, but history is bounded and in-memory, cancellation is not rollback, and native-I/O draining can exceed the timeout. Sources: app/devices/scheduler.py; manager.py; app/routers/commands.py; app/devices/tuya.py.
+QUALIFIED: Reproduction tools and saved real-device results exist; fresh tests did not revalidate hardware reliability. These are whole-project features, not all new at the concurrency baseline.
+
+SLIDE 4
+SUPPORTED WITH CORRECTED ROUTING: Device commands converge on the manager/scheduler, but touch controls need not pass through the language interpreter or plan runner. Calendar/weather queries use separate services. Local speech libraries are not cloud services. Sources: app/routers/devices.py; rooms.py; assistant.py; app/assistant/service.py; app/devices/plans.py.
+QUALIFIED: “Encrypted credentials” became “SOPS-encrypted Tuya keys.” scripts/discover_tuya.py and app/devices/setup_service.py support that specific claim; no all-credential storage audit was performed.
+SUPPORTED: Matching strategy workloads can use simulated or real adapters and produce JSON traces. Source: evaluation/compare_hardware_strategies.py.
+NOT VISUALLY CHECKABLE: The pasted text describes blue/gray/purple diagram colors but contains no rendered diagram. The revised text preserves this as a legend specification, not a verified visual property.
+
+SLIDE 5
+SUPPORTED: IDs, acceptance order, bounds, dependencies, cancellation, timeouts and complete group reservations. Separate target sets can overlap. Scope is one backend/event loop. Source: app/devices/scheduler.py.
+QUALIFIED: ON → OFF can collapse only when eligible pending requests use exactly the same target set and share an immediate predecessor eligible for replacement. POST /api/commands enables this policy. Running actions, toggles, partial overlaps and plan/legacy operations form boundaries. Sources: scheduler.py; app/routers/commands.py; tests/test_pending_power.py.
+SUPPORTED: Superseded receipts are explicit and point to replacements; they are not successful executions. Queued superseded work retains dependencies until predecessors drain.
+SUPPORTED: Polling and command read/write/confirmation/publication share per-device locks; state revisions and epochs support browser rejection of stale observations. Sources: manager.py; app/static/js/app.js; tests/test_concurrency.py; tests/test_device_state_ui.cjs.
+CORRECTED: An explicit ON/OFF does not require an initial decision read; TOGGLE does. Added “when needed for a toggle” to the lifecycle diagram. Group ownership is not a physical atomic transaction.
+
+SLIDE 6
+PERSONAL ACCOUNT: Product ownership, risk identification, approval of policies and division of agent/user work are reported in project documentation and the supplied text; commits alone do not authenticate who made every decision.
+REMOVED: The specific narrative of “repeated AI-suggested Tuya Cloud API instructions failed” has no independently verifiable evidence in the inspected artifacts. Replaced with the observable chosen integration and a first-person contribution statement.
+CORRECTED: 716 Python passes is stale. The fresh verification reported 723 passes and 1 hardware skip. All 66 JavaScript tests passed; network tests were excluded.
+SUPPORTED WITH SEPARATE PROVENANCE: tuya-matched.json contains the saved hardware results. It is not evidence that the new automated test run used real hardware or audio.
+
+SLIDE 7
+SUPPORTED: No LLM is used for command interpretation; grammar, keyword and legacy comparisons exist. Fuzzy suggestions require confirmation. Sources: app/assistant/interpretation.py; evaluation/interpretation/baselines.py; tests/test_command_plans.py.
+CORRECTED GRAPH LABEL: 9 / 14 / 104 are exact structured-result matches, not all command-plan matches. The grammar's 104 outputs are 61 execute, 18 reject, 20 clarification, 3 query and 2 no-op.
+VERIFIED: All three candidates were evaluated on 104 cases. Grammar wrong_operations, excluded_writes and untouched_device_writes are zero in the simulated evaluation.
+VERIFIED / QUALIFIED: 0.041875 ms rounds to 0.042 ms. Recomputed from 3,120 saved parser-call samples. It excludes speech, device work and end-to-end request time; measurements were on the development Mac.
+QUALIFIED: The old interpreter was already deterministic. Expanded-grammar accuracy is an internal synthetic-corpus result, not broad natural-language or speech accuracy. Independent labels and Dell/Windows measurements remain proposed work.
+
+SLIDE 8
+VERIFIED: Original reserved split is 18/20 in results-v1.json; corrected original and new split are each 20/20 in results.json.
+VERIFIED: H008 and H013 both returned clarification and operations=[]; no unintended writes occurred in these two failures. H008 missed required operations; H013 returned the wrong non-executing result.
+SUPPORTED: The correction patch changes category resolution/negation handling, and the original reserved set is retained as regression data.
+QUALIFIED: The new set was labeled before the correction by the same agent working on implementation, under approved policies. It is not an independent blind holdout. A later compatibility fix caused another evaluation on the same set, not a new holdout. Sources: evaluation/interpretation/manifest.json; README.md in that directory; results-v2-before-compatibility-fix.json.
+
+SLIDE 9
+VERIFIED: Ordered confirmed transitions are 2/3/4/5; coalesced are 0/1/0/1. Recomputed from all 200 raw trial records. Each of 40 configurations has five successful trials.
+VERIFIED: Exactly 100 hardware and 100 simulation trials; all correct=True and final equals expected_final. Initial state was ON and the artifact records successful restoration.
+QUALIFIED: “Identical counts” refers to observed transitions/write counts, not timing. Transitions are changes between status observations, not optical evidence. Windows tested: 0, 25, 50 and 100 ms.
+CORRECTED CURRENT-POLICY STATEMENT: Experimental toggle coalescing and production pending ON/OFF supersession are distinct. Production preserves toggle and plan boundaries and already has targeted tests. Removed wording implying the narrower policy still has no validation.
+VERIFIED PROVENANCE: Experiment source hashes match fae8f29. The separate production change is 840e30e. Hardware traces do not benchmark that later policy.
+
+SLIDE 10
+VERIFIED: Raw hardware medians (ms), ordered / coalesced at 0 ms:
+2 toggles: 1714.649208 / 165.064208; ratio 10.387771.
+3 toggles: 3758.914042 / 416.246958; ratio 9.030490.
+4 toggles: 3691.676000 / 132.081708; ratio 27.949941.
+5 toggles: 4234.217375 / 407.830417; ratio 10.382299.
+The original rounded seconds are correct. Changed the headline to a comparison of recorded medians, approximately 9.0–27.9×, not a blanket execution-speed claim.
+QUALIFIED: Coalescing changes work: even toggle bursts can issue zero writes; odd bursts issue one. Same final state does not preserve the intermediate actions.
+VERIFIED MEASUREMENT BOUNDS: Earliest submission to last command completion; in-process ASGI requests; confirmation included; setup and final audit excluded; one device and five repetitions per configuration. Sources: raw measurement_contract; evaluation/compare_hardware_strategies.py.
+SUPPORTED LIMITATION: Broad ranges overlap and do not establish an optimal window or guarantee every trial is faster. Four-toggle immediate coalescing alone ranges about 128.5–2179.0 ms.
+
+SLIDE 11
+VERIFIED SAVED EVIDENCE: concurrency.json reports 100,000 accepted commands, 266,865 writes, full reference agreement and zero reported lost commands, duplicate writes or deadlocks in that workload. Source hashes match 098511c.
+SUPPORTED REFERENCE CLAIM: evaluation/reference.py has no production imports. evaluation/run.py checks final simulated/cache state, individual outcomes and complete per-device write lists. “Independent” describes implementation separation, not independent authorship.
+VERIFIED TIMING: Nine samples per mode. Recomputed medians are 407.809208 ms serial and 205.237958 ms concurrent, correctly rounded to 407.8 and 205.2.
+VERIFIED METHODS: Two 200 ms simulated writes, immediate confirmation reads, same manager. Serial awaits command one before submitting two; concurrent submits both first. These are manager-level timings, not browser/network latency.
+QUALIFIED: Baseline Bean already allowed independent-device overlap. The measurement does not establish original-to-new speedup, multi-device hardware concurrency, or correctness of the later supersession policy. Finite stress tests are not a general concurrency proof.
+
+SLIDE 12
+REPRODUCED: The historical probe on f824d2b captures A=OFF, blocks B, confirms A=ON, then releases B; final simulated device/cache is ON/OFF. The same probe at e710e0a ends ON/ON.
+SUPPORTED CAUSE/FIX: The original refresh_all published an entire gathered batch after the reads. The fix reads and publishes each device under the shared device lock. Sources: historical manager.py; tests/test_concurrency.py::test_poll_batch_cannot_overwrite_completed_command; scripts/verify_submission_evidence.py.
+CORRECTED TERMINOLOGY: Replaced “physically ON” with “simulated device ON.” This reproduces a genuine implementation bug using a simulator, not a real-lamp field observation.
+
+SLIDE 13
+REPRODUCED: The identical original ten-test file yields 4 passed / 6 failed at f824d2b and 10 passed / 0 failed at e710e0a. The file contents and hashes match. The single stale-poll test fails before and passes afterward.
+CORRECTED PRECISION: The simulated device stays ON in both probe runs; it is the final cache that changes from OFF to ON after the fix.
+SUPPORTED ATTRIBUTION LIMIT: e710e0a includes multiple concurrency fixes, so all six extra passes cannot be assigned solely to polling publication.
+Graph values 0→1 and 4→10 are correct. The fresh reproduction is separate from the older committed submission-verification.json; both agree.
+
+SLIDE 14
+SUPPORTED WITH PRECISE SCOPE: app.js canListen/canRecord guards prevent another interaction in the same browser while assistantBusy or voice recording/transcription/controller state is busy. Wake capture pauses. Existing accepted backend work may outlive an assistant response timeout, so this is not a global ban on new requests during any device execution.
+QUALIFIED: Existing tests already cover selected duplicate submission, late permission/cancellation, wake handoff and re-arming cases with mocks. The original wording risked suggesting none of those properties had been tested.
+SUPPORTED LIMITATION: Mocked UI and structured-command scheduler tests do not establish real audio reliability or speaker self-trigger resistance. Reply playback is intentionally interruptible after listening re-arms.
+FUTURE WORK: Decoupled microphone ownership and accepted work, forced repeated wakes under delays/failures, and real-audio tests are proposals rather than implemented or measured outcomes.
+
+Scope of the edits
+Only this claim check and the revised presentation text were added. The supplied material is pasted slide text, not an editable 14-slide presentation file. The unrelated older six-slide PDF/generator and saved historical measurements were not changed.

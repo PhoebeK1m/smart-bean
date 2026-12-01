@@ -115,6 +115,36 @@ class Registry:
             if text in {normalize(d.name), normalize(f"{d.room or ''} {d.name}")}
         }
 
+    def qualified(self, text):
+        """Match category-qualified names with singular or plural qualifiers."""
+        text = unarticle(normalize(text))
+        matches, unclassified = set(), set()
+        for noun, (category, subtype, _) in CATEGORIES.items():
+            if category == "device" or not text.endswith(" " + noun):
+                continue
+            name = text[: -(len(noun) + 1)]
+            # The display name may already contain the qualifier: both
+            # "Porch" and "Porch Light" accept "Porch lights".
+            names = {name} | {
+                f"{name} {variant}"
+                for variant, (other_category, other_subtype, _) in CATEGORIES.items()
+                if (other_category, other_subtype) == (category, subtype)
+            }
+            for device in self.devices:
+                if normalize(device.name) not in names:
+                    continue
+                if device.category is None or (
+                    device.category == category
+                    and subtype is not None
+                    and device.subtype is None
+                ):
+                    unclassified.add(device.id)
+                elif device.category == category and (
+                    subtype is None or device.subtype == subtype
+                ):
+                    matches.add(device.id)
+        return matches, unclassified
+
     def correction(self, text, *, room=False):
         # Small registries need no additional fuzzy-matching dependency. Use a
         # full-string score and a margin, never substring/token-set matching.
@@ -155,6 +185,33 @@ class Registry:
             return self.room_ids(selector.value), True
         if selector.kind == "reference":
             matches = self.exact(selector.value)
+            if not matches:
+                matches, unclassified = self.qualified(selector.value)
+                if unclassified:
+                    raise Unresolved("unclassified_devices", unclassified)
+                if matches:
+                    # A qualified device name may also identify a room/category.
+                    # Resolve both meanings, including missing category metadata.
+                    text = unarticle(normalize(selector.value))
+                    for noun in CATEGORIES:
+                        if not text.endswith(" " + noun):
+                            continue
+                        room = text[: -(len(noun) + 1)]
+                        if room not in self.rooms:
+                            continue
+                        try:
+                            scope, _ = self.select(category_selector(noun, (room,)))
+                        except Unresolved as exc:
+                            if exc.result.reason == "unknown_target":
+                                continue
+                            if exc.result.reason == "ambiguous_target":
+                                raise Unresolved(
+                                    "ambiguous_target",
+                                    matches | set(exc.result.candidate_device_ids),
+                                ) from None
+                            raise
+                        if scope != matches:
+                            raise Unresolved("ambiguous_target", scope | matches)
             if len(matches) > 1:
                 raise Unresolved("ambiguous_target", matches)
             if matches:
@@ -341,6 +398,9 @@ def selectors(text: str, registry: Registry, inherited=None) -> tuple[Selector, 
                     }
             if scope and scope != exact:
                 raise Unresolved("ambiguous_target", scope | exact)
+        return (Selector("reference", text),)
+    qualified, unclassified = registry.qualified(text)
+    if qualified or unclassified:
         return (Selector("reference", text),)
     if text in {"everything", "devices", "device", "everywhere"}:
         return (Selector("all"),)

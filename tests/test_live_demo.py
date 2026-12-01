@@ -145,6 +145,9 @@ async def test_demo_defaults_to_text_with_shared_fixture(demo_client):
         ("desk", "Bedroom"),
         ("bedside", "Bedroom"),
         ("porch", "Outside"),
+        ("bedroom_ceiling", "Bedroom"),
+        ("living_ceiling", "Living Room"),
+        ("kitchen_ceiling", "Kitchen"),
     ]
     assert all(state["online"] and state["on"] is False for state in states)
 
@@ -306,6 +309,9 @@ async def test_demo_voice_transcript_controls_the_shared_home(monkeypatch):
                 "desk": True,
                 "bedside": False,
                 "porch": False,
+                "bedroom_ceiling": False,
+                "living_ceiling": False,
+                "kitchen_ceiling": False,
             }
             assert live["commands"][-1]["device_ids"] == ["desk"]
             assert live["commands"][-1]["status"] == "completed"
@@ -352,7 +358,7 @@ async def test_simulator_failure_reset_and_busy_guard(demo_client):
         "/api/assistant/v1/message", json={"message": "Turn on bedroom lights"}
     )
     assert response.json()["status"] == "error"
-    assert response.json()["data"]["confirmed"] == 1
+    assert response.json()["data"]["confirmed"] == 2
     assert manager._devices["bedside"].on is False
     assert manager._devices["bedside"].writes == []
     handle = manager.submit_command(["desk"], "off")
