@@ -149,6 +149,24 @@ See the design document for precise timeout, replacement, and cache semantics.
 
 ### Tests, measurements, and offline demonstration
 
+Submission verification is saved in
+[`final-submission-verification.json`](evaluation/results/final-submission-verification.json)
+and [`final-submission-audit.json`](evaluation/results/final-submission-audit.json).
+These replacement records verify checkout `b8eb85a`: **784 Python tests passed
+(one skipped), 67 JavaScript tests passed, and 104/104 parser cases matched**.
+They are new verification results, not recovered historical logs. Historical
+hardware observations and benchmark timings remain unchanged. The audit checks
+saved predictions, raw hardware observations/timestamps, source hashes, and
+tracked paths; the original v1 parser benchmark runner remains unavailable.
+
+To create separate new records without replacing submitted evidence:
+
+```sh
+uv run --locked python scripts/verify_submission_evidence.py --output /tmp/bean-regressions-new.json
+uv run --locked python scripts/audit_final_submission.py --output /tmp/bean-audit-new.json
+```
+
+
 ```sh
 uv sync --locked
 BEAN_TEST_TUYA_HARDWARE=0 uv run pytest -q -m 'not network'

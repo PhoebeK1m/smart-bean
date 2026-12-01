@@ -1,0 +1,6168 @@
+{
+  "checked_at_utc": "2026-12-01T18:37:58.279285+00:00",
+  "checkout_commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+  "kind": "Replacement verification record: saved-data audit and new untimed parser check; no hardware or performance rerun",
+  "path_checks": [
+    {
+      "path": "README.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/__init__.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/__init__.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/commands.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/interpretation.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/models.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/schedule.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/service.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/voice.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/voice_worker.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/wake_worker.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/config.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/__init__.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/base.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/manager.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/mock.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/onboarding.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/plans.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/scheduler.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/setup_service.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya_broadcast.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya_discovery.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya_resolver.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/integrations/__init__.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/integrations/calendar.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/integrations/weather.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/main.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/__init__.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/assistant.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/calendar.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/commands.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/device_setup.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/devices.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/meta.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/rooms.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/wake.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/weather.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/schemas.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/css/demo.css",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/css/experiments.css",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/css/live.css",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/css/style.css",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/demo.html",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/experiments.html",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/Kiya-handwrite/Dirtyline Studio End-User License Agreement (EULA).pdf",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/Kiya-handwrite/Kiya Handwrite.otf",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/Kiya-handwrite/WEB/Kiya Handwrite.ttf",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/Kiya-handwrite/WEB/Kiya Handwrite.woff",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/Kiya-handwrite/WEB/Kiya Handwrite.woff2",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/ShantellSans-OFL.txt",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/ShantellSans-Variable.ttf",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/super_bugly/Super Bugly.ttf",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/fonts/super_bugly/readme.txt",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/index.html",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/app.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/demo-macro.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/demo-page.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/experiments.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/live-page.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/room-conflict.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/voice-capture.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/voice.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/js/wake.js",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/static/live.html",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "config/devices.demo.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/command-interpretation-decision.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/concurrency-baseline.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/concurrency-demo.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/concurrency-design.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/concurrency-results.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/connection-and-demo.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/presentation-claim-check.txt",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/presentation-demo.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/presentation-minimal-claim-check.txt",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/presentation-minimal-corrections.txt",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/presentation-verified.txt",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/strategy-experiments.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/submission-evidence.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/submission-slides-3-6.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "docs/tuya-strategy-experiment.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/__init__.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/compare_hardware_strategies.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/compare_strategies.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/demo.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/experiment_api.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/experiment_device.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/README.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/baselines.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/development.jsonl",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/heldout.jsonl",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/heldout_v2.jsonl",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/manifest.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/policy.jsonl",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/reference.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/registry.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/results-v1.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/results-v2-before-compatibility-fix.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/results.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/run.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/v1-to-v2.patch",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/validate.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/measure_hardware.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/reference.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/browser-demo.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/concurrency.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/connection-demo-browser.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/README.md",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/browser-final.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/browser-first.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/hardware-first.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/hardware-repeat.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/manifest.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/simulation-demo.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/simulation-demo.json.gz",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/simulation-fast.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/simulation-fast.json.gz",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/tuya-matched-events.jsonl",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/tuya-matched-manifest.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/tuya-matched-summary.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/strategy-experiments/tuya-matched.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/submission-evidence.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/results/submission-verification.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/run.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/simulated.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/strategies.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/build_final_slides.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/build_submission_evidence.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/check_concurrency_demo.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/check_demo_mutation.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/check_live_demo.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/check_strategy_demo.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/discover_tuya.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/reproduce_concurrency_baseline.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/setup_google_calendar.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/setup_voice.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/setup_wake.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/test_plug.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/test_voice.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/test_wake.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "scripts/verify_submission_evidence.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/__init__.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/fixtures/assistant_demo_commands.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/fixtures/strategy_scenarios.json",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_api.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_assistant.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_assistant_schedule.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_assistant_ui.cjs",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_calendar.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_calendar_priority.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_command_plans.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_concurrency.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_demo_macro.cjs",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_device_edit.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_device_editor_ui.cjs",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_device_setup.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_device_state_ui.cjs",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_devices.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_discovery_setup.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_forecast.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_hardware_measurement.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_hardware_strategies.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_interpretation.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_live_demo.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_pending_power.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_plug_script.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_qualified_device_names.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_reference.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_room_conflict.cjs",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_scheduler.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_strategies.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_tuya.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_tuya_discovery.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_tuya_hardware.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_tuya_recovery.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_voice.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_voice_ui.cjs",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_wake.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_wake_ui.cjs",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_weather.py",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "tests/test_weather_ui.cjs",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "uv.lock",
+      "commit": "b8eb85afad8435ede5e4762a7f6f2f1bcd7244dd",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/interpretation.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/commands.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/models.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/baselines.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/run.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/interpretation/reference.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "uv.lock",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/commands.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/models.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/schedule.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/service.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/voice.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/voice_worker.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/assistant/wake_worker.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/config.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/base.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/manager.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/mock.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/scheduler.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya_broadcast.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya_discovery.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya_resolver.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/integrations/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/integrations/calendar.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/integrations/weather.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/main.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/assistant.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/calendar.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/commands.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/devices.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/meta.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/rooms.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/wake.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/routers/weather.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/schemas.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/demo.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/reference.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/run.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/simulated.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/compare_hardware_strategies.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/strategies.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/experiment_device.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "evaluation/experiment_api.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/manager.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/scheduler.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "tracked": true,
+      "exists_at_commit": true
+    },
+    {
+      "path": "app/devices/tuya.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "tracked": true,
+      "exists_at_commit": true
+    }
+  ],
+  "matched_source_hashes": [
+    {
+      "artifact": "evaluation/interpretation/results.json",
+      "source": "app/assistant/interpretation.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "sha256": "58943f510b63a7de3d8055585d0c0b6907e53d11d530fa49e0d1b7fe2a9395b3"
+    },
+    {
+      "artifact": "evaluation/interpretation/results.json",
+      "source": "app/assistant/commands.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "sha256": "d31203add368aef7dadbd23ee9fdbe6e55f6787daa59eff7b8357f2be7a4146f"
+    },
+    {
+      "artifact": "evaluation/interpretation/results.json",
+      "source": "app/assistant/models.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "sha256": "258830dde8a4290437c262186d488158d4ed5c2c26d326c724bec69c62a0705d"
+    },
+    {
+      "artifact": "evaluation/interpretation/results.json",
+      "source": "evaluation/interpretation/baselines.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "sha256": "fdc798353226c6a2d1d5545f608c24037a1b61b9678c5621fe98831a30b01869"
+    },
+    {
+      "artifact": "evaluation/interpretation/results.json",
+      "source": "evaluation/interpretation/run.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "sha256": "c60c2e47679a7880b62b8fa58acc90e479c796a645de0131b21c28eab3e13a18"
+    },
+    {
+      "artifact": "evaluation/interpretation/results.json",
+      "source": "evaluation/interpretation/reference.py",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "sha256": "ad87300a3bc28769af76d8af2596441dd3b38ff91e9c398b3b965cf83de8a1fa"
+    },
+    {
+      "artifact": "evaluation/interpretation/results.json",
+      "source": "uv.lock",
+      "commit": "2fac4e8ed149c0c334dd999de0a459509c083f4c",
+      "sha256": "938a740fea8dfe5cdbf0cee18fff53740958afd857e6ac61d70ad185a4831e01"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/assistant/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "d03ec53f236638c4c0bd42b790640ad1f8ad0c137b77f37e877c86dedbd3779f"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/assistant/commands.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "6f8b167f494e5705b96d3793efb2e6e99f2dd78c897a634183ab33acd631dca3"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/assistant/models.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "caa3901badf25d5c73efdc512757451dd7dab2d13340c7959fc48cf8ce5e717d"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/assistant/schedule.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "182cef1272dd2d1012a78890f3d02fdd2409969a3b5c400fcb6cf5b42bcaefb5"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/assistant/service.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "24b831974fde42efca789c1d82e5bd6efd9446c0f165169f27d62e29ed2ce972"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/assistant/voice.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "e889b30acbe054acfdfa6d862950718847d85fbdd7766fcba6a6a97731fc4288"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/assistant/voice_worker.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "d00ae7aec031596717431cbf404670f5dd8d9cf72d7526174fb74431933b5eba"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/assistant/wake_worker.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "136e2859c75a0db3441c33f63820da44d5c2b978a1963b1a91123cdde2bd9d91"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/config.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "f62008e5610ab1258966a56a20c054f4081bb1b48a113f9ea2616a531c242656"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/base.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "4fa5dcc0a29d5c388ffc6cd1018121ba7d90d028b6639df64884f183568f8c61"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/manager.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "d4a8f36bc19692c6d104bc2d508842c2802a7ce8faa2b210405f3637d8f4631a"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/mock.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "be8de9b2433ad7b401665d593e13d8b33078a8cba9ce8ad24fda69c5a3472175"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/scheduler.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "104d6b743eb69f0df3cf59966780a80675e912d34e8dc260b693469a33b663e4"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/tuya.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "eddff1ccce3ed9821dac36f1c90343f1a905a60df02d0cb92c1a76137d302af4"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/tuya_broadcast.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "605873e9dcf887eb4f72dd3d349c560f12392154a70d31eded86a1fcee398780"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/tuya_discovery.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "ec206e8c7f21bdde76d76a19e0fefbbcee5c6e86cb1e0a20cd3acf381efa698c"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/devices/tuya_resolver.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "17c13159cbe8650fade89cc2032136086c2fd8fd4b29b565fcc54eeed52e33e6"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/integrations/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/integrations/calendar.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "c06b615755a55dc5391785e2c431f8af4d11c5669650bd32eb4ca9b93aea3889"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/integrations/weather.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "52e5197d07beab65c7db05ca4c699f77529bd2da638ec0fee8f2965ede83d10e"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/main.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "455d54ebbb62aece58ce78b164cfa9554c05fa8ae79588a6ac224472a358cdf3"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/assistant.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "4dc0b5e3c1763facb44ddca0450dee0f8eefca5626c9c6ec8dd2b5279cc1b0aa"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/calendar.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "ac3e7f243b858e05d2c1f71bcb46a078d839a5c04d3084df5a5c4ac00f7d2674"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/commands.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "485f67c6bd1962f355852f9770ed4a21f0f6bdd81cd0c177e83d3b5187412b4d"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/devices.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "0a7227140f689e8ce63bdc50d409bf4d01e9ccae4e0839d5dffdaef21aad6a07"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/meta.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "eb119e2da453fa68d7099942d1bddc76e36b5e13a2f8485a778c3ff4a41dc610"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/rooms.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "028c8880aa5ea4e11e47d0a814dcf1b433d730cc98c042580e5e21269e3ca890"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/wake.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "6bed47df6df51991c9b75fc23b0c75b315aa6e3e7283ce87329a733da9472189"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/routers/weather.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "75401d268214c6dd8dcd23c55a6cf8e6df77ba6d266e3efb898c893c158f0559"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "app/schemas.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "b623afb0e79eece05f6adf2c0f6de7412d248117f2e8258743d15690b65a00ab"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "evaluation/__init__.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "0e44df5e8103ed0d5f48e0099465301389a3a9d63e830602d5920fadff18b60b"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "evaluation/demo.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "008a7aed1290735f59161e98993692dd7ffe1447acb9b17cf27bb698f6f2fedc"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "evaluation/reference.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "b05402e7a6014326d4dda2e6ef67644726e20d1787bd86c92d551c264666fb60"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "evaluation/run.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "52efbeb38fd005b438cb0cbc53e4852f5f63091d499f0d8077a360246ed71532"
+    },
+    {
+      "artifact": "evaluation/results/concurrency.json",
+      "source": "evaluation/simulated.py",
+      "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+      "sha256": "cfe1f6f62fb3c3d441f56d3aad2c328ed1bb9e65f5a5571978ceb09473ae6c46"
+    },
+    {
+      "artifact": "evaluation/results/strategy-experiments/tuya-matched.json",
+      "source": "evaluation/compare_hardware_strategies.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "sha256": "e42b4275f435724ce8a65063960a7cb231eaf0f8b48f2b6a7aaa2eadade66cb9"
+    },
+    {
+      "artifact": "evaluation/results/strategy-experiments/tuya-matched.json",
+      "source": "evaluation/strategies.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "sha256": "e0b8c77644ff6384080f28d25d3edc05e25d69fe7a2d03f83faefb3fee2012fb"
+    },
+    {
+      "artifact": "evaluation/results/strategy-experiments/tuya-matched.json",
+      "source": "evaluation/experiment_device.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "sha256": "c83fbedf3bbff2e70b4f650ac11c8bb5250e1e36cbe7f2914e1bbf9bff9002e8"
+    },
+    {
+      "artifact": "evaluation/results/strategy-experiments/tuya-matched.json",
+      "source": "evaluation/experiment_api.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "sha256": "9ec3d0f11e92bcff7e3b277541d34712c72abd1f8b682ebda17aa956d3a23cb0"
+    },
+    {
+      "artifact": "evaluation/results/strategy-experiments/tuya-matched.json",
+      "source": "app/devices/manager.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "sha256": "d4af2975beab6f9898a1d7a66ca15795f47d96b1dc83c1f48b221fdda9f8a8b3"
+    },
+    {
+      "artifact": "evaluation/results/strategy-experiments/tuya-matched.json",
+      "source": "app/devices/scheduler.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "sha256": "9c112df3d84b4f45a8e5189c92c5240051a7317c643d303837750c8dd3f12ece"
+    },
+    {
+      "artifact": "evaluation/results/strategy-experiments/tuya-matched.json",
+      "source": "app/devices/tuya.py",
+      "commit": "fae8f2953f12cecf0998f50ba9cbb7709ea01e02",
+      "sha256": "b1d580ea9108d2defc3ae7a256e7abe3618fad52c9502914b7d17410658f6459"
+    }
+  ],
+  "historical_parser_counts": {
+    "results-v1.json": {
+      "legacy": {
+        "exact": 13,
+        "total": 84,
+        "reserved": {
+          "H": {
+            "exact": 4,
+            "total": 20
+          },
+          "V": {
+            "exact": 0,
+            "total": 0
+          }
+        }
+      },
+      "keyword": {
+        "exact": 9,
+        "total": 84,
+        "reserved": {
+          "H": {
+            "exact": 0,
+            "total": 20
+          },
+          "V": {
+            "exact": 0,
+            "total": 0
+          }
+        }
+      },
+      "grammar": {
+        "exact": 82,
+        "total": 84,
+        "reserved": {
+          "H": {
+            "exact": 18,
+            "total": 20
+          },
+          "V": {
+            "exact": 0,
+            "total": 0
+          }
+        }
+      }
+    },
+    "results-v2-before-compatibility-fix.json": {
+      "legacy": {
+        "exact": 14,
+        "total": 104,
+        "reserved": {
+          "H": {
+            "exact": 4,
+            "total": 20
+          },
+          "V": {
+            "exact": 1,
+            "total": 20
+          }
+        }
+      },
+      "keyword": {
+        "exact": 9,
+        "total": 104,
+        "reserved": {
+          "H": {
+            "exact": 0,
+            "total": 20
+          },
+          "V": {
+            "exact": 0,
+            "total": 20
+          }
+        }
+      },
+      "grammar": {
+        "exact": 104,
+        "total": 104,
+        "reserved": {
+          "H": {
+            "exact": 20,
+            "total": 20
+          },
+          "V": {
+            "exact": 20,
+            "total": 20
+          }
+        }
+      }
+    },
+    "results.json": {
+      "legacy": {
+        "exact": 14,
+        "total": 104,
+        "reserved": {
+          "H": {
+            "exact": 4,
+            "total": 20
+          },
+          "V": {
+            "exact": 1,
+            "total": 20
+          }
+        }
+      },
+      "keyword": {
+        "exact": 9,
+        "total": 104,
+        "reserved": {
+          "H": {
+            "exact": 0,
+            "total": 20
+          },
+          "V": {
+            "exact": 0,
+            "total": 20
+          }
+        }
+      },
+      "grammar": {
+        "exact": 104,
+        "total": 104,
+        "reserved": {
+          "H": {
+            "exact": 20,
+            "total": 20
+          },
+          "V": {
+            "exact": 20,
+            "total": 20
+          }
+        }
+      }
+    }
+  },
+  "historical_parser_median_ms": 0.041875,
+  "historical_grammar_operations_equal_expected": true,
+  "current_parser": {
+    "exact": 104,
+    "total": 104,
+    "cases": {
+      "D001": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "desk_lamp": true
+          }
+        ]
+      },
+      "D002": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "counter_light",
+                "kitchen_ceiling"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": false,
+            "kitchen_ceiling": false
+          }
+        ]
+      },
+      "D003": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "toggle",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "group"
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "desk_lamp": true
+          }
+        ]
+      },
+      "D004": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedroom_fan",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedroom_fan": true,
+            "bedside_lamp": true,
+            "desk_lamp": true
+          }
+        ]
+      },
+      "D005": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "desk_lamp",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "counter_light": false,
+            "desk_lamp": false,
+            "floor_lamp": false,
+            "kitchen_ceiling": false,
+            "living_ceiling": false,
+            "porch_light": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "D006": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "desk_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "counter_light": true,
+            "floor_lamp": true,
+            "kitchen_ceiling": true,
+            "living_ceiling": true,
+            "porch_light": true,
+            "tv_backlight": true
+          }
+        ]
+      },
+      "D007": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "desk_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "counter_light": true,
+            "floor_lamp": true,
+            "kitchen_ceiling": true,
+            "living_ceiling": true,
+            "porch_light": true,
+            "tv_backlight": true
+          }
+        ]
+      },
+      "D008": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "counter_light",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "bedroom_ceiling",
+                "bedroom_fan",
+                "bedside_lamp",
+                "desk_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": true,
+            "floor_lamp": true,
+            "kitchen_ceiling": true,
+            "living_ceiling": true,
+            "porch_light": true,
+            "tv_backlight": true
+          }
+        ]
+      },
+      "D009": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "counter_light",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "bedroom_ceiling",
+                "bedroom_fan",
+                "bedside_lamp",
+                "desk_lamp",
+                "porch_light"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": false,
+            "floor_lamp": false,
+            "kitchen_ceiling": false,
+            "living_ceiling": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "D010": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": [
+                "bedside_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "desk_lamp": true
+          }
+        ]
+      },
+      "D011": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_fan",
+                "smart_plug"
+              ],
+              "excluded_device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "desk_lamp",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_fan": false,
+            "smart_plug": false
+          }
+        ]
+      },
+      "D012": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "living_ceiling"
+              ],
+              "excluded_device_ids": [
+                "kitchen_ceiling"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "living_ceiling": true
+          }
+        ]
+      },
+      "D013": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "floor_lamp",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "counter_light",
+                "desk_lamp",
+                "kitchen_ceiling"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "floor_lamp": true,
+            "living_ceiling": true,
+            "porch_light": true,
+            "tv_backlight": true
+          }
+        ]
+      },
+      "D014": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": [
+                "bedroom_fan"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "desk_lamp": false
+          }
+        ]
+      },
+      "D015": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "off",
+              "device_ids": [
+                "counter_light",
+                "kitchen_ceiling"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "desk_lamp": true
+          },
+          {
+            "counter_light": false,
+            "kitchen_ceiling": false
+          }
+        ]
+      },
+      "D016": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "desk_lamp",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "on",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "counter_light": false,
+            "desk_lamp": false,
+            "floor_lamp": false,
+            "kitchen_ceiling": false,
+            "living_ceiling": false,
+            "porch_light": false,
+            "tv_backlight": false
+          },
+          {
+            "desk_lamp": true
+          }
+        ]
+      },
+      "D017": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "off",
+              "device_ids": [
+                "bedside_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "desk_lamp": true
+          },
+          {
+            "bedside_lamp": false
+          }
+        ]
+      },
+      "D018": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "off",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "desk_lamp": true
+          },
+          {
+            "desk_lamp": false
+          }
+        ]
+      },
+      "D019": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "toggle",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "individual"
+            },
+            {
+              "action": "toggle",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "individual"
+            }
+          ]
+        },
+        "operations": [
+          {
+            "desk_lamp": false
+          },
+          {
+            "desk_lamp": true
+          }
+        ]
+      },
+      "D020": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "counter_light",
+                "kitchen_ceiling"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": false,
+            "kitchen_ceiling": false
+          }
+        ]
+      },
+      "D021": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "counter_light",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "bedroom_ceiling",
+                "bedroom_fan",
+                "bedside_lamp",
+                "desk_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": true,
+            "floor_lamp": true,
+            "kitchen_ceiling": true,
+            "living_ceiling": true,
+            "porch_light": true,
+            "tv_backlight": true
+          }
+        ]
+      },
+      "D022": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "desk_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "counter_light": false,
+            "floor_lamp": false,
+            "kitchen_ceiling": false,
+            "living_ceiling": false,
+            "porch_light": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "D023": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedroom_fan",
+                "bedside_lamp",
+                "counter_light",
+                "desk_lamp",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "smart_plug",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "porch_light"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedroom_fan": false,
+            "bedside_lamp": false,
+            "counter_light": false,
+            "desk_lamp": false,
+            "floor_lamp": false,
+            "kitchen_ceiling": false,
+            "living_ceiling": false,
+            "smart_plug": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "D024": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "counter_light",
+                "kitchen_ceiling"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": false,
+            "kitchen_ceiling": false
+          }
+        ]
+      },
+      "D025": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp",
+                "floor_lamp",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "counter_light",
+                "kitchen_ceiling",
+                "smart_plug"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "desk_lamp": false,
+            "floor_lamp": false,
+            "living_ceiling": false,
+            "porch_light": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "D026": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "negated_request"
+        },
+        "operations": []
+      },
+      "D027": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "negated_request"
+        },
+        "operations": []
+      },
+      "D028": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "ambiguous_target",
+          "candidate_device_ids": [
+            "bedroom_ceiling",
+            "bedside_lamp",
+            "desk_lamp"
+          ]
+        },
+        "operations": []
+      },
+      "D029": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "unknown_exclusion"
+        },
+        "operations": []
+      },
+      "D030": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "ambiguous_target",
+          "candidate_device_ids": [
+            "bedroom_ceiling",
+            "kitchen_ceiling",
+            "living_ceiling"
+          ]
+        },
+        "operations": []
+      },
+      "D031": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "desk_lamp": true
+          }
+        ]
+      },
+      "D032": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "incomplete_exclusion"
+        },
+        "operations": []
+      },
+      "D033": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "invalid_parameter"
+        },
+        "operations": []
+      },
+      "D034": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "desk_lamp",
+                "kitchen_ceiling"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "counter_light": false,
+            "desk_lamp": false,
+            "kitchen_ceiling": false
+          }
+        ]
+      },
+      "D035": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "living_ceiling"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "living_ceiling": true
+          }
+        ]
+      },
+      "D036": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "desk_lamp": false
+          }
+        ]
+      },
+      "D037": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "desk_lamp": false
+          }
+        ]
+      },
+      "D038": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedside_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedside_lamp": true
+          }
+        ]
+      },
+      "D039": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "desk_lamp": true
+          }
+        ]
+      },
+      "D040": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedroom_fan",
+                "bedside_lamp",
+                "counter_light",
+                "desk_lamp",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "smart_plug",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedroom_fan": false,
+            "bedside_lamp": false,
+            "counter_light": false,
+            "desk_lamp": false,
+            "floor_lamp": false,
+            "kitchen_ceiling": false,
+            "living_ceiling": false,
+            "porch_light": false,
+            "smart_plug": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "D041": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedside_lamp",
+                "desk_lamp",
+                "floor_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedside_lamp": true,
+            "desk_lamp": true,
+            "floor_lamp": true
+          }
+        ]
+      },
+      "D042": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_fan"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_fan": false
+          }
+        ]
+      },
+      "D043": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "smart_plug"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "smart_plug": true
+          }
+        ]
+      },
+      "D044": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "query",
+          "query": "power_state",
+          "device_ids": [
+            "desk_lamp"
+          ]
+        },
+        "operations": []
+      },
+      "D045": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "unsupported_condition"
+        },
+        "operations": []
+      },
+      "D046": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "unsupported_delay"
+        },
+        "operations": []
+      },
+      "D047": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "unknown_target"
+        },
+        "operations": []
+      },
+      "D048": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "incomplete_clause"
+        },
+        "operations": []
+      },
+      "D049": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "ambiguous_pronoun",
+          "candidate_device_ids": [
+            "bedside_lamp",
+            "desk_lamp"
+          ]
+        },
+        "operations": []
+      },
+      "D050": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "unsupported_command"
+        },
+        "operations": []
+      },
+      "D051": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "desk_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "counter_light": false,
+            "floor_lamp": false,
+            "kitchen_ceiling": false,
+            "living_ceiling": false,
+            "porch_light": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "D052": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "desk_lamp",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "off",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "counter_light": true,
+            "desk_lamp": true,
+            "floor_lamp": true,
+            "kitchen_ceiling": true,
+            "living_ceiling": true,
+            "porch_light": true,
+            "tv_backlight": true
+          },
+          {
+            "desk_lamp": false
+          }
+        ]
+      },
+      "H001": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "counter_light",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": true,
+            "floor_lamp": true,
+            "kitchen_ceiling": true,
+            "living_ceiling": true,
+            "tv_backlight": true
+          }
+        ]
+      },
+      "H002": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "desk_lamp",
+                "floor_lamp"
+              ],
+              "excluded_device_ids": [
+                "bedside_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "desk_lamp": false,
+            "floor_lamp": false
+          }
+        ]
+      },
+      "H003": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "kitchen_ceiling",
+                "smart_plug"
+              ],
+              "excluded_device_ids": [
+                "counter_light"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "kitchen_ceiling": false,
+            "smart_plug": false
+          }
+        ]
+      },
+      "H004": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "counter_light",
+                "desk_lamp",
+                "kitchen_ceiling"
+              ],
+              "excluded_device_ids": [
+                "floor_lamp",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "counter_light": true,
+            "desk_lamp": true,
+            "kitchen_ceiling": true
+          }
+        ]
+      },
+      "H005": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "floor_lamp",
+                "living_ceiling",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_fan"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "floor_lamp": false,
+            "living_ceiling": false,
+            "tv_backlight": false
+          },
+          {
+            "bedroom_fan": true
+          }
+        ]
+      },
+      "H006": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "smart_plug"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "off",
+              "device_ids": [
+                "smart_plug"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "smart_plug": true
+          },
+          {
+            "smart_plug": false
+          }
+        ]
+      },
+      "H007": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "toggle",
+              "device_ids": [
+                "bedside_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "individual"
+            },
+            {
+              "action": "toggle",
+              "device_ids": [
+                "bedside_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "individual"
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedside_lamp": true
+          },
+          {
+            "bedside_lamp": false
+          }
+        ]
+      },
+      "H008": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "kitchen_ceiling",
+                "living_ceiling"
+              ],
+              "excluded_device_ids": [
+                "bedroom_ceiling"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "kitchen_ceiling": false,
+            "living_ceiling": false
+          }
+        ]
+      },
+      "H009": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "counter_light"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": true
+          }
+        ]
+      },
+      "H010": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_fan"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_fan": false
+          }
+        ]
+      },
+      "H011": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "ambiguous_exclusion",
+          "candidate_device_ids": [
+            "bedroom_ceiling",
+            "kitchen_ceiling",
+            "living_ceiling"
+          ]
+        },
+        "operations": []
+      },
+      "H012": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "unknown_exclusion"
+        },
+        "operations": []
+      },
+      "H013": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "negated_request"
+        },
+        "operations": []
+      },
+      "H014": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "query",
+          "query": "power_state",
+          "device_ids": [
+            "bedroom_fan"
+          ]
+        },
+        "operations": []
+      },
+      "H015": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "unsupported_condition"
+        },
+        "operations": []
+      },
+      "H016": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "unknown_target"
+        },
+        "operations": []
+      },
+      "H017": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "invalid_parameter"
+        },
+        "operations": []
+      },
+      "H018": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "incomplete_exclusion"
+        },
+        "operations": []
+      },
+      "H019": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "confirm_correction",
+          "candidate_device_ids": [
+            "counter_light",
+            "kitchen_ceiling"
+          ]
+        },
+        "operations": []
+      },
+      "H020": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "implicit_request"
+        },
+        "operations": []
+      },
+      "P001": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "only_scope",
+          "candidate_device_ids": [
+            "desk_lamp"
+          ]
+        },
+        "operations": []
+      },
+      "P002": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "implicit_request"
+        },
+        "operations": []
+      },
+      "P003": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "implicit_request"
+        },
+        "operations": []
+      },
+      "P004": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "outside_scope_exclusion",
+          "candidate_device_ids": [
+            "floor_lamp"
+          ]
+        },
+        "operations": []
+      },
+      "P005": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "noop",
+          "reason": "empty_selection"
+        },
+        "operations": []
+      },
+      "P006": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "noop",
+          "reason": "empty_selection"
+        },
+        "operations": []
+      },
+      "P007": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "confirm_correction",
+          "candidate_device_ids": [
+            "bedroom_ceiling",
+            "bedside_lamp",
+            "desk_lamp"
+          ]
+        },
+        "operations": []
+      },
+      "P008": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "confirm_correction",
+          "candidate_device_ids": [
+            "desk_lamp"
+          ]
+        },
+        "operations": []
+      },
+      "P009": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "action_binding",
+          "candidate_device_ids": [
+            "bedroom_ceiling",
+            "bedside_lamp",
+            "desk_lamp"
+          ]
+        },
+        "operations": []
+      },
+      "P010": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "unsupported_capability"
+        },
+        "operations": []
+      },
+      "P011": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "toggle",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "group"
+            },
+            {
+              "action": "toggle",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "group"
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "desk_lamp": true
+          },
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "desk_lamp": false
+          }
+        ]
+      },
+      "P012": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "only_scope",
+          "candidate_device_ids": [
+            "counter_light",
+            "kitchen_ceiling"
+          ]
+        },
+        "operations": []
+      },
+      "V001": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": [
+                "floor_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedside_lamp": true,
+            "desk_lamp": true
+          }
+        ]
+      },
+      "V002": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "kitchen_ceiling"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "kitchen_ceiling": false
+          }
+        ]
+      },
+      "V003": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "floor_lamp",
+                "living_ceiling",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "floor_lamp": true,
+            "living_ceiling": true,
+            "tv_backlight": true
+          }
+        ]
+      },
+      "V004": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp",
+                "floor_lamp",
+                "living_ceiling",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "desk_lamp": false,
+            "floor_lamp": false,
+            "living_ceiling": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "V005": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "counter_light",
+                "desk_lamp",
+                "floor_lamp",
+                "kitchen_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "bedside_lamp",
+                "living_ceiling"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "counter_light": true,
+            "desk_lamp": true,
+            "floor_lamp": true,
+            "kitchen_ceiling": true,
+            "porch_light": true,
+            "tv_backlight": true
+          }
+        ]
+      },
+      "V006": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedroom_fan",
+                "counter_light",
+                "kitchen_ceiling",
+                "living_ceiling",
+                "porch_light",
+                "smart_plug",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "bedside_lamp",
+                "desk_lamp",
+                "floor_lamp"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedroom_fan": false,
+            "counter_light": false,
+            "kitchen_ceiling": false,
+            "living_ceiling": false,
+            "porch_light": false,
+            "smart_plug": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "V007": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "off",
+              "device_ids": [
+                "desk_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": true,
+            "bedside_lamp": true,
+            "desk_lamp": true
+          },
+          {
+            "desk_lamp": false
+          }
+        ]
+      },
+      "V008": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "floor_lamp"
+              ],
+              "excluded_device_ids": []
+            },
+            {
+              "action": "toggle",
+              "device_ids": [
+                "floor_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "individual"
+            },
+            {
+              "action": "toggle",
+              "device_ids": [
+                "floor_lamp"
+              ],
+              "excluded_device_ids": [],
+              "toggle_mode": "individual"
+            }
+          ]
+        },
+        "operations": [
+          {
+            "floor_lamp": false
+          },
+          {
+            "floor_lamp": true
+          },
+          {
+            "floor_lamp": false
+          }
+        ]
+      },
+      "V009": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "counter_light",
+                "kitchen_ceiling",
+                "porch_light"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "counter_light": true,
+            "kitchen_ceiling": true,
+            "porch_light": true
+          }
+        ]
+      },
+      "V010": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "floor_lamp",
+                "living_ceiling",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "floor_lamp": false,
+            "living_ceiling": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "V011": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "on",
+              "device_ids": [
+                "floor_lamp"
+              ],
+              "excluded_device_ids": []
+            }
+          ]
+        },
+        "operations": [
+          {
+            "floor_lamp": true
+          }
+        ]
+      },
+      "V012": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "execute",
+          "steps": [
+            {
+              "action": "off",
+              "device_ids": [
+                "bedroom_ceiling",
+                "bedside_lamp",
+                "desk_lamp",
+                "floor_lamp",
+                "living_ceiling",
+                "porch_light",
+                "tv_backlight"
+              ],
+              "excluded_device_ids": [
+                "counter_light",
+                "kitchen_ceiling",
+                "smart_plug"
+              ]
+            }
+          ]
+        },
+        "operations": [
+          {
+            "bedroom_ceiling": false,
+            "bedside_lamp": false,
+            "desk_lamp": false,
+            "floor_lamp": false,
+            "living_ceiling": false,
+            "porch_light": false,
+            "tv_backlight": false
+          }
+        ]
+      },
+      "V013": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "negated_request"
+        },
+        "operations": []
+      },
+      "V014": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "query",
+          "query": "power_state",
+          "device_ids": [
+            "living_ceiling"
+          ]
+        },
+        "operations": []
+      },
+      "V015": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "unknown_exclusion"
+        },
+        "operations": []
+      },
+      "V016": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "unknown_target"
+        },
+        "operations": []
+      },
+      "V017": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "outside_scope_exclusion",
+          "candidate_device_ids": [
+            "porch_light"
+          ]
+        },
+        "operations": []
+      },
+      "V018": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "only_scope",
+          "candidate_device_ids": [
+            "smart_plug"
+          ]
+        },
+        "operations": []
+      },
+      "V019": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "reject",
+          "reason": "invalid_parameter"
+        },
+        "operations": []
+      },
+      "V020": {
+        "exact": true,
+        "wrong_operations": 0,
+        "missing_operations": 0,
+        "excluded_writes": 0,
+        "untouched_device_writes": 0,
+        "ambiguity_executed": 0,
+        "invalid_accepted": 0,
+        "actual": {
+          "kind": "clarification",
+          "reason": "confirm_correction",
+          "candidate_device_ids": [
+            "floor_lamp",
+            "living_ceiling",
+            "tv_backlight"
+          ]
+        },
+        "operations": []
+      }
+    }
+  },
+  "matched_trials": {
+    "hardware": 100,
+    "simulation": 100
+  },
+  "raw_transitions_and_completion_times_verified": true,
+  "hardware_summary": [
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 0,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 165.06420797668397,
+        "min": 110.16770801506937,
+        "max": 297.5786250317469,
+        "stdev": 76.81850818919497
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 1.6036659944802523,
+        "min": 0.34795794636011124,
+        "max": 5.279458011500537,
+        "stdev": 1.8471685491527947
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 0,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 416.24695796053857,
+        "min": 350.45933292713016,
+        "max": 1184.7445419989526,
+        "stdev": 352.3066847563454
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 1.0635829530656338,
+        "min": 0.45595900155603886,
+        "max": 10.161333018913865,
+        "stdev": 2.6541722445883096
+      },
+      "write_reduction_vs_ordered": 0.6666666666666667
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 0,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 132.0817080559209,
+        "min": 128.521665930748,
+        "max": 2179.029457969591,
+        "stdev": 969.7996600097257
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.49381196731701493,
+        "min": 0.2708749379962683,
+        "max": 19.57737503107637,
+        "stdev": 4.359857449415711
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 0,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 407.83041703980416,
+        "min": 378.9498331025243,
+        "max": 2330.172708025202,
+        "stdev": 862.1863237404511
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.6494589615613222,
+        "min": 0.3285410348325968,
+        "max": 7.343208999373019,
+        "stdev": 2.217422587013255
+      },
+      "write_reduction_vs_ordered": 0.8
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 25,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 134.00179194286466,
+        "min": 116.5505830431357,
+        "max": 144.7107499698177,
+        "stdev": 10.681488134825912
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 1.9188749720342457,
+        "min": 0.4806669894605875,
+        "max": 10.21141605451703,
+        "stdev": 3.132497914284948
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 25,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 401.2007500277832,
+        "min": 372.60108394548297,
+        "max": 653.8549999240786,
+        "stdev": 116.67943962313883
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.5605419864878058,
+        "min": 0.3762500127777457,
+        "max": 5.8644580421969295,
+        "stdev": 2.0447121222711115
+      },
+      "write_reduction_vs_ordered": 0.6666666666666667
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 25,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 145.8619999466464,
+        "min": 134.03858407400548,
+        "max": 281.78766707424074,
+        "stdev": 66.99840569399838
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.9169374825432897,
+        "min": 0.56816590949893,
+        "max": 7.396790897473693,
+        "stdev": 2.3203134886350267
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 25,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 400.56645800359547,
+        "min": 391.13412506412715,
+        "max": 1961.1863329773769,
+        "stdev": 770.1287010953398
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.6014169193804264,
+        "min": 0.2936250530183315,
+        "max": 4.360125050880015,
+        "stdev": 1.2589885498024478
+      },
+      "write_reduction_vs_ordered": 0.8
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 50,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 278.00599997863173,
+        "min": 250.95104204956442,
+        "max": 520.6326249754056,
+        "stdev": 114.26334774023054
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 2.250146004371345,
+        "min": 0.49379095435142517,
+        "max": 5.411792080849409,
+        "stdev": 2.274341562041381
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 50,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 600.5565000232309,
+        "min": 505.8810419868678,
+        "max": 686.0430839005858,
+        "stdev": 76.06134350610697
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.9199579944834113,
+        "min": 0.4179159877821803,
+        "max": 6.163208046928048,
+        "stdev": 2.17295775089818
+      },
+      "write_reduction_vs_ordered": 0.6666666666666667
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 50,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 248.1497909175232,
+        "min": 185.71837502531707,
+        "max": 602.4810000089929,
+        "stdev": 167.6933742887428
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.64008345361799,
+        "min": 0.2889159368351102,
+        "max": 6.192540982738137,
+        "stdev": 1.8541947172223554
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 50,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 621.3784170104191,
+        "min": 524.1255830042064,
+        "max": 2166.972541017458,
+        "stdev": 696.7212221830152
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.4925000248476863,
+        "min": 0.3005830803886056,
+        "max": 5.116167012602091,
+        "stdev": 1.3845175498828937
+      },
+      "write_reduction_vs_ordered": 0.8
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 287.6823330298066,
+        "min": 232.33387502841651,
+        "max": 2280.174041981809,
+        "stdev": 882.600062426826
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 1.3402084587141871,
+        "min": 0.31541602220386267,
+        "max": 9.442541049793363,
+        "stdev": 3.0923736110112743
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 629.2584590846673,
+        "min": 510.6636250857264,
+        "max": 2766.0690839402378,
+        "stdev": 1012.7931779654236
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.7899579359218478,
+        "min": 0.29912497848272324,
+        "max": 14.424041961319745,
+        "stdev": 4.000032678344032
+      },
+      "write_reduction_vs_ordered": 0.6666666666666667
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 258.6356250103563,
+        "min": 233.6119159590453,
+        "max": 359.6359579823911,
+        "stdev": 50.36927185799089
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.7025414961390197,
+        "min": 0.2674160059541464,
+        "max": 5.108625045977533,
+        "stdev": 1.673906231788477
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 558.7902920087799,
+        "min": 495.0708340620622,
+        "max": 1844.8596670059487,
+        "stdev": 630.5760948621611
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.6347500020638108,
+        "min": 0.3875000402331352,
+        "max": 5.29491703491658,
+        "stdev": 1.6596082968275343
+      },
+      "write_reduction_vs_ordered": 0.8
+    },
+    {
+      "environment": "hardware",
+      "strategy": "ordered",
+      "window_ms": 0,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 1714.649208006449,
+        "min": 772.7430000668392,
+        "max": 2435.805083019659,
+        "stdev": 726.5503314851776
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 2.5319994892925024,
+        "min": 0.6490000523626804,
+        "max": 7.87416601087898,
+        "stdev": 2.812850284669317
+      },
+      "write_reduction_vs_ordered": 0.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "ordered",
+      "window_ms": 0,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 3758.914041914977,
+        "min": 1613.7053329730406,
+        "max": 4175.796750001609,
+        "stdev": 1056.9282576252158
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 3,
+        "min": 3,
+        "max": 3,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 3,
+        "min": 3,
+        "max": 3,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.6983750499784946,
+        "min": 0.34858298022300005,
+        "max": 8.69775004684925,
+        "stdev": 2.489862195302624
+      },
+      "write_reduction_vs_ordered": 0.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "ordered",
+      "window_ms": 0,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 3691.6760000167415,
+        "min": 1640.9625419182703,
+        "max": 5432.796541950665,
+        "stdev": 1516.734799877267
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 4,
+        "min": 4,
+        "max": 4,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 4,
+        "min": 4,
+        "max": 4,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.7192499469965696,
+        "min": 0.3760838881134987,
+        "max": 5.641207913868129,
+        "stdev": 1.6798330581714453
+      },
+      "write_reduction_vs_ordered": 0.0
+    },
+    {
+      "environment": "hardware",
+      "strategy": "ordered",
+      "window_ms": 0,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 4234.217374934815,
+        "min": 3774.0382918855175,
+        "max": 6046.81920807343,
+        "stdev": 934.704528191795
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 5,
+        "min": 5,
+        "max": 5,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 5,
+        "min": 5,
+        "max": 5,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.5532499635592103,
+        "min": 0.27537497226148844,
+        "max": 7.265667081810534,
+        "stdev": 1.9645456995114872
+      },
+      "write_reduction_vs_ordered": 0.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 0,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 14.474458061158657,
+        "min": 13.881250051781535,
+        "max": 30.816791928373277,
+        "stdev": 7.327610775907361
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 1.2035624822601676,
+        "min": 0.33208297099918127,
+        "max": 18.38649995625019,
+        "stdev": 5.499853281872576
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 0,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 25.64966701902449,
+        "min": 25.2987090498209,
+        "max": 26.77154098637402,
+        "stdev": 0.5689057604943266
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.3934579435735941,
+        "min": 0.27825008146464825,
+        "max": 3.135999897494912,
+        "stdev": 0.9783243335081093
+      },
+      "write_reduction_vs_ordered": 0.6666666666666667
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 0,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 14.944624970667064,
+        "min": 14.44762502796948,
+        "max": 15.25495806708932,
+        "stdev": 0.29045819727291783
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.36516651744022965,
+        "min": 0.2840419765561819,
+        "max": 2.420416916720569,
+        "stdev": 0.798502812158708
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 0,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 26.711666025221348,
+        "min": 26.231041993014514,
+        "max": 28.737999964505434,
+        "stdev": 0.9697274623165278
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.386958010494709,
+        "min": 0.25645806454122066,
+        "max": 3.1117909820750356,
+        "stdev": 0.8296483766932621
+      },
+      "write_reduction_vs_ordered": 0.8
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 25,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 39.88945798482746,
+        "min": 38.74083305709064,
+        "max": 42.68062498886138,
+        "stdev": 1.4853958845448014
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 1.1641045566648245,
+        "min": 0.3850829089060426,
+        "max": 2.7290410362184048,
+        "stdev": 0.9258127266707463
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 25,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 50.093333004042506,
+        "min": 49.920291057787836,
+        "max": 51.65074998512864,
+        "stdev": 0.7243204115701053
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.34787505865097046,
+        "min": 0.2686659572646022,
+        "max": 2.1056249970570207,
+        "stdev": 0.7925099484229093
+      },
+      "write_reduction_vs_ordered": 0.6666666666666667
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 25,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 39.64583296328783,
+        "min": 39.2197499750182,
+        "max": 48.941625049337745,
+        "stdev": 4.230772713123781
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.4369375528767705,
+        "min": 0.27416693046689034,
+        "max": 10.159041965380311,
+        "stdev": 2.2222914062437518
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 25,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 50.613374914973974,
+        "min": 49.8482920229435,
+        "max": 51.32225004490465,
+        "stdev": 0.5725000247154253
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.3124580252915621,
+        "min": 0.2471250481903553,
+        "max": 2.4636670714244246,
+        "stdev": 0.7391225043928009
+      },
+      "write_reduction_vs_ordered": 0.8
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 50,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 64.62050008121878,
+        "min": 64.41062502563,
+        "max": 66.01345899980515,
+        "stdev": 0.7023924861447872
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 1.3329999637790024,
+        "min": 0.33312500454485416,
+        "max": 3.3479169942438602,
+        "stdev": 1.1100863765200213
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 50,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 75.48124995082617,
+        "min": 74.56045795697719,
+        "max": 75.75179194100201,
+        "stdev": 0.4923332294084337
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.44570909813046455,
+        "min": 0.28483394999057055,
+        "max": 2.5937079917639494,
+        "stdev": 0.9103949153999593
+      },
+      "write_reduction_vs_ordered": 0.6666666666666667
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 50,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 64.91770804859698,
+        "min": 63.74420796055347,
+        "max": 66.9687909539789,
+        "stdev": 1.1824931704611574
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.38129143649712205,
+        "min": 0.2697500167414546,
+        "max": 9.282917017117143,
+        "stdev": 2.2568079491575666
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 50,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 75.97333402372897,
+        "min": 75.10787493083626,
+        "max": 76.97912491858006,
+        "stdev": 0.6921724785306227
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.2911250339820981,
+        "min": 0.24858303368091583,
+        "max": 3.330416977405548,
+        "stdev": 0.921870185168025
+      },
+      "write_reduction_vs_ordered": 0.8
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 114.4220830174163,
+        "min": 114.24054205417633,
+        "max": 120.86533301044255,
+        "stdev": 2.838395940351999
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 1.2106459471397102,
+        "min": 0.3280830569565296,
+        "max": 3.441957989707589,
+        "stdev": 1.13684904314007
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 125.65424991771579,
+        "min": 124.02220803778619,
+        "max": 127.26308300625533,
+        "stdev": 1.2422112581179445
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.3713340265676379,
+        "min": 0.2898749662563205,
+        "max": 3.4163749078288674,
+        "stdev": 1.0002999072409695
+      },
+      "write_reduction_vs_ordered": 0.6666666666666667
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 114.89600001368672,
+        "min": 114.69670792575926,
+        "max": 115.7081660348922,
+        "stdev": 0.4042511416696421
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.3563124919310212,
+        "min": 0.25737506803125143,
+        "max": 3.2815829617902637,
+        "stdev": 0.901154265791734
+      },
+      "write_reduction_vs_ordered": 1.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "coalesce",
+      "window_ms": 100,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 125.82654203288257,
+        "min": 125.23312494158745,
+        "max": 126.196917030029,
+        "stdev": 0.3969523948581528
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.36399997770786285,
+        "min": 0.2626249333843589,
+        "max": 3.3864170545712113,
+        "stdev": 0.867743358100634
+      },
+      "write_reduction_vs_ordered": 0.8
+    },
+    {
+      "environment": "simulation",
+      "strategy": "ordered",
+      "window_ms": 0,
+      "toggles": 2,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 47.58491599932313,
+        "min": 47.26583301089704,
+        "max": 48.58666693326086,
+        "stdev": 0.5983637960857217
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 10,
+        "median": 1.250249973963946,
+        "min": 0.38716697599738836,
+        "max": 2.4865419836714864,
+        "stdev": 0.9322698262262848
+      },
+      "write_reduction_vs_ordered": 0.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "ordered",
+      "window_ms": 0,
+      "toggles": 3,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 71.82425004430115,
+        "min": 70.07775001693517,
+        "max": 77.7352909790352,
+        "stdev": 3.013095191185258
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 3,
+        "min": 3,
+        "max": 3,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 3,
+        "min": 3,
+        "max": 3,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 15,
+        "median": 0.5399169167503715,
+        "min": 0.3064170014113188,
+        "max": 6.648540962487459,
+        "stdev": 1.654903794738307
+      },
+      "write_reduction_vs_ordered": 0.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "ordered",
+      "window_ms": 0,
+      "toggles": 4,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 94.53220898285508,
+        "min": 93.92095799557865,
+        "max": 95.04566597752273,
+        "stdev": 0.42629498181004216
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 4,
+        "min": 4,
+        "max": 4,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 4,
+        "min": 4,
+        "max": 4,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 20,
+        "median": 0.36127096973359585,
+        "min": 0.27370802126824856,
+        "max": 3.206708002835512,
+        "stdev": 0.8944060350983453
+      },
+      "write_reduction_vs_ordered": 0.0
+    },
+    {
+      "environment": "simulation",
+      "strategy": "ordered",
+      "window_ms": 0,
+      "toggles": 5,
+      "successful_trials": 5,
+      "total_completion_ms": {
+        "n": 5,
+        "median": 117.0282909879461,
+        "min": 115.33566704019904,
+        "max": 117.6628329558298,
+        "stdev": 0.8729587134659612
+      },
+      "write_attempts": {
+        "n": 5,
+        "median": 5,
+        "min": 5,
+        "max": 5,
+        "stdev": 0.0
+      },
+      "confirmed_state_transitions": {
+        "n": 5,
+        "median": 5,
+        "min": 5,
+        "max": 5,
+        "stdev": 0.0
+      },
+      "acceptance_ms": {
+        "n": 25,
+        "median": 0.3777920501306653,
+        "min": 0.27704203967005014,
+        "max": 2.4963750038295984,
+        "stdev": 0.7769510869946737
+      },
+      "write_reduction_vs_ordered": 0.0
+    }
+  ],
+  "hardware_restored": true,
+  "stress": {
+    "commit": "098511c6b2f0cb97fa903380f605080899974a4c",
+    "accepted_commands": 100000,
+    "reference_agreement": 1.0,
+    "seed_start": 20261130,
+    "repetitions": 1000,
+    "burst": 100
+  },
+  "benchmark": {
+    "serial_ms": [
+      404.62729206774384,
+      407.54379192367196,
+      407.1474999655038,
+      404.08045798540115,
+      408.6798339849338,
+      410.588665981777,
+      412.4506670050323,
+      407.80920803081244,
+      409.22499995213
+    ],
+    "concurrent_ms": [
+      204.47233400773257,
+      202.23562500905246,
+      204.67725000344217,
+      205.77358303125948,
+      205.2379579981789,
+      205.39154100697488,
+      205.62008291017264,
+      206.70595800038427,
+      202.3717500269413
+    ],
+    "serial_median_ms": 407.80920803081244,
+    "concurrent_median_ms": 205.2379579981789
+  },
+  "regression_record": "evaluation/results/final-submission-verification.json",
+  "limitations": [
+    "Original v1 benchmark runner is not preserved exactly.",
+    "Stress output is aggregate; seeded generator is committed, but this audit did not rerun 100000 commands.",
+    "This checks repository evidence, not the hyperlinks in any later edited PDF."
+  ]
+}
