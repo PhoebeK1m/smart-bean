@@ -430,7 +430,8 @@ def selectors(text: str, registry: Registry, inherited=None) -> tuple[Selector, 
                 re.search(rf"\b{re.escape(cat)}\b", prefix) for cat in CATEGORIES
             ):
                 rooms = tuple(unarticle(part) for part in prefix.split(" and "))
-                return (category_selector(noun, rooms, quantified=quantified),)
+                if len(rooms) == 1 or all(room in registry.rooms for room in rooms):
+                    return (category_selector(noun, rooms, quantified=quantified),)
     if inherited and text.endswith(" one"):
         return (
             Selector(
@@ -474,7 +475,7 @@ def parse_clause(text, registry):
             tail.action, tail.include, selectors(leave[1], registry), tail.repeat
         )
     parts = re.split(
-        r"\s+(?:except|apart from|but(?: not)?|other than|that isn't in)\s*",
+        r",?\s+(?:except(?: for)?|excluding|apart from|but(?: not)?|other than|that isn't in)(?:\s+|$)",
         text,
         maxsplit=1,
     )
@@ -515,7 +516,16 @@ def parse_clause(text, registry):
     inherited = (
         include[0] if len(include) == 1 and include[0].kind == "category" else None
     )
-    exclude = selectors(parts[1], registry, inherited) if len(parts) > 1 else ()
+    exclude = ()
+    if len(parts) > 1:
+        exclusion = parts[1].strip()
+        # Preserve literal names before treating commas as list separators.
+        if not registry.exact(exclusion) and "," in exclusion:
+            items = re.split(r",\s*(?:and\s+)?", exclusion)
+            if any(not item.strip() for item in items):
+                raise Unresolved("incomplete_exclusion", kind="reject")
+            exclusion = " and ".join(items)
+        exclude = selectors(exclusion, registry, inherited)
     return Intent(action, include, exclude, repeat)
 
 
@@ -569,7 +579,7 @@ def parse(message: str, registry: Registry) -> tuple[Intent, ...] | Result:
         )
         if len(clauses) > MAX_STEPS:
             return Result("reject", reason="invalid_parameter")
-        return tuple(parse_clause(clause.rstrip(","), registry) for clause in clauses)
+        return tuple(parse_clause(clause, registry) for clause in clauses)
     except (Unresolved, ValueError) as exc:
         return (
             exc.result

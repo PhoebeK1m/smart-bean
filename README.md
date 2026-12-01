@@ -47,6 +47,21 @@ We reuse libraries for serving HTTP, device protocols, Google Calendar access,
 weather data, speech recognition and speech synthesis; we did not implement
 those underlying services or models. Versions and source links appear below.
 
+### Exclusion commands
+
+Exclusions accept `except`, `except for`, `but`, `but not`, `excluding`,
+`apart from`, and `other than`. Combine excluded devices or rooms with `and`
+or commas, for example:
+
+- `Turn on all lights but porch light`
+- `Turn on all lights except porch and desk and bedside lights`
+- `Turn off all lights except for porch, desk, and bedside lights`
+
+Excluded devices remain unchanged; they do not receive an opposite-state write.
+Unknown or ambiguous exclusions prevent execution. An explicit action after
+`but` starts another step: `Turn on all lights, but turn off porch light` turns
+the porch light OFF after the first step.
+
 ### Internal experiment baselines
 
 **`bean-concurrency-baseline` (`875bc98`) is the checkpoint before the later

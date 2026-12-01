@@ -265,3 +265,83 @@ async def test_ambiguous_qualified_name_prevents_earlier_compound_actions(
         assert not manager.scheduler.records()
     finally:
         await manager.stop_polling()
+
+
+@pytest.mark.parametrize(
+    "connector",
+    ["except", "except for", "but", "but not", "excluding", "apart from", "other than"],
+)
+@pytest.mark.parametrize(
+    "excluded",
+    [
+        "porch and desk and bedside lights",
+        "porch light and desk lamp and bedside lamp",
+        "porch, desk and bedside lights",
+        "porch, desk, and bedside lights",
+    ],
+)
+def test_multiple_exclusions(demo_registry, connector, excluded):
+    result = interpret(f"Turn on all lights {connector} {excluded}", demo_registry)
+    assert result.kind == "execute"
+    assert result.steps[0].device_ids == (
+        "bedroom_ceiling",
+        "kitchen_ceiling",
+        "living_ceiling",
+    )
+    assert result.steps[0].excluded_device_ids == ("bedside", "desk", "porch")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Turn on all lights but porch and missing and desk",
+        "Turn on all lights except porch, missing, and desk",
+        "Turn on all lights except porch,",
+        "Turn on all lights except porch,, desk",
+        "Turn on all lights except for",
+        "Don't turn on all lights but porch",
+    ],
+)
+def test_invalid_exclusion_lists_never_execute(demo_registry, text):
+    assert interpret(text, demo_registry).kind != "execute"
+
+
+def test_but_explicit_action_remains_a_separate_step(demo_registry):
+    result = interpret(
+        "Turn on all lights, but turn off porch and desk and bedside lights",
+        demo_registry,
+    )
+    assert result.kind == "execute"
+    assert len(result.steps) == 2
+    assert result.steps[0].action == "on"
+    assert result.steps[0].excluded_device_ids == ()
+    assert result.steps[1].action == "off"
+    assert result.steps[1].device_ids == ("bedside", "desk", "porch")
+
+
+@pytest.mark.parametrize("initial", [False, True])
+async def test_exclusion_list_does_not_write_excluded_devices(
+    demo_config, tmp_path, initial
+):
+    configs = [dict(d, initial_on=initial) for d in demo_config]
+    manager = DeviceManager(configs, config_path=tmp_path / "devices.json")
+    await manager.refresh_all()
+    for device in manager._devices.values():
+        device.turn_on = AsyncMock(wraps=device.turn_on)
+        device.turn_off = AsyncMock(wraps=device.turn_off)
+    service = AssistantService(
+        manager, SimpleNamespace(), SimpleNamespace(), Settings(_env_file=None)
+    )
+    try:
+        response = await service.respond(
+            "Turn on all lights but porch, desk, and bedside lights"
+        )
+        assert response.status == "ok"
+        for id in ("porch", "desk", "bedside"):
+            assert manager.get_state(id).on is initial
+            manager._devices[id].turn_on.assert_not_awaited()
+            manager._devices[id].turn_off.assert_not_awaited()
+        for id in ("bedroom_ceiling", "kitchen_ceiling", "living_ceiling"):
+            assert manager.get_state(id).on is True
+    finally:
+        await manager.stop_polling()
