@@ -1,0 +1,29 @@
+[
+  {
+    "id": "desk",
+    "name": "Desk",
+    "type": "mock",
+    "capabilities": ["switch"],
+    "room": "Bedroom",
+    "category": "light",
+    "initial_on": false
+  },
+  {
+    "id": "bedside",
+    "name": "Bedside",
+    "type": "mock",
+    "capabilities": ["switch"],
+    "room": "Bedroom",
+    "category": "light",
+    "initial_on": false
+  },
+  {
+    "id": "porch",
+    "name": "Porch",
+    "type": "mock",
+    "capabilities": ["switch"],
+    "room": "Outside",
+    "category": "light",
+    "initial_on": false
+  }
+]

@@ -24,7 +24,8 @@ async def main(args):
         errors = []
         for page in pages:
             page.on("pageerror", lambda error: errors.append(str(error)))
-            await page.goto(args.url, wait_until="networkidle")
+            await page.goto(args.url)
+            await expect(page.locator('[data-room="Bedroom"]')).to_be_attached()
             box = await page.locator("#pages-viewport").bounding_box()
             y = box["y"] + 10
             await page.mouse.move(650, y)
@@ -153,7 +154,7 @@ async def main(args):
         # Run again and stop during execution, exercising cancellation and cleanup.
         await page.locator("#run").click()
         await expect(page.locator("#stages")).to_contain_text(
-            "Independent commands", timeout=10000
+            "Concurrent execution: separate devices", timeout=10000
         )
         await page.locator("#stop").click()
         await expect(page.locator("#status")).to_contain_text("STOPPED:", timeout=15000)

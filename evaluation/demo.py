@@ -11,11 +11,29 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.assistant.service import AssistantService
+from app.assistant.voice import VoiceService
 from app.config import Settings
-from app.devices.manager import DeviceManager
+from app.devices.manager import DeviceManager, load_device_configs
 from app.devices.scheduler import command_source
-from app.routers import assistant, commands, device_setup, devices, rooms
-from app.schemas import CalendarResponse, ScheduleResponse, WeatherResponse
+from app.integrations.calendar import CalendarClient
+from app.integrations.weather import WeatherClient
+from app.routers import (
+    assistant,
+    calendar,
+    commands,
+    device_setup,
+    devices,
+    rooms,
+    wake,
+    weather,
+)
+from app.schemas import (
+    CalendarResponse,
+    ForecastResponse,
+    RemindersResponse,
+    ScheduleResponse,
+    WeatherResponse,
+)
 from evaluation.experiment_api import ExperimentSession
 from evaluation.experiment_api import router as experiment_router
 from evaluation.simulated import SimulatedDevice
@@ -23,9 +41,17 @@ from evaluation.simulated import SimulatedDevice
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class DemoSettings(Settings):
+    bean_demo_live_calendar: bool = False
+    bean_demo_live_weather: bool = False
+
+
 class OfflineWeather:
     async def get(self):
         return WeatherResponse(available=False)
+
+    async def get_forecast(self):
+        return ForecastResponse(available=False)
 
 
 class OfflineCalendar:
@@ -34,6 +60,22 @@ class OfflineCalendar:
 
     async def get_events_between(self, *args, **kwargs):
         return ScheduleResponse(configured=False, available=False)
+
+    async def get_reminders(self):
+        return RemindersResponse(configured=False, available=False, items=[])
+
+    async def get_upcoming_events(self):
+        return []
+
+    async def list_calendars(self):
+        return []
+
+    def _disabled(self, *args):
+        raise HTTPException(503, "Enable BEAN_DEMO_LIVE_CALENDAR to use your calendar.")
+
+    set_calendar_prefs = _disabled
+    set_event_priority = _disabled
+    set_checked = _disabled
 
 
 class DemoManager(DeviceManager):
@@ -96,39 +138,46 @@ class DemoManager(DeviceManager):
 async def lifespan(app):
     # All CRUD writes stay in a temporary directory, never household config.
     with TemporaryDirectory(prefix="bean-demo-") as directory:
-        configs = [
-            {
-                "id": "desk",
-                "name": "Desk",
-                "type": "mock",
-                "room": "Bedroom",
-                "category": "light",
-            },
-            {
-                "id": "bedside",
-                "name": "Bedside",
-                "type": "mock",
-                "room": "Bedroom",
-                "category": "light",
-            },
-            {
-                "id": "porch",
-                "name": "Porch",
-                "type": "mock",
-                "room": "Outside",
-                "category": "light",
-            },
-        ]
+        configs = load_device_configs(ROOT / "config" / "devices.demo.json")
         manager = DemoManager(configs, config_path=Path(directory) / "devices.json")
         app.state.device_manager = manager
         app.state.demo_started_at = monotonic()
         app.state.discovery_catalog_path = None
-        app.state.voice = None
+        # Offline runs ignore household settings; live integrations are opt-in.
+        settings = DemoSettings(_env_file=None)
+        if settings.bean_demo_live_calendar or settings.bean_demo_live_weather:
+            settings = DemoSettings()
+        else:
+            settings.bean_timezone, settings.bean_location = "UTC", "Simulation"
+        if settings.bean_demo_live_weather:
+            settings.bean_location = "Austin"
+            settings.bean_latitude, settings.bean_longitude = 30.2672, -97.7431
+            settings.bean_timezone = "America/Chicago"
+        app.state.demo_settings = settings
+        app.state.calendar_client = (
+            CalendarClient(timezone=settings.bean_timezone)
+            if settings.bean_demo_live_calendar
+            else OfflineCalendar()
+        )
+        app.state.weather_client = (
+            WeatherClient(
+                latitude=settings.bean_latitude,
+                longitude=settings.bean_longitude,
+                timezone=settings.bean_timezone,
+                units=settings.bean_units,
+                cache_minutes=settings.bean_weather_cache_minutes,
+            )
+            if settings.bean_demo_live_weather
+            else OfflineWeather()
+        )
+        app.state.voice = (
+            VoiceService(settings) if settings.bean_voice_enabled else None
+        )
         app.state.assistant = AssistantService(
             manager,
-            OfflineWeather(),
-            OfflineCalendar(),
-            Settings(_env_file=None, bean_timezone="UTC", bean_location="Simulation"),
+            app.state.weather_client,
+            app.state.calendar_client,
+            settings,
         )
         await manager.start_polling(2)
         app.state.experiments = ExperimentSession()
@@ -213,34 +262,23 @@ for router in (
     rooms.router,
     commands.router,
     assistant.router,
+    wake.router,
+    calendar.router,
+    weather.router,
 ):
     app.include_router(router)
 
 
 @app.get("/api/meta")
-async def meta():
+async def meta(request: Request):
+    settings = request.app.state.demo_settings
     return {
-        "timezone": "UTC",
-        "units": "fahrenheit",
-        "location": "Simulation",
+        "timezone": settings.bean_timezone,
+        "units": settings.bean_units,
+        "location": settings.bean_location,
         "now_iso": datetime.now(UTC).isoformat(),
+        "device_poll_ms": 1000,
     }
-
-
-@app.get("/api/weather")
-async def weather():
-    return {"available": False}
-
-
-@app.get("/api/calendar/next")
-async def calendar():
-    return {"configured": False, "available": False, "event": None}
-
-
-@app.get("/api/calendar/reminders")
-@app.get("/api/calendar/upcoming")
-async def events():
-    return {"configured": False, "available": False, "events": [], "reminders": []}
 
 
 app.mount("/public", StaticFiles(directory=ROOT / "public"), name="public")

@@ -19,6 +19,7 @@
     weather: null,
     calendar: null,
     devices: new Map(),
+    devicePollMs: DEVICE_POLL_MS,
     pending: new Set(),
     reminders: null, // null = not yet loaded; {configured, items}
   };
@@ -150,6 +151,9 @@
       state.timezone = meta.timezone;
       state.units = meta.units;
       state.serverOffsetMs = Date.parse(meta.now_iso) - Date.now();
+      state.devicePollMs = Number.isFinite(meta.device_poll_ms)
+        ? Math.max(1000, Math.min(DEVICE_POLL_MS, meta.device_poll_ms))
+        : DEVICE_POLL_MS;
     } catch (e) {
       // keep previous sync; the clock just drifts slightly until the next try
     }
@@ -1453,7 +1457,13 @@
     setInterval(refreshCalendar, CALENDAR_POLL_MS);
     setInterval(refreshReminders, REMINDERS_POLL_MS);
     setInterval(renderNext, COUNTDOWN_TICK_MS);
-    setInterval(refreshDevices, DEVICE_POLL_MS);
+    let pollingDevices = false;
+    setInterval(async () => {
+      if (document.hidden || pollingDevices) return;
+      pollingDevices = true;
+      try { await refreshDevices(); }
+      finally { pollingDevices = false; }
+    }, state.devicePollMs);
     setInterval(loadUpcomingEvents, CALENDAR_POLL_MS);
   }
 

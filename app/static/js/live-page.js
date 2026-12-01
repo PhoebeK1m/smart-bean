@@ -229,6 +229,6 @@
     catch (error) { message(error.message); }
     finally { resetting = false; render(latest); }
   });
-  setInterval(refresh, 200);
+  setInterval(() => { if (!document.hidden) refresh(); }, 1000);
   refresh();
 })();

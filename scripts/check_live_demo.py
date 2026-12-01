@@ -1,4 +1,4 @@
-"""Drive the live simulator in two independent browser contexts, with known outcomes."""
+"""Drive two live simulator clients and observe the shared dashboard devices."""
 
 import argparse
 import asyncio
@@ -30,6 +30,21 @@ async def main(args):
             await page.goto(f"{args.url}/live.html?client={label}")
             await expect(page.locator("#connection")).to_contain_text("Connected")
         a, b = pages
+        dashboard_context = await browser.new_context(
+            viewport={"width": 800, "height": 480}
+        )
+        dashboard = await dashboard_context.new_page()
+        dashboard.on("pageerror", lambda error: errors.append(str(error)))
+        await dashboard.goto(args.url)
+        await expect(dashboard.locator('[data-room="Bedroom"]')).to_be_attached()
+        box = await dashboard.locator("#pages-viewport").bounding_box()
+        await dashboard.mouse.move(650, box["y"] + 10)
+        await dashboard.mouse.down()
+        await dashboard.mouse.move(150, box["y"] + 10, steps=8)
+        await dashboard.mouse.up()
+        await dashboard.get_by_role(
+            "button", name="Bedroom devices", exact=True
+        ).click()
 
         async def reset():
             await expect(a.locator("#reset")).to_be_enabled()
@@ -83,6 +98,18 @@ async def main(args):
                     await expect(
                         page.locator(f'[data-device="{id}"] .device-power')
                     ).to_have_text(value)
+            for id in ("desk", "bedside"):
+                if id in expected:
+                    await expect(
+                        dashboard.locator(
+                            f'#room-detail-grid [data-id="{id}"] .device-status'
+                        )
+                    ).to_have_text(
+                        {"ON": "● ON", "OFF": "○ OFF", "OFFLINE": "OFFLINE"}[
+                            expected[id]
+                        ],
+                        timeout=2000,
+                    )
 
         async def assistant_command(page, message):
             await page.locator("#message").fill(message)
@@ -175,7 +202,8 @@ async def main(args):
             await a.screenshot(path=str(args.screenshot), full_page=True)
         result = {
             "browser": browser.version,
-            "independent_browser_contexts": 2,
+            "independent_browser_contexts": 3,
+            "dashboard_observes_shared_devices": True,
             "ordinary_workflow": True,
             "same_room_conflicts": room_conflicts,
             "independent_commands": {"desk": desk, "porch": porch},

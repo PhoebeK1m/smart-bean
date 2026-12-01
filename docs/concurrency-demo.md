@@ -1,5 +1,8 @@
 # Reproducible final demonstration
 
+For a shorter dashboard-and-voice presentation, follow the
+[five-minute workflow](presentation-demo.md) using `config/devices.demo.json`.
+
 Run from the repository root. Install dependencies with `uv sync --locked`.
 Use one backend worker. No paid APIs, LLM, credentials, microphone, or physical
 devices are required for this demonstration.
@@ -53,10 +56,12 @@ changing the fixture; this prevents reset from racing accepted writes. Offline
 devices retain their simulated physical power state but report unknown power and
 ignore writes until reconnected. Only the simulator exposes these settings.
 
-Both windows refresh every 200 ms. History contains recent records and all active
+Both visible windows refresh once per second. History contains recent records and all active
 commands; timestamps use the backend's monotonic clock. Execution time includes
 lock waiting and confirmation. Window A/B are presentation labels, not accounts.
-The normal dashboard remains available; its five-second refresh is separate.
+The normal dashboard remains available and also refreshes once per second on the
+demo backend; its production refresh remains five seconds. Hidden tabs stop
+polling. Add `--no-access-log` to the server command to hide routine HTTP logs.
 
 Run the two-browser check using installed Chrome/Chromium:
 
@@ -66,8 +71,9 @@ uv run --no-project --with playwright==1.65.2 python scripts/check_live_demo.py 
   --output /tmp/bean-live-browser.json
 ```
 
-This drives controls in two independent browser contexts and checks the table's
-outcomes, shared history, independent execution, and conflicting-command timing.
+This drives live controls in two independent browser contexts and observes the
+ordinary dashboard in a third. It checks the table's outcomes, shared history,
+dashboard device cards, independent execution, and conflicting-command timing.
 It checks the backend's title before issuing commands. The observed Chrome run
 passed with no JavaScript errors. Desk's 1-second write overlapped Porch's 200 ms
 write, and Porch finished first; these are simulator observations, not hardware

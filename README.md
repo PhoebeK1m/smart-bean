@@ -211,6 +211,10 @@ physical-device test is opt-in.
 
 ## Live two-window demonstration
 
+For a five-minute presentation connecting voice/text control, exclusions, and
+concurrency to the ordinary dashboard, use the [presentation workflow](docs/presentation-demo.md).
+The simulator loads its shared devices from [`config/devices.demo.json`](config/devices.demo.json).
+
 ```sh
 uv run uvicorn evaluation.demo:app --host 127.0.0.1 --port 8001
 ```
@@ -219,7 +223,7 @@ Open **http://127.0.0.1:8001/live.html?client=A**, then click **Open Window B**
 and arrange the windows side by side. Both use the same backend. Device and room
 buttons submit real scheduler commands; the shared history shows acceptance
 order, originating window, queued/running/completed status, per-device outcomes,
-and backend timestamps. The page refreshes every 200 ms.
+and backend timestamps. The page refreshes once per second while visible.
 
 **Two requests. The same room.** submits Bedroom ON together with Bedroom OFF or
 TOGGLE, starting both HTTP requests before awaiting either receipt. The server's

@@ -1,6 +1,10 @@
 (() => {
   "use strict";
   const element = (id) => document.getElementById(id);
+  const stageDescriptions = new Map(Array.from(element("stages").children, (row) => [row.dataset.stage, {
+    name: row.querySelector("strong").textContent,
+    description: row.querySelector("span").textContent,
+  }]));
   const stageRows = new Map();
   const commandRows = new Map();
   const observed = new Map();
@@ -61,6 +65,7 @@
   function update(event) {
     if (event.type === "stage") {
       const { entry } = event;
+      const presentation = stageDescriptions.get(entry.name) || entry;
       let row = stageRows.get(entry.name);
       if (!row) {
         row = document.createElement("li");
@@ -70,11 +75,12 @@
       row.replaceChildren();
       const title = document.createElement("strong");
       title.className = entry.status;
-      title.textContent = `${entry.status === "passed" ? "✓" : entry.status === "running" ? "…" : "!"} ${entry.name} · ${entry.status}`;
+      const elapsed = Number.isFinite(entry.elapsed_ms) ? ` · ${Math.round(entry.elapsed_ms)} ms` : "";
+      title.textContent = `${entry.status === "passed" ? "✓" : entry.status === "running" ? "…" : "!"} ${presentation.name} · ${entry.status}${elapsed}`;
       const detail = document.createElement("span");
-      detail.textContent = entry.description;
+      detail.textContent = presentation.description;
       row.append(title, detail);
-      element("status").textContent = `${entry.name} — ${entry.status}`;
+      element("status").textContent = `${presentation.name} — ${entry.status}`;
       if (entry.status === "passed" && ["Serial baseline", "Independent commands"].includes(entry.name)) {
         element(entry.name === "Serial baseline" ? "serial-time" : "concurrent-time").textContent = `${Math.round(entry.elapsed_ms)} ms`;
       }
@@ -174,11 +180,12 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   let polling = false;
+  let lastPoll = performance.now();
   setInterval(async () => {
-    if (polling || document.hidden) return;
+    if (polling || document.hidden || (!running && performance.now() - lastPoll < 5000)) return;
     polling = true;
     try { renderStates(await api("GET", "/api/devices")); } catch (error) { /* Keep the latest known state. */ }
-    finally { polling = false; }
-  }, 250);
+    finally { polling = false; lastPoll = performance.now(); }
+  }, 1000);
   load();
 })();

@@ -4,7 +4,7 @@ import asyncio
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
@@ -119,14 +119,196 @@ async def test_labeled_commands(case):
 
 
 @pytest.fixture
-async def demo_client():
+async def demo_client(monkeypatch):
     from evaluation.demo import app
 
+    monkeypatch.setenv("BEAN_VOICE_ENABLED", "false")
+    monkeypatch.setenv("BEAN_DEMO_LIVE_CALENDAR", "false")
+    monkeypatch.setenv("BEAN_DEMO_LIVE_WEATHER", "false")
     async with app.router.lifespan_context(app):
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app), base_url="http://bean"
         ) as client:
             yield client, app.state.device_manager
+
+
+async def test_demo_defaults_to_text_with_shared_fixture(demo_client):
+    client, _ = demo_client
+    status = (await client.get("/api/assistant/v1/status")).json()
+    assert status["enabled"] and status["mode"] == "text"
+    assert not status["voice"]["enabled"]
+    assert (
+        await client.post("/api/assistant/v1/transcribe", content=b"unused")
+    ).status_code == 404
+    states = (await client.get("/api/devices")).json()
+    assert [(state["id"], state["room"]) for state in states] == [
+        ("desk", "Bedroom"),
+        ("bedside", "Bedroom"),
+        ("porch", "Outside"),
+    ]
+    assert all(state["online"] and state["on"] is False for state in states)
+
+
+async def test_offline_demo_calendar_routes_stay_disconnected(demo_client):
+    client, _ = demo_client
+    assert (await client.get("/api/calendar/next")).json()["configured"] is False
+    assert (await client.get("/api/calendar/reminders")).json()["configured"] is False
+    assert (await client.get("/api/calendar/upcoming")).json() == []
+    assert (await client.get("/api/calendar/calendars")).json() == []
+    assert (await client.post("/api/calendar/calendars", json=[])).status_code == 503
+
+
+async def test_offline_demo_weather_routes_stay_unavailable(demo_client):
+    client, _ = demo_client
+    for path in ("/api/weather", "/api/weather/forecast"):
+        response = await client.get(path)
+        assert response.status_code == 200
+        assert response.json()["available"] is False
+
+
+@pytest.mark.parametrize("live_calendar", [False, True])
+async def test_demo_austin_weather_shared_by_dashboard_and_assistant(
+    monkeypatch, tmp_path, live_calendar
+):
+    from app.schemas import ForecastResponse, WeatherResponse
+    from evaluation import demo
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text(
+        "BEAN_LOCATION=Elsewhere\nBEAN_LATITUDE=1\nBEAN_LONGITUDE=2\n"
+        "BEAN_TIMEZONE=UTC\nBEAN_UNITS=fahrenheit\nBEAN_WEATHER_CACHE_MINUTES=10\n"
+    )
+    for name in ("BEAN_UNITS", "BEAN_WEATHER_CACHE_MINUTES"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("BEAN_DEMO_LIVE_WEATHER", "true")
+    monkeypatch.setenv("BEAN_DEMO_LIVE_CALENDAR", str(live_calendar).lower())
+    monkeypatch.setenv("BEAN_VOICE_ENABLED", "false")
+    current = WeatherResponse(
+        available=True, temperature=72, unit="F", condition="Clear", high=78, low=55
+    )
+    weather_client = SimpleNamespace(
+        get=AsyncMock(return_value=current),
+        get_forecast=AsyncMock(return_value=ForecastResponse(available=False)),
+    )
+    factory = Mock(return_value=weather_client)
+    monkeypatch.setattr(demo, "WeatherClient", factory)
+    async with demo.app.router.lifespan_context(demo.app):
+        factory.assert_called_once_with(
+            latitude=30.2672,
+            longitude=-97.7431,
+            timezone="America/Chicago",
+            units="fahrenheit",
+            cache_minutes=10,
+        )
+        assert demo.app.state.assistant.weather is weather_client
+        assert (
+            isinstance(demo.app.state.calendar_client, demo.CalendarClient)
+            is live_calendar
+        )
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(demo.app), base_url="http://bean"
+        ) as client:
+            assert (await client.get("/api/weather")).json() == current.model_dump()
+            response = await client.post(
+                "/api/assistant/v1/message", json={"message": "What is the weather?"}
+            )
+            assert response.json()["status"] == "ok"
+            assert response.json()["data"] == current.model_dump()
+            forecast = await client.get("/api/weather/forecast")
+            assert forecast.status_code == 200
+            weather_client.get_forecast.assert_awaited_once()
+            meta = (await client.get("/api/meta")).json()
+            assert meta["location"] == "Austin"
+            assert meta["timezone"] == "America/Chicago"
+
+
+async def test_demo_live_calendar_uses_existing_settings_and_shared_client(
+    monkeypatch, tmp_path
+):
+    from app.schemas import CalendarResponse, RemindersResponse
+    from evaluation import demo
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("BEAN_TIMEZONE=America/Chicago\n")
+    monkeypatch.delenv("BEAN_TIMEZONE", raising=False)
+    monkeypatch.setenv("BEAN_DEMO_LIVE_CALENDAR", "true")
+    monkeypatch.setenv("BEAN_DEMO_LIVE_WEATHER", "false")
+    monkeypatch.setenv("BEAN_VOICE_ENABLED", "false")
+    calendar_client = SimpleNamespace(
+        get_next_event=AsyncMock(
+            return_value=CalendarResponse(configured=True, available=True)
+        ),
+        get_reminders=AsyncMock(
+            return_value=RemindersResponse(configured=True, available=True, items=[])
+        ),
+        get_upcoming_events=AsyncMock(return_value=[]),
+        list_calendars=AsyncMock(return_value=[]),
+    )
+    factory = Mock(return_value=calendar_client)
+    monkeypatch.setattr(demo, "CalendarClient", factory)
+    async with demo.app.router.lifespan_context(demo.app):
+        factory.assert_called_once_with(timezone="America/Chicago")
+        assert demo.app.state.assistant.calendar is calendar_client
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(demo.app), base_url="http://bean"
+        ) as client:
+            event = (await client.get("/api/calendar/next")).json()
+            assert event["configured"] and event["available"]
+            assert (await client.get("/api/calendar/reminders")).json()["configured"]
+            assert (await client.get("/api/calendar/upcoming")).json() == []
+            assert (await client.get("/api/calendar/calendars")).json() == []
+            assert (await client.get("/api/meta")).json()[
+                "timezone"
+            ] == "America/Chicago"
+            assert all(
+                state["type"] == "mock"
+                for state in (await client.get("/api/devices")).json()
+            )
+        calendar_client.get_next_event.assert_awaited_once()
+        calendar_client.get_reminders.assert_awaited_once()
+        calendar_client.get_upcoming_events.assert_awaited_once()
+        calendar_client.list_calendars.assert_awaited_once()
+
+
+async def test_demo_voice_transcript_controls_the_shared_home(monkeypatch):
+    from app.assistant.voice import VoiceService
+    from evaluation.demo import app
+
+    monkeypatch.setenv("BEAN_VOICE_ENABLED", "true")
+    monkeypatch.setenv("BEAN_DEMO_LIVE_CALENDAR", "false")
+    monkeypatch.setenv("BEAN_DEMO_LIVE_WEATHER", "false")
+    # Exercise demo wiring without requiring a microphone or speech models.
+    transcribe = AsyncMock(return_value="Turn on Desk")
+    monkeypatch.setattr(VoiceService, "transcribe", transcribe)
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app), base_url="http://bean"
+        ) as client:
+            status = (await client.get("/api/assistant/v1/status")).json()
+            assert status["voice"]["enabled"]
+            transcript = await client.post(
+                "/api/assistant/v1/transcribe",
+                content=b"test audio",
+                headers={"Content-Type": "audio/wav"},
+            )
+            assert transcript.status_code == 200
+            transcribe.assert_awaited_once_with(b"test audio")
+            assert app.state.device_manager.scheduler.records() == []
+            response = await client.post(
+                "/api/assistant/v1/message",
+                json={"message": transcript.json()["text"]},
+            )
+            assert response.json()["status"] == "ok"
+            dashboard = (await client.get("/api/devices")).json()
+            live = (await client.get("/api/demo/state")).json()
+            assert live["devices"] == dashboard
+            assert {state["id"]: state["on"] for state in dashboard} == {
+                "desk": True,
+                "bedside": False,
+                "porch": False,
+            }
+            assert live["commands"][-1]["device_ids"] == ["desk"]
+            assert live["commands"][-1]["status"] == "completed"
 
 
 async def test_two_clients_share_room_order_and_real_timestamps(demo_client):
