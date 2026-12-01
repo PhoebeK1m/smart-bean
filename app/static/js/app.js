@@ -844,6 +844,8 @@
       document.getElementById("device-discovery-picker").hidden = true;
       document.getElementById("field-name").value = config.name;
       document.getElementById("field-room").value = config.room || "";
+      document.getElementById("field-category").value = config.category || "";
+      document.getElementById("field-subtype").value = config.subtype || "";
       document.querySelector(".tuya-fields").hidden = config.type !== "tuya";
       for (const [field, key] of [["dev-id", "dev_id"], ["address", "address"], ["key-env", "local_key_env"], ["version", "version"], ["switch-dps", "switch_dps"]]) {
         document.getElementById(`field-${field}`).value = config[key] ?? "";
@@ -981,6 +983,12 @@
 
     const editId = editingDeviceId;
     const payload = { name, room: room || null };
+    payload.category = document.getElementById("field-category").value || null;
+    payload.subtype = document.getElementById("field-subtype").value || null;
+    if (payload.subtype && payload.category !== "light") {
+      setFormMessage("SELECT LIGHT AS THE CATEGORY TO USE A LIGHT TYPE", true);
+      return;
+    }
     if (editId === null) payload.type = "tuya";
 
     if (editingDeviceType === "tuya") {

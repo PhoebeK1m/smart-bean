@@ -27,6 +27,10 @@ def _entry_from_create_request(payload: DeviceCreateRequest) -> dict:
         "capabilities": payload.capabilities,
         "room": payload.room,
     }
+    if payload.category is not None:
+        entry["category"] = payload.category
+    if payload.subtype is not None:
+        entry["subtype"] = payload.subtype
     if payload.type == "mock":
         entry["initial_on"] = payload.initial_on
         entry["simulate_offline"] = payload.simulate_offline

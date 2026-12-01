@@ -168,10 +168,28 @@ def test_room_arguments_require_target_and_explicit_state(payload):
 async def room_devices(assistant):
     assistant.devices = DeviceManager(
         [
-            {"id": "lamp", "name": "Lamp", "type": "mock", "room": "Bedroom"},
-            {"id": "fan", "name": "Fan", "type": "mock", "room": " bedroom "},
-            {"id": "other", "name": "Lamp", "type": "mock", "room": "Bedroom 2"},
-            {"id": "untagged", "name": "Plug", "type": "mock"},
+            {
+                "id": "lamp",
+                "name": "Lamp",
+                "type": "mock",
+                "room": "Bedroom",
+                "category": "light",
+            },
+            {
+                "id": "fan",
+                "name": "Fan",
+                "type": "mock",
+                "room": " bedroom ",
+                "category": "fan",
+            },
+            {
+                "id": "other",
+                "name": "Lamp",
+                "type": "mock",
+                "room": "Bedroom 2",
+                "category": "light",
+            },
+            {"id": "untagged", "name": "Plug", "type": "mock", "category": "plug"},
         ]
     )
     await assistant.devices.refresh_all()
@@ -188,14 +206,17 @@ async def test_room_targets_exact_tags_and_confirms_each_device(assistant):
     result = await assistant.respond("Turn off BEDROOM lights")
     assert result.status == "ok"
     assert result.tool == "set_room"
-    assert result.data["confirmed"] == 2
-    assert {item["id"] for item in result.data["devices"]} == {"lamp", "fan"}
-    assistant.devices.submit_command.assert_called_once_with(["lamp", "fan"], "off")
-    for id in ("lamp", "fan"):
+    # Approved S7: light scopes exclude the fan, even when the room tag matches.
+    assert result.data["confirmed"] == 1
+    assert {item["id"] for item in result.data["devices"]} == {"lamp"}
+    assert assistant.devices.submit_command.call_args.args == (["lamp"], "off")
+    for id in ("lamp",):
         assistant.devices._devices[id].turn_off.assert_awaited_once_with()
         assistant.devices._devices[id].get_state.assert_awaited_once_with()
     assert assistant.devices.get_state("other").on is True
     assert assistant.devices.get_state("untagged").on is True
+    assert assistant.devices.get_state("fan").on is True
+    assistant.devices._devices["fan"].turn_off.assert_not_awaited()
     assert (await assistant.respond("Turn on all devices in bedroom")).data[
         "confirmed"
     ] == 2
@@ -228,7 +249,7 @@ async def test_room_offline_readback_is_not_success(assistant):
         update={"online": False, "on": None}
     )
     assistant.devices._devices["fan"].get_state = AsyncMock(return_value=state)
-    result = await assistant.respond("Turn off bedroom lights")
+    result = await assistant.respond("Turn off bedroom devices")
     assert result.status == "error"
     assert result.data["confirmed"] == 1
 
@@ -472,12 +493,16 @@ async def test_all_devices_include_untagged_switches_and_read_back(assistant):
     await room_devices(assistant)
     result = await assistant.respond("Turn off all lights")
     assert result.status == "ok"
-    assert result.data["confirmed"] == 4
-    assert sum(d.turn_off.await_count for d in assistant.devices._devices.values()) == 4
+    # Approved S7: only the two classified lights belong to the first command.
+    assert result.data["confirmed"] == 2
+    assert sum(d.turn_off.await_count for d in assistant.devices._devices.values()) == 2
     assert (
-        sum(d.get_state.await_count for d in assistant.devices._devices.values()) == 4
+        sum(d.get_state.await_count for d in assistant.devices._devices.values()) == 2
     )
-    assert all(not device.on for device in assistant.devices.list_states())
+    assert not assistant.devices.get_state("lamp").on
+    assert not assistant.devices.get_state("other").on
+    assert assistant.devices.get_state("fan").on
+    assert assistant.devices.get_state("untagged").on
     result = await assistant.respond("Switch everything on")
     assert result.data["confirmed"] == 4
     assert all(device.on for device in assistant.devices.list_states())
@@ -485,9 +510,7 @@ async def test_all_devices_include_untagged_switches_and_read_back(assistant):
 
 async def test_all_devices_skip_non_switches_and_report_partial_failures(assistant):
     await room_devices(assistant)
-    states = assistant.devices.list_states()
-    states[-1] = states[-1].model_copy(update={"capabilities": []})
-    assistant.devices.list_states = lambda: states
+    assistant.devices._devices["untagged"].capabilities = []
     assistant.devices._devices["fan"].turn_off.side_effect = RuntimeError(
         "private connection details"
     )
@@ -519,7 +542,6 @@ async def test_all_devices_empty_is_not_success(assistant):
         "Could you not turn on the lights",
         "Turn off all devices except Missing Lamp",
         "Turn off all lights tomorrow",
-        "Turn off all devices and turn on Desk Lamp",
         "Turn everything off if I leave",
     ],
 )

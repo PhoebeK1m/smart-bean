@@ -71,12 +71,12 @@ test("edit prefills saved configuration and PATCHes the same ID", async () => {
   assert.equal(get("form-save").disabled, false);
 });
 
-test("editing existing mock exposes only name/room and Add resets to Tuya", async () => {
+test("editing existing mock exposes classification and Add resets to Tuya", async () => {
   const { context, get, requests } = setup({ id: "desk", type: "mock", name: "Desk" });
   await context.showEditForm("desk");
   assert.equal(get(".tuya-fields").hidden, true);
   await context.onAddDeviceSubmit({ preventDefault() {} });
-  assert.deepEqual(JSON.parse(requests[1].options.body), { name: "Desk", room: null });
+  assert.deepEqual(JSON.parse(requests[1].options.body), { name: "Desk", room: null, category: null, subtype: null });
   await context.showAddForm();
   assert.equal(get(".tuya-fields").hidden, false);
   get("field-name").value = "New Plug";
@@ -96,6 +96,21 @@ test("failed save keeps form and restores controls", async () => {
   assert.equal(get("form-message").textContent, "CANNOT SAVE");
   assert.equal(get("add-device-form").hidden, false);
   assert.equal(get("form-save").disabled, false);
+});
+
+test("category and light type round-trip without guessing from the name", async () => {
+  const { context, get, requests } = setup({ ...plug, category: "light", subtype: "ceiling" });
+  await context.showEditForm("plug");
+  assert.equal(get("field-category").value, "light");
+  assert.equal(get("field-subtype").value, "ceiling");
+  get("field-category").value = "fan";
+  await context.onAddDeviceSubmit({ preventDefault() {} });
+  assert.equal(requests.length, 1);
+  get("field-subtype").value = "";
+  await context.onAddDeviceSubmit({ preventDefault() {} });
+  const payload = JSON.parse(requests[1].options.body);
+  assert.equal(payload.category, "fan");
+  assert.equal(payload.subtype, null);
 });
 
 test("cancel prevents late config responses reopening the editor", async () => {

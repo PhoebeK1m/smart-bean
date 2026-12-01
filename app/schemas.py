@@ -2,8 +2,22 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+DeviceCategory = Literal["light", "fan", "plug", "other"]
+LightSubtype = Literal["lamp", "ceiling", "strip", "wall"]
 
-class DeviceState(BaseModel):
+
+class Classification(BaseModel):
+    category: DeviceCategory | None = None
+    subtype: LightSubtype | None = None
+
+    @model_validator(mode="after")
+    def light_subtype(self):
+        if self.subtype is not None and self.category != "light":
+            raise ValueError("A light subtype requires category light")
+        return self
+
+
+class DeviceState(Classification):
     id: str
     name: str
     type: Literal["mock", "tuya"]
@@ -16,7 +30,7 @@ class DeviceState(BaseModel):
     epoch: str = ""
 
 
-class DeviceCreateRequest(BaseModel):
+class DeviceCreateRequest(Classification):
     name: str
     type: Literal["mock", "tuya"]
     room: str | None = None
@@ -50,6 +64,8 @@ class DeviceUpdateRequest(BaseModel):
 
     name: DeviceText | None = None
     room: str | None = None
+    category: DeviceCategory | None = None
+    subtype: LightSubtype | None = None
     dev_id: DeviceText | None = None
     address: DeviceText | None = None
     local_key_env: str | None = Field(
@@ -60,7 +76,7 @@ class DeviceUpdateRequest(BaseModel):
 
     @model_validator(mode="after")
     def reject_null_required_fields(self):
-        for field in self.model_fields_set - {"room"}:
+        for field in self.model_fields_set - {"room", "category", "subtype"}:
             if getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
         return self

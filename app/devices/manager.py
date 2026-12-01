@@ -7,6 +7,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from app.config import DEVICES_CONFIG_PATH, DEVICES_EXAMPLE_CONFIG_PATH, settings
+from app.assistant.interpretation import Device, Registry
+from app.devices.plans import PlanRunner
 from app.devices.base import SmartDevice
 from app.devices.mock import MockDevice
 from app.devices.onboarding import merge_discovered_configs
@@ -19,7 +21,7 @@ from app.devices.scheduler import (
 from app.devices.tuya import TuyaDevice
 from app.devices.tuya_discovery import RecoveryError, TuyaLanDiscovery
 from app.devices.tuya_resolver import TuyaDeviceResolver
-from app.schemas import DeviceState
+from app.schemas import Classification, DeviceState
 
 logger = logging.getLogger("bean.devices.manager")
 
@@ -107,6 +109,7 @@ class DeviceManager:
         }
         self._poll_task: asyncio.Task | None = None
         self.scheduler = CommandScheduler(command_capacity, command_timeout)
+        self.plans = PlanRunner(self, capacity=command_capacity)
         self.epoch = uuid4().hex
         self.revision = 0
 
@@ -114,8 +117,15 @@ class DeviceManager:
         if self._devices.get(device.id) is not device:
             raise KeyError(device.id)
         self.revision += 1
+        config = next((e for e in self._configs if e["id"] == device.id), {})
         snapshot = state.model_copy(
-            deep=True, update={"revision": self.revision, "epoch": self.epoch}
+            deep=True,
+            update={
+                "revision": self.revision,
+                "epoch": self.epoch,
+                "category": config.get("category"),
+                "subtype": config.get("subtype"),
+            },
         )
         self._state_cache[device.id] = snapshot
         return snapshot.model_copy(deep=True)
@@ -212,6 +222,7 @@ class DeviceManager:
                 await self._poll_task
             except asyncio.CancelledError:
                 pass
+        await self.plans.close()
         await self.scheduler.close()
         for resolver in self._resolvers.values():
             resolver.close()
@@ -245,6 +256,26 @@ class DeviceManager:
             raise KeyError(device_id)
         return dict(
             next(entry for entry in self._configs if entry.get("id") == device_id)
+        )
+
+    def registry_snapshot(self) -> Registry:
+        configs = {entry["id"]: entry for entry in self._configs}
+        return Registry(
+            Device(
+                device.id,
+                device.name,
+                device.room,
+                configs.get(device.id, {}).get("category"),
+                configs.get(device.id, {}).get("subtype"),
+                tuple(device.capabilities),
+            )
+            for device in self._devices.values()
+        )
+
+    def registry_token(self):
+        return tuple(
+            (device, id(self._devices[device.id]))
+            for device in sorted(self.registry_snapshot().devices, key=lambda d: d.id)
         )
 
     def _check_unique_connection(
@@ -333,11 +364,17 @@ class DeviceManager:
                 if self._locks.get(device_id) is not lock:
                     raise KeyError(device_id)
                 entry = self.get_config(device_id)
-                if entry["type"] == "mock" and changes.keys() - {"name", "room"}:
+                if entry["type"] == "mock" and changes.keys() - {
+                    "name",
+                    "room",
+                    "category",
+                    "subtype",
+                }:
                     raise ValueError(
-                        "Only name and room can be edited for an existing mock device"
+                        "Only name, room and classification can be edited for an existing mock device"
                     )
                 entry.update(changes)
+                Classification.model_validate(entry)
                 self._check_unique_connection(entry, exclude_id=device_id)
                 runtime_entry = entry
                 prior_state = self._state_cache.get(device_id)
@@ -381,6 +418,7 @@ class DeviceManager:
         action: str,
         *,
         room_toggle: bool = False,
+        registry_token=None,
     ) -> CommandHandle:
         if action not in {"on", "off", "toggle"}:
             raise ValueError("Unknown power action")
@@ -393,6 +431,13 @@ class DeviceManager:
             async with AsyncExitStack() as stack:
                 for _, lock in targets.values():
                     await stack.enter_async_context(lock)
+                if (
+                    registry_token is not None
+                    and self.registry_token() != registry_token
+                ):
+                    for outcome in record.results:
+                        outcome.status, outcome.error = "failed", "registry_changed"
+                    return
                 valid: list[DeviceOutcome] = []
                 for outcome in record.results:
                     device, _ = targets[outcome.device_id]

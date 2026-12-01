@@ -185,6 +185,27 @@
               <input id="field-room" name="room" type="text" autocomplete="off">
             </div>
 
+            <div class="form-row">
+              <label for="field-category">Device category</label>
+              <select id="field-category" name="category">
+                <option value="">Unclassified</option>
+                <option value="light">Light</option>
+                <option value="fan">Fan</option>
+                <option value="plug">Plug</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="field-subtype">Light type (optional)</label>
+              <select id="field-subtype" name="subtype">
+                <option value="">Unspecified</option>
+                <option value="lamp">Lamp</option>
+                <option value="ceiling">Ceiling light</option>
+                <option value="strip">Light strip</option>
+                <option value="wall">Wall light</option>
+              </select>
+            </div>
+
             <div class="tuya-fields">
               <div class="form-row">
                 <label for="field-dev-id">Device ID</label>

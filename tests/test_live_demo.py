@@ -85,6 +85,7 @@ async def test_labeled_commands(case):
                 "name": id.title(),
                 "room": "Outside" if id == "porch" else "Bedroom",
                 "type": "mock",
+                "category": "light",
                 "initial_on": on,
                 "simulate_offline": id in case.get("offline", []),
             }

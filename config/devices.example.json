@@ -3,48 +3,65 @@
     "id": "desk",
     "name": "Desk",
     "type": "mock",
-    "capabilities": ["switch"],
+    "capabilities": [
+      "switch"
+    ],
     "room": "OFFICE",
-    "initial_on": false
+    "initial_on": false,
+    "category": "light",
+    "subtype": "lamp"
   },
   {
     "id": "bedroom",
     "name": "Bedroom Lamp",
     "type": "mock",
-    "capabilities": ["switch"],
+    "capabilities": [
+      "switch"
+    ],
     "room": "BEDROOM",
-    "initial_on": true
+    "initial_on": true,
+    "category": "light",
+    "subtype": "lamp"
   },
   {
     "id": "lamp",
     "name": "Lamp",
     "type": "mock",
-    "capabilities": ["switch"],
+    "capabilities": [
+      "switch"
+    ],
     "room": "LIVING ROOM",
-    "initial_on": false
+    "initial_on": false,
+    "category": "light",
+    "subtype": "lamp"
   },
   {
     "id": "porch",
     "name": "Porch",
     "type": "mock",
-    "capabilities": ["switch"],
+    "capabilities": [
+      "switch"
+    ],
     "room": "OUTDOOR",
     "initial_on": false,
-    "simulate_offline": true
+    "simulate_offline": true,
+    "category": "light"
   },
-
   {
     "_comment": "Use scripts/discover_tuya.py for LAN details and encrypted keys. local_key_env is the variable name printed by discovery, not the key itself.",
     "id": "real-plug-example",
     "name": "Example Real Plug",
     "type": "tuya",
-    "capabilities": ["switch"],
+    "capabilities": [
+      "switch"
+    ],
     "room": "OFFICE",
     "dev_id": "YOUR_TUYA_DEVICE_ID",
     "address": "192.168.1.50",
     "local_key_env": "BEAN_TUYA_KEY_EXAMPLE",
     "version": 3.3,
     "switch_dps": 1,
-    "disabled": true
+    "disabled": true,
+    "category": "plug"
   }
 ]

@@ -97,9 +97,27 @@ async def lifespan(app):
     # All CRUD writes stay in a temporary directory, never household config.
     with TemporaryDirectory(prefix="bean-demo-") as directory:
         configs = [
-            {"id": "desk", "name": "Desk", "type": "mock", "room": "Bedroom"},
-            {"id": "bedside", "name": "Bedside", "type": "mock", "room": "Bedroom"},
-            {"id": "porch", "name": "Porch", "type": "mock", "room": "Outside"},
+            {
+                "id": "desk",
+                "name": "Desk",
+                "type": "mock",
+                "room": "Bedroom",
+                "category": "light",
+            },
+            {
+                "id": "bedside",
+                "name": "Bedside",
+                "type": "mock",
+                "room": "Bedroom",
+                "category": "light",
+            },
+            {
+                "id": "porch",
+                "name": "Porch",
+                "type": "mock",
+                "room": "Outside",
+                "category": "light",
+            },
         ]
         manager = DemoManager(configs, config_path=Path(directory) / "devices.json")
         app.state.device_manager = manager

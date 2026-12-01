@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from app.assistant.commands import normalize, parse_message
 from app.assistant.models import AssistantResponse, Choice, Command
+from app.assistant.interpretation import Result, interpret, parse
 from app.assistant.schedule import free_intervals
 from app.devices.scheduler import QueueFull, SchedulerClosed
 
@@ -28,16 +29,18 @@ class AssistantService:
         return instant.astimezone(self.timezone).strftime("%I:%M %p").lstrip("0")
 
     async def respond(self, message: str) -> AssistantResponse:
-        command = parse_message(message)
-        if command is not None and command.tool in {
+        try:
+            command = parse_message(message)
+        except ValueError:
+            command = None
+        if command is None or command.tool in {
             "set_device",
             "set_room",
             "toggle_room",
             "set_all",
+            "device_state",
         }:
-            # The command scheduler owns accepted work; other assistant requests
-            # must not reject independent device submissions as globally busy.
-            return await self._respond_command(command)
+            return await self.interpret_device_message(message, command)
         if self._lock.locked():
             return AssistantResponse(status="busy", text="Still working. Please wait.")
         async with self._lock:
@@ -58,6 +61,200 @@ class AssistantService:
                     status="error",
                     text="Request failed. Check any device changes before retrying.",
                 )
+
+    def clarification_choices(self, message, result, registry):
+        if result.reason == "unclassified_devices":
+            return []
+        parsed = parse(message, registry)
+        if isinstance(parsed, Result) or len(parsed) != 1:
+            return []
+        intent = parsed[0]
+        if (
+            len(intent.exclude) == 1
+            and intent.repeat == 1
+            and result.reason == "ambiguous_exclusion"
+            and intent.exclude[0].kind == "reference"
+        ):
+            text = normalize(message)
+            before, found, after = text.rpartition(intent.exclude[0].value)
+            if found:
+                return [
+                    Choice(
+                        label=f"{registry.by_id[id].name} ({id})",
+                        message=before + id + after,
+                    )
+                    for id in result.candidate_device_ids
+                ]
+        # A shortcut must never drop exclusions, repetitions, or other clauses.
+        if intent.exclude or intent.repeat != 1 or len(intent.include) != 1:
+            return []
+        prefix = (
+            "check"
+            if intent.action == "query"
+            else "toggle"
+            if intent.action == "toggle"
+            else f"turn {intent.action}"
+        )
+        selector = intent.include[0]
+        if selector.rooms and result.reason == "confirm_correction":
+            rooms = {registry.by_id[id].room for id in result.candidate_device_ids}
+            if len(rooms) == 1 and len(selector.rooms) == 1:
+                room = rooms.pop()
+                corrected = normalize(message).replace(selector.rooms[0], room, 1)
+                return [Choice(label=f"Use room {room}", message=corrected)]
+            return []
+        return [
+            Choice(
+                label=f"{registry.by_id[id].name} — {registry.by_id[id].room or 'No room'} ({id})",
+                message=f"{prefix} {id}",
+            )
+            for id in result.candidate_device_ids
+        ]
+
+    async def interpret_device_message(self, message, legacy=None):
+        registry = self.devices.registry_snapshot()
+        token = self.devices.registry_token()
+        result = interpret(message, registry)
+        if result.kind == "clarification":
+            explanations = {
+                "unclassified_devices": "Set device categories before using light, fan, or plug groups.",
+                "only_scope": "Does 'only' mean leave other devices unchanged, or turn them off?",
+                "outside_scope_exclusion": "That exclusion is outside the selected scope. Please restate the targets.",
+                "confirm_correction": "Please confirm the intended device or room.",
+                "ambiguous_pronoun": "Which device does 'it' refer to?",
+                "action_binding": "Please write each action with its target, for example 'turn on the desk lamp, then turn it off'.",
+            }
+            return AssistantResponse(
+                status="clarification",
+                text=explanations.get(
+                    result.reason, "Please name the intended device or room."
+                )
+                + " No devices changed.",
+                data={"reason": result.reason},
+                choices=self.clarification_choices(message, result, registry),
+            )
+        if result.kind == "reject":
+            explanation = {
+                "unsupported_capability": "This command needs a capability that Bean does not currently support. No devices changed.",
+                "invalid_parameter": "The requested value is outside the supported range. No devices changed.",
+                "negated_request": "No devices changed.",
+                "unsupported_condition": "Conditional commands are not supported. No devices changed.",
+                "unsupported_delay": "Delayed commands are not supported. No devices changed.",
+            }.get(result.reason, HELP)
+            return AssistantResponse(
+                status="clarification"
+                if result.reason == "unsupported_delay"
+                else "unsupported",
+                text=explanation,
+                data={"reason": result.reason},
+            )
+        if result.kind == "noop":
+            return AssistantResponse(
+                status="ok",
+                text="No devices selected. Nothing changed.",
+                data={"reason": result.reason},
+            )
+        if result.kind == "query":
+            # Retain the existing confirmed-state reporting and read-only path.
+            if len(result.device_ids) == 1:
+                return await self._respond_command(
+                    Command(tool="device_state", target=result.device_ids[0])
+                )
+            return AssistantResponse(
+                status="clarification",
+                text="Please name one device to check. No devices changed.",
+            )
+        handle = None
+        try:
+            handle = self.devices.plans.submit(result.steps, token)
+            record = await asyncio.wait_for(
+                handle.wait(), self.settings.bean_assistant_timeout
+            )
+        except (QueueFull, SchedulerClosed):
+            return AssistantResponse(
+                status="busy",
+                text="Command capacity unavailable. This request was not accepted.",
+            )
+        except TimeoutError:
+            return AssistantResponse(
+                status="error",
+                text="Still executing. Check plan status before retrying.",
+                data={"plan_id": handle.id},
+            )
+        except (ValueError, KeyError):
+            return AssistantResponse(
+                status="clarification",
+                text="Devices changed. Please repeat the request.",
+            )
+        except Exception:
+            return AssistantResponse(
+                status="error",
+                text="Request failed. Check device state before retrying.",
+                data={"plan_id": handle.id} if handle else {},
+            )
+        tool = (
+            legacy.tool
+            if legacy
+            and legacy.tool in {"set_device", "set_room", "set_all", "toggle_room"}
+            else "command_plan"
+        )
+        if len(result.steps) > 1:
+            completed = sum(c.status == "completed" for c in record.commands)
+            return AssistantResponse(
+                status="ok" if record.status == "completed" else "error",
+                text=f"{completed} of {record.step_count} command stages completed."
+                + (
+                    " Check device state before retrying."
+                    if record.status != "completed"
+                    else ""
+                ),
+                tool="command_plan",
+                data={"plan_id": record.id, "plan": record.model_dump()},
+            )
+        child = record.commands[0]
+        step = result.steps[0]
+        data = {"plan_id": record.id, "command_id": child.id}
+        if len(step.device_ids) == 1 and tool == "set_device":
+            outcome = child.results[0]
+            device = registry.by_id[outcome.device_id]
+            if child.status != "completed" or outcome.state is None:
+                return AssistantResponse(
+                    status="error",
+                    tool=tool,
+                    data=data,
+                    text=f"I couldn't confirm {device.name}'s state. Check before retrying.",
+                )
+            return AssistantResponse(
+                status="ok",
+                tool=tool,
+                text=f"{device.name} is {'ON' if outcome.state.on else 'OFF'}.",
+                data={**data, **self.device_data(outcome.state)},
+            )
+        outcomes = [
+            {
+                "id": o.device_id,
+                "name": registry.by_id[o.device_id].name,
+                "status": "ok" if o.status == "completed" else "error",
+            }
+            for o in child.results
+        ]
+        confirmed = sum(o["status"] == "ok" for o in outcomes)
+        data.update(confirmed=confirmed, devices=outcomes)
+        if step.action == "toggle":
+            data["action"] = "toggle"
+        else:
+            data["on"] = step.action == "on"
+        rooms = {registry.by_id[id].room for id in step.device_ids}
+        if tool in {"set_room", "toggle_room"} and len(rooms) == 1:
+            data["room"] = rooms.pop()
+        failed = ", ".join(o["name"] for o in outcomes if o["status"] != "ok")
+        return AssistantResponse(
+            status="ok" if record.status == "completed" else "error",
+            tool=tool,
+            data=data,
+            text=f"{confirmed} of {len(outcomes)} devices confirmed."
+            + (f" Couldn't confirm: {failed}." if failed else ""),
+        )
 
     async def _respond_command(self, command):
         try:

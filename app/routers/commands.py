@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.devices.scheduler import CommandRecord, QueueFull, SchedulerClosed
+from app.devices.plans import PlanRecord
 
 router = APIRouter(prefix="/api/commands", tags=["commands"])
 
@@ -57,6 +58,23 @@ async def get(command_id: str, request: Request):
     if record is None:
         raise HTTPException(404, "Command not found or history expired")
     return record
+
+
+@router.get("/plans/{plan_id}", response_model=PlanRecord)
+async def get_plan(plan_id: str, request: Request):
+    record = request.app.state.device_manager.plans.get(plan_id)
+    if record is None:
+        raise HTTPException(404, "Plan not found or history expired")
+    return record
+
+
+@router.delete("/plans/{plan_id}", response_model=PlanRecord, status_code=202)
+async def cancel_plan(plan_id: str, request: Request):
+    plans = request.app.state.device_manager.plans
+    if plans.get(plan_id) is None:
+        raise HTTPException(404, "Plan not found or history expired")
+    plans.cancel(plan_id)
+    return plans.get(plan_id)
 
 
 @router.delete("/{command_id}", response_model=CommandRecord, status_code=202)

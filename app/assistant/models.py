@@ -101,6 +101,6 @@ class Choice(BaseModel):
 class AssistantResponse(BaseModel):
     status: Literal["ok", "error", "unsupported", "clarification", "busy"]
     text: str
-    tool: ToolName | None = None
+    tool: ToolName | Literal["command_plan"] | None = None
     data: dict = Field(default_factory=dict)
     choices: list[Choice] = Field(default_factory=list)
